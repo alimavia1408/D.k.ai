@@ -37,6 +37,11 @@ function hasIndexedDb(): boolean {
   return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
 }
 
+function getDesktopDb() {
+  if (typeof window === 'undefined') return null;
+  return window.dukaanDesktop?.isDesktop ? window.dukaanDesktop.db : null;
+}
+
 function openDb(): Promise<IDBDatabase | null> {
   if (!hasIndexedDb()) return Promise.resolve(null);
   if (dbPromise) return dbPromise;
@@ -136,6 +141,16 @@ async function idbDelete(storeName: string, key: string): Promise<void> {
 }
 
 export async function getMetaValue<T>(key: string, fallback: T): Promise<T> {
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      const value = await desktopDb.getMeta<T>(key, fallback);
+      memMeta.set(key, value);
+      return value;
+    } catch {
+      return memMeta.has(key) ? (memMeta.get(key) as T) : fallback;
+    }
+  }
   const db = await openDb();
   if (!db) {
     return memMeta.has(key) ? (memMeta.get(key) as T) : fallback;
@@ -147,6 +162,15 @@ export async function getMetaValue<T>(key: string, fallback: T): Promise<T> {
 
 export async function setMetaValue<T>(key: string, value: T): Promise<void> {
   memMeta.set(key, value);
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      await desktopDb.setMeta(key, toPlainCloneable(value));
+      return;
+    } catch {
+      // Fallback safely to IndexedDB below
+    }
+  }
   await idbPut(STORE_META, { key, value });
 }
 
@@ -209,6 +233,14 @@ export async function setLastSyncedAt(workspaceId: string, iso: string): Promise
 }
 
 export async function nextOfflineSequence(workspaceId: string, dateIso: string): Promise<number> {
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      return await desktopDb.nextOfflineSequence(workspaceId, dateIso);
+    } catch {
+      // Fall through to metadata sequence counter
+    }
+  }
   const dateKey = dateIso.replace(/[^0-9]/g, '').slice(0, 8) || '00000000';
   const key = `${META_OFFLINE_SEQ_PREFIX}${workspaceId}_${dateKey}`;
   const current = await getMetaValue<number>(key, 0);
@@ -220,12 +252,34 @@ export async function nextOfflineSequence(workspaceId: string, dateIso: string):
 export async function saveWorkspaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void> {
   const clean = toPlainCloneable(snapshot);
   memSnapshots.set(snapshot.workspaceId, clean);
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      await desktopDb.saveWorkspaceSnapshot(clean);
+      return;
+    } catch {
+      // Fallback safely to IndexedDB below
+    }
+  }
   await idbPut(STORE_SNAPSHOTS, clean);
 }
 
 export async function loadWorkspaceSnapshot(
   workspaceId: string
 ): Promise<WorkspaceSnapshot | null> {
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      const rec = await desktopDb.loadWorkspaceSnapshot(workspaceId);
+      if (rec) {
+        memSnapshots.set(workspaceId, rec);
+        return rec;
+      }
+      return memSnapshots.get(workspaceId) ?? null;
+    } catch {
+      // Fall through to IndexedDB
+    }
+  }
   const db = await openDb();
   if (!db) return memSnapshots.get(workspaceId) ?? null;
   const rec = await idbGet<WorkspaceSnapshot>(STORE_SNAPSHOTS, workspaceId);
@@ -237,6 +291,15 @@ export async function loadWorkspaceSnapshot(
 }
 
 export async function listOutboxItems(workspaceId: string): Promise<OutboxItem[]> {
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      const items = await desktopDb.listOutboxItems(workspaceId);
+      return (items ?? []).sort((a, b) => a.createdAtIso.localeCompare(b.createdAtIso));
+    } catch {
+      // Fall through to IndexedDB
+    }
+  }
   const db = await openDb();
   if (!db) {
     return Array.from(memOutbox.values())
@@ -265,6 +328,15 @@ export async function listOutboxItems(workspaceId: string): Promise<OutboxItem[]
 export async function upsertOutboxItem(item: OutboxItem): Promise<void> {
   const clean = toPlainCloneable(item);
   memOutbox.set(item.id, clean);
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      await desktopDb.upsertOutboxItem(clean);
+      return;
+    } catch {
+      // Fallback safely to IndexedDB below
+    }
+  }
   await idbPut(STORE_OUTBOX, clean);
 }
 
@@ -272,20 +344,44 @@ export async function replaceOutboxForWorkspace(
   workspaceId: string,
   items: OutboxItem[]
 ): Promise<void> {
+  const cleanItems = items.map((i) => toPlainCloneable(i));
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      await desktopDb.replaceOutboxForWorkspace(workspaceId, cleanItems);
+      return;
+    } catch {
+      // Fall through to IndexedDB
+    }
+  }
   const existing = await listOutboxItems(workspaceId);
-  const keepIds = new Set(items.map((i) => i.id));
+  const keepIds = new Set(cleanItems.map((i) => i.id));
   for (const oldItem of existing) {
     if (!keepIds.has(oldItem.id)) {
       memOutbox.delete(oldItem.id);
       await idbDelete(STORE_OUTBOX, oldItem.id);
     }
   }
-  for (const item of items) {
+  for (const item of cleanItems) {
     await upsertOutboxItem(item);
   }
 }
 
 export async function clearSyncedOutboxItems(workspaceId: string): Promise<number> {
+  const desktopDb = getDesktopDb();
+  if (desktopDb) {
+    try {
+      const removed = await desktopDb.clearSyncedOutboxItems(workspaceId);
+      for (const [id, item] of memOutbox.entries()) {
+        if (item.workspaceId === workspaceId && item.status === 'synced') {
+          memOutbox.delete(id);
+        }
+      }
+      return removed;
+    } catch {
+      // Fall through to IndexedDB
+    }
+  }
   const items = await listOutboxItems(workspaceId);
   let removed = 0;
   for (const item of items) {

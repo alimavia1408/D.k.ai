@@ -1,0 +1,53 @@
+appId: pk.dukaanai.desktop
+productName: DukaanAI
+copyright: Copyright © 2026 DukaanAI
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - build/icon.png
+  - build/icon.ico
+  - firebase-applet-config.json
+  - package.json
+  - "!node_modules/**/*"
+
+asar: true
+asarUnpack:
+  - build/icon.ico
+  - build/icon.png
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: "${productName}-Setup-${version}.${ext}"
+  publisherName: DukaanAI
+  verifyUpdateCodeSignature: false
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: DukaanAI
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+
+# Optional auto-update feed for electron-updater.
+# Replace YOUR_GITHUB_USERNAME and dukaanai-desktop with your real repository
+# before publishing signed updates. Always run with --publish never for local builds.
+publish:
+  - provider: github
+    owner: YOUR_GITHUB_USERNAME
+    repo: dukaanai-desktop

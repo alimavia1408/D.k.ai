@@ -1,0 +1,51 @@
+name: Build DukaanAI Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests (SQLite, Offline Sync, i18n)
+        run: npx tsx --test electron/sqliteStore.test.ts src/utils/offlineSync.test.ts src/i18n/i18n.test.ts
+
+      - name: Type-check web and Electron code
+        run: npm run lint
+
+      - name: Build renderer and Electron main process
+        run: npm run desktop:build
+
+      - name: Build Windows 64-bit NSIS installer (.exe)
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DukaanAI-Windows-x64-Installer
+          path: |
+            release/*.exe
+            release/*.blockmap
+            release/latest.yml
+          if-no-files-found: error
+          retention-days: 30

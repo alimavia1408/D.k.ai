@@ -9,7 +9,11 @@ createRoot(document.getElementById('root')!).render(
   </LanguageProvider>
 );
 
-if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+if (
+  typeof window !== 'undefined' &&
+  !window.dukaanDesktop?.isDesktop &&
+  'serviceWorker' in navigator
+) {
   window.addEventListener('load', () => {
     const warmCache = (worker: ServiceWorker | null) => {
       if (!worker || !navigator.onLine) return;

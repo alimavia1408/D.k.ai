@@ -14,7 +14,7 @@ interface SyncStatusPillProps {
 }
 
 export function SyncStatusPill({ summary, onClick, compact = false }: SyncStatusPillProps) {
-  let label = 'Synced';
+  let label = 'Online · Synced';
   let classes =
     'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100';
   let Icon = CheckCircle2;
@@ -38,7 +38,7 @@ export function SyncStatusPill({ summary, onClick, compact = false }: SyncStatus
     Icon = AlertTriangle;
     iconClass = 'text-rose-600';
   } else if (summary.state === 'error') {
-    label = `${summary.errorCount} Error${summary.errorCount > 1 ? 's' : ''}`;
+    label = `Sync Failed · ${summary.errorCount}`;
     classes = 'bg-rose-50 border-rose-200 text-rose-800 hover:bg-rose-100';
     Icon = AlertTriangle;
     iconClass = 'text-rose-600';
