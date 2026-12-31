@@ -27,7 +27,8 @@ win:
         - x64
   icon: build/icon.ico
   artifactName: "${productName}-Setup-${version}.${ext}"
-  publisherName: DukaanAI
+  signtoolOptions:
+    publisherName: DukaanAI
   verifyUpdateCodeSignature: false
 
 nsis:
