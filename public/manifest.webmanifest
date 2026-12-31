@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "DukaanAI — Hybrid Retail POS",
+  "short_name": "DukaanAI",
+  "description": "Offline-first smart retail POS and business management platform for Pakistani shops. Scan barcodes offline, print PKR receipts, and auto-sync to the cloud.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0F172A",
+  "background_color": "#F4F7FB",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

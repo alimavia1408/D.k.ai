@@ -1,0 +1,459 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  ArrowRight,
+  BarChart3,
+  Bot,
+  Boxes,
+  Languages,
+  ReceiptText,
+  ScanLine,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
+import { LanguageSwitcher } from './LanguageSwitcher';
+
+interface LandingPageProps {
+  onSignIn: () => void;
+  onTryDemo?: () => void;
+  signingIn: boolean;
+  authError: string | null;
+}
+
+const HERO_IMG = '/src/assets/images/hero_pakistani_boutique_1798568857486.jpg';
+const MOBILE_IMG = '/src/assets/images/shop_mobile_store_1798568857530.jpg';
+const GROCERY_IMG = '/src/assets/images/shop_grocery_mart_1798568857487.jpg';
+const HOME_IMG = '/src/assets/images/shop_home_business_1798568858556.jpg';
+
+function ImageFrame({
+  src,
+  alt,
+  className,
+  lazy = false,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  lazy?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div
+        className={`bg-[#F1F5F9] flex items-center justify-center text-[#475569] ${className ?? ''}`}
+        role="img"
+        aria-label={alt}
+      >
+        <div className="text-center px-6">
+          <p className="font-display text-lg font-semibold text-[#0F172A]">DukaanAI</p>
+          <p className="text-xs text-[#64748B] mt-1">{alt}</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading={lazy ? 'lazy' : 'eager'}
+      decoding={lazy ? 'async' : 'auto'}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
+
+const CAPABILITIES = [
+  {
+    num: '01',
+    title: 'Smart POS & Live Scanner',
+    desc: 'Scan QR codes and retail barcodes (EAN-13, Code-128, UPC) with your camera or USB/Bluetooth scanner. Instant cart, discounts, configurable tax, and atomic stock updates.',
+    icon: ScanLine,
+    wide: true,
+  },
+  {
+    num: '02',
+    title: 'Products & Code Labels',
+    desc: 'Manage SKUs, purchase/selling PKR prices, and generate distinct internal QR codes and printable retail barcode labels.',
+    icon: Boxes,
+    wide: false,
+  },
+  {
+    num: '03',
+    title: 'Inventory & Audit Trail',
+    desc: 'Real-time stock counts, low-stock alerts, restocking, adjustments, and an immutable movement log tied to every sale.',
+    icon: BarChart3,
+    wide: false,
+  },
+  {
+    num: '04',
+    title: 'AI Retail Assistant',
+    desc: 'Write English, Urdu, and Roman Urdu ads, product descriptions, and customer replies—plus real-data sales summaries and restocking advice.',
+    icon: Bot,
+    wide: true,
+  },
+  {
+    num: '05',
+    title: 'Customer CRM & History',
+    desc: 'Save basic customer profiles, link buyers to POS checkouts or invoices, and track repeat PKR purchases without collecting sensitive IDs.',
+    icon: Users,
+    wide: false,
+  },
+  {
+    num: '06',
+    title: 'Receipts, Invoices & Reports',
+    desc: 'Generate printable PKR receipts and invoices, filter daily and monthly sales/expense reports, and export clean CSV sheets anytime.',
+    icon: ReceiptText,
+    wide: true,
+  },
+];
+
+export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: LandingPageProps) {
+  return (
+    <div className="min-h-screen bg-[#FFFFFF] text-[#1E293B] flex flex-col">
+      {/* Top Bar Contract: 3 zones */}
+      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E2E8F0]">
+        <div className="max-w-[1240px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-6 sm:gap-8">
+          <a
+            href="#top"
+            className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] whitespace-nowrap shrink-0 rounded-md px-1 -ml-1"
+          >
+            Dukaan<span className="text-[#2563EB]">AI</span>
+          </a>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#64748B]">
+            <a
+              href="#platform"
+              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+            >
+              Platform
+            </a>
+            <a
+              href="#retailers"
+              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+            >
+              For Shops
+            </a>
+            <a
+              href="#languages"
+              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+            >
+              Languages
+            </a>
+            <a
+              href="#security"
+              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+            >
+              Security
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <LanguageSwitcher variant="compact" />
+            <button
+              type="button"
+              onClick={onSignIn}
+              disabled={signingIn}
+              className="arctic-btn-primary px-4 py-2 text-sm font-medium disabled:opacity-60 rounded-lg whitespace-nowrap shrink-0"
+            >
+              {signingIn ? 'Signing in...' : 'Sign in'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="flex-1">
+        {/* Hero */}
+        <section className="bg-[#FFFFFF]">
+          <div className="max-w-[1240px] mx-auto px-5 sm:px-6 pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-5 flex flex-col justify-center"
+              >
+                <p className="text-xs font-semibold text-[#2563EB] tracking-wide mb-3.5">
+                  Smart Retail. Simplified.
+                </p>
+                <h1
+                  className="font-display font-bold tracking-[-0.025em] text-[#0F172A] text-balance leading-[1.08]"
+                  style={{ fontSize: 'clamp(2.1rem, 4vw, 3.45rem)' }}
+                >
+                  One smart POS and AI workspace for modern Pakistani shops.
+                </h1>
+                <p className="mt-5 text-[15px] sm:text-base text-[#475569] leading-relaxed max-w-[46ch]">
+                  Scan QR codes and barcodes, track live stock movements, record PKR cash and manual
+                  wallet payments, print clean receipts, and generate Urdu or English marketing copy.
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    disabled={signingIn}
+                    className="arctic-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold disabled:opacity-60 rounded-xl whitespace-nowrap"
+                  >
+                    {signingIn ? 'Opening Google Sign-In...' : 'Continue with Google'}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  {onTryDemo && (
+                    <button
+                      type="button"
+                      onClick={onTryDemo}
+                      disabled={signingIn}
+                      className="arctic-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl whitespace-nowrap"
+                    >
+                      Try Demo Mode
+                    </button>
+                  )}
+                  <a
+                    href="#platform"
+                    className="text-sm font-medium text-[#475569] hover:text-[#2563EB] transition-colors whitespace-nowrap underline underline-offset-4 decoration-[#CBD5E1] hover:decoration-[#2563EB]"
+                  >
+                    Explore modules
+                  </a>
+                </div>
+
+                {authError && (
+                  <p className="mt-4 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+                    {authError}
+                  </p>
+                )}
+
+                <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#64748B]">
+                  <span>PKR (Rs.) native</span>
+                  <span aria-hidden="true">·</span>
+                  <span>QR &amp; Barcode POS</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Private shop account</span>
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, scale: 0.99 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+                className="lg:col-span-7"
+              >
+                <div className="relative h-full min-h-[300px] lg:min-h-[470px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] bg-[#F1F5F9]">
+                  <ImageFrame
+                    src={HERO_IMG}
+                    alt="Modern Pakistani retail shop counter and fabric display"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent" />
+                  <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs text-blue-200 font-medium">Built for real counters</p>
+                      <p className="font-display text-lg font-semibold text-white mt-0.5">
+                        Camera scanning, USB barcode guns, and instant PKR receipts.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+            <div className="mt-14 pt-8 border-t border-[#E2E8F0] grid grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">11 views</p>
+                <p className="text-sm text-[#64748B] mt-1">POS, stock, customers, billing, and AI</p>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">QR + 1D</p>
+                <p className="text-sm text-[#64748B] mt-1">Camera, manual lookup, and USB scanners</p>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">3 scripts</p>
+                <p className="text-sm text-[#64748B] mt-1">English, Nastaliq Urdu, and Roman Urdu</p>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">Isolated</p>
+                <p className="text-sm text-[#64748B] mt-1">Per-account Firebase security rules</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Platform Capabilities */}
+        <section id="platform" className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-16 lg:py-24">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-xs font-semibold text-[#2563EB] mb-2">Core platform</p>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] text-balance">
+                Everything needed to run the counter and grow the shop.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {CAPABILITIES.map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.num}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.28, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                    className={`${
+                      item.wide ? 'md:col-span-2' : ''
+                    } arctic-card-interactive rounded-2xl p-6 sm:p-7 flex flex-col justify-between`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-4 mb-5">
+                        <span className="font-mono text-xs font-medium text-[#64748B] tabular-nums">
+                          {item.num}
+                        </span>
+                        <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center text-[#2563EB]">
+                          <Icon className="w-[18px] h-[18px]" />
+                        </div>
+                      </div>
+                      <h3 className="font-display text-lg sm:text-xl font-semibold tracking-[-0.015em] text-[#0F172A]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-[#475569] leading-relaxed max-w-[56ch]">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Retailers */}
+        <section id="retailers" className="bg-[#FFFFFF] py-16 lg:py-24">
+          <div className="max-w-[1240px] mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <p className="text-xs font-semibold text-[#2563EB] mb-2">Built for Pakistani retail</p>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] text-balance">
+                Designed for high-speed counters and online orders alike.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                {
+                  img: GROCERY_IMG,
+                  title: 'Grocery & Mini Marts',
+                  desc: 'Scan EAN-13 packaged goods rapidly, track low-stock essentials, and review daily cash vs EasyPaisa/JazzCash totals.',
+                },
+                {
+                  img: MOBILE_IMG,
+                  title: 'Mobile & Electronics',
+                  desc: 'Track SKU serial items, print QR labels and PKR invoices, and write clear warranty & spec replies for WhatsApp buyers.',
+                },
+                {
+                  img: HOME_IMG,
+                  title: 'Clothing & Online Sellers',
+                  desc: 'Manage stock across sizes, write Urdu and English social ads, log COD orders, and print packing receipts.',
+                },
+              ].map((shop) => (
+                <article
+                  key={shop.title}
+                  className="arctic-card-interactive rounded-2xl overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
+                    <ImageFrame
+                      src={shop.img}
+                      alt={shop.title}
+                      lazy
+                      className="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-6 flex-1">
+                    <h3 className="font-display text-lg font-semibold text-[#0F172A]">
+                      {shop.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">{shop.desc}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Languages & Security */}
+        <section id="languages" className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-16 lg:py-24">
+          <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 arctic-card rounded-2xl p-8 flex flex-col justify-between">
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-5">
+                  <Languages className="w-5 h-5" />
+                </div>
+                <h2 className="font-display text-2xl font-bold text-[#0F172A]">
+                  Sell and advertise in English, Roman Urdu, or Urdu script.
+                </h2>
+                <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-[54ch]">
+                  DukaanAI respects how Pakistani businesses actually talk to customers. Switch
+                  between crisp English, everyday WhatsApp Roman Urdu, and right-to-left Urdu
+                  script for ads, product descriptions, replies, and AI business insights.
+                </p>
+              </div>
+              <div className="mt-6 pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+                <span className="text-xs text-[#64748B]">Cash · EasyPaisa · JazzCash · COD</span>
+                <span className="font-urdu text-base text-[#1E293B]" dir="rtl">
+                  اسمارٹ ریٹیل، اب اور بھی آسان
+                </span>
+              </div>
+            </div>
+
+            <div
+              id="security"
+              className="lg:col-span-5 arctic-card rounded-2xl p-8 flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-5">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h2 className="font-display text-2xl font-bold text-[#0F172A]">
+                  Strict account isolation &amp; atomic stock updates.
+                </h2>
+                <p className="mt-3 text-sm text-[#475569] leading-relaxed">
+                  Every business record is protected under verified user-specific Firestore rules.
+                  API keys stay strictly on the server, and POS checkouts update stock atomically
+                  to prevent duplicates or overselling.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={signingIn}
+                className="arctic-btn-primary mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold disabled:opacity-60 rounded-xl whitespace-nowrap"
+              >
+                {signingIn ? 'Signing in...' : 'Launch your retail workspace'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-[#FFFFFF] border-t border-[#E2E8F0] py-8">
+        <div className="max-w-[1240px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
+          <div className="flex items-center gap-3">
+            <span className="font-display font-semibold text-[#0F172A] text-sm">
+              Dukaan<span className="text-[#2563EB]">AI</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Smart Retail. Simplified.</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <a href="#platform" className="hover:text-[#0F172A] transition-colors">
+              Platform
+            </a>
+            <a href="#retailers" className="hover:text-[#0F172A] transition-colors">
+              For Shops
+            </a>
+            <a href="#security" className="hover:text-[#0F172A] transition-colors">
+              Security
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

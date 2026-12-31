@@ -1,0 +1,1000 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isGoogleSignIn() {
+      return isSignedIn()
+        && 'firebase' in request.auth.token
+        && 'sign_in_provider' in request.auth.token.firebase
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isVerified() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true
+        || isGoogleSignIn()
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidDateString(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidPaymentMethod(m) {
+      return m is string && m in ['cash', 'card', 'easypaisa', 'jazzcash', 'bank_transfer', 'cod'];
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidLogoDataUrl(val) {
+      return val is string
+        && (
+          val.size() == 0
+          || (val.size() <= 150000 && val.matches('^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$'))
+        );
+    }
+
+    function isValidShopProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'shopName', 'businessType', 'city',
+          'phone', 'email', 'defaultLanguage', 'deliveryNote', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'shopName', 'businessType', 'city', 'address',
+          'phone', 'email', 'currency', 'defaultLanguage', 'deliveryNote',
+          'ntnNumber', 'logoDataUrl', 'taxRatePercent', 'salesTaxRatePercent',
+          'posServiceChargeEnabled', 'posServiceChargeLabel', 'posServiceChargePkr',
+          'allowNegativeStock', 'receiptFooter', 'onboardingCompleted',
+          'loyaltyEnabled', 'loyaltyPointsPer100Pkr', 'loyaltyPointValuePkr',
+          'plan',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 120
+        && data.businessType is string && data.businessType in ['grocery', 'clothing', 'mobile', 'general', 'other', 'home_business', 'instagram_seller']
+        && data.city is string && data.city.size() <= 80
+        && (!('address' in data) || (data.address is string && data.address.size() <= 240))
+        && data.phone is string && data.phone.size() <= 30
+        && data.email is string && data.email.size() <= 120
+        && (!('currency' in data) || (data.currency is string && data.currency in ['PKR']))
+        && data.defaultLanguage is string && data.defaultLanguage in ['en', 'ur', 'roman_ur']
+        && data.deliveryNote is string && data.deliveryNote.size() <= 300
+        && (!('ntnNumber' in data) || (data.ntnNumber is string && data.ntnNumber.size() <= 40))
+        && (!('logoDataUrl' in data) || isValidLogoDataUrl(data.logoDataUrl))
+        && (!('taxRatePercent' in data) || (data.taxRatePercent is number && data.taxRatePercent >= 0 && data.taxRatePercent <= 50))
+        && (!('salesTaxRatePercent' in data) || (data.salesTaxRatePercent is number && data.salesTaxRatePercent >= 0 && data.salesTaxRatePercent <= 50))
+        && (!('posServiceChargeEnabled' in data) || data.posServiceChargeEnabled is bool)
+        && (!('posServiceChargeLabel' in data) || (data.posServiceChargeLabel is string && data.posServiceChargeLabel.size() <= 60))
+        && (!('posServiceChargePkr' in data) || (data.posServiceChargePkr is number && data.posServiceChargePkr >= 0 && data.posServiceChargePkr <= 10000))
+        && (!('allowNegativeStock' in data) || data.allowNegativeStock is bool)
+        && (!('receiptFooter' in data) || (data.receiptFooter is string && data.receiptFooter.size() <= 300))
+        && (!('onboardingCompleted' in data) || data.onboardingCompleted is bool)
+        && (!('loyaltyEnabled' in data) || data.loyaltyEnabled is bool)
+        && (!('loyaltyPointsPer100Pkr' in data) || (data.loyaltyPointsPer100Pkr is number && data.loyaltyPointsPer100Pkr >= 0 && data.loyaltyPointsPer100Pkr <= 50))
+        && (!('loyaltyPointValuePkr' in data) || (data.loyaltyPointValuePkr is number && data.loyaltyPointValuePkr >= 0 && data.loyaltyPointValuePkr <= 100))
+        && (!('plan' in data) || (data.plan is string && data.plan in ['free', 'pro']))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'sku', 'barcode', 'qrCode', 'category',
+          'purchasePricePkr', 'sellingPricePkr', 'quantity', 'lowStockThreshold',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'sku', 'barcode', 'qrCode', 'category',
+          'purchasePricePkr', 'sellingPricePkr', 'quantity', 'lowStockThreshold',
+          'imageUrl', 'description', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 60 && data.sku.matches('^[a-zA-Z0-9_\\-\\/]+$')
+        && data.barcode is string && data.barcode.size() <= 80
+        && data.qrCode is string && data.qrCode.size() >= 1 && data.qrCode.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.purchasePricePkr is number && data.purchasePricePkr >= 0 && data.purchasePricePkr <= 100000000
+        && data.sellingPricePkr is number && data.sellingPricePkr >= 0 && data.sellingPricePkr <= 100000000
+        && data.quantity is number && data.quantity >= -100000 && data.quantity <= 1000000
+        && data.lowStockThreshold is number && data.lowStockThreshold >= 0 && data.lowStockThreshold <= 100000
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryMovement(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'productId', 'productName', 'sku', 'changeType',
+          'quantityChange', 'previousQuantity', 'newQuantity', 'referenceId',
+          'note', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'productId', 'productName', 'sku', 'changeType',
+          'quantityChange', 'previousQuantity', 'newQuantity', 'referenceId',
+          'note', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.productId)
+        && data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160
+        && data.sku is string && data.sku.size() <= 60
+        && data.changeType is string && data.changeType in ['sale', 'restock', 'purchase', 'adjustment', 'initial', 'return']
+        && data.quantityChange is number && data.quantityChange >= -100000 && data.quantityChange <= 100000
+        && data.previousQuantity is number && data.previousQuantity >= -100000 && data.previousQuantity <= 1000000
+        && data.newQuantity is number && data.newQuantity >= -100000 && data.newQuantity <= 1000000
+        && data.referenceId is string && data.referenceId.size() <= 80
+        && data.note is string && data.note.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCustomer(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'phone', 'notes', 'totalPurchasesPkr',
+          'purchaseCount', 'lastPurchaseDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'phone', 'email', 'notes', 'totalPurchasesPkr',
+          'purchaseCount', 'lastPurchaseDate',
+          'loyaltyPoints', 'lifetimePointsEarned', 'lifetimePointsRedeemed',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.phone is string && data.phone.size() <= 30
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && data.notes is string && data.notes.size() <= 400
+        && data.totalPurchasesPkr is number && data.totalPurchasesPkr >= 0 && data.totalPurchasesPkr <= 1000000000
+        && data.purchaseCount is number && data.purchaseCount >= 0 && data.purchaseCount <= 1000000
+        && data.lastPurchaseDate is string && (data.lastPurchaseDate.size() == 0 || isValidDateString(data.lastPurchaseDate))
+        && (!('loyaltyPoints' in data) || (data.loyaltyPoints is number && data.loyaltyPoints >= 0 && data.loyaltyPoints <= 10000000))
+        && (!('lifetimePointsEarned' in data) || (data.lifetimePointsEarned is number && data.lifetimePointsEarned >= 0 && data.lifetimePointsEarned <= 100000000))
+        && (!('lifetimePointsRedeemed' in data) || (data.lifetimePointsRedeemed is number && data.lifetimePointsRedeemed >= 0 && data.lifetimePointsRedeemed <= 100000000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPosFirstItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'name', 'sku', 'quantity', 'unitPricePkr', 'totalPkr'])
+        && item.keys().hasOnly(['productId', 'name', 'sku', 'barcode', 'quantity', 'unitPricePkr', 'purchasePricePkr', 'totalPkr'])
+        && isValidId(item.productId)
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 160
+        && item.sku is string && item.sku.size() <= 60
+        && (!('barcode' in item) || (item.barcode is string && item.barcode.size() <= 80))
+        && item.quantity is number && item.quantity > 0 && item.quantity <= 100000
+        && item.unitPricePkr is number && item.unitPricePkr >= 0 && item.unitPricePkr <= 100000000
+        && (!('purchasePricePkr' in item) || (item.purchasePricePkr is number && item.purchasePricePkr >= 0 && item.purchasePricePkr <= 100000000))
+        && item.totalPkr is number && item.totalPkr >= 0 && item.totalPkr <= 100000000;
+    }
+
+    function isValidPaymentSplitFirst(split) {
+      return split is map
+        && split.keys().hasAll(['method', 'amountPkr'])
+        && split.keys().hasOnly(['method', 'amountPkr'])
+        && isValidPaymentMethod(split.method)
+        && split.amountPkr is number && split.amountPkr >= 0 && split.amountPkr <= 100000000;
+    }
+
+    function isValidPosSale(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'receiptNumber', 'clientRequestId', 'items',
+          'subtotalPkr', 'discountPkr', 'taxRatePercent', 'taxPkr', 'totalPkr',
+          'paymentMethod', 'amountTenderedPkr', 'changeDuePkr',
+          'customerName', 'date', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'receiptNumber', 'clientRequestId', 'items',
+          'totalLineItems', 'totalQuantity',
+          'subtotalPkr', 'discountPkr', 'discountType',
+          'rebateDiscountPkr', 'cardDiscountPkr', 'voucherDiscountPkr',
+          'voucherCode', 'rebateDetails',
+          'taxRatePercent', 'taxPkr', 'salesTaxRatePercent', 'salesTaxPkr',
+          'posServiceChargeLabel', 'posServiceChargePkr',
+          'totalPkr', 'toBePaidPkr',
+          'paymentMethod', 'paymentSplits', 'amountTenderedPkr', 'changeDuePkr', 'balanceDuePkr', 'paymentStatus',
+          'customerId', 'customerName', 'customerPhone',
+          'loyaltyPointsEarned', 'loyaltyPointsRedeemed', 'loyaltyDiscountPkr',
+          'refundedTotalPkr', 'refundCount', 'refundStatus',
+          'staffId', 'employeeCode', 'staffName', 'staffUsername', 'shiftId',
+          'date', 'timeText', 'notes', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.receiptNumber is string && data.receiptNumber.size() >= 1 && data.receiptNumber.size() <= 40 && data.receiptNumber.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.clientRequestId is string && data.clientRequestId.size() >= 1 && data.clientRequestId.size() <= 64 && data.clientRequestId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && isValidPosFirstItem(data.items[0])
+        && (!('totalLineItems' in data) || (data.totalLineItems is number && data.totalLineItems >= 1 && data.totalLineItems <= 50))
+        && (!('totalQuantity' in data) || (data.totalQuantity is number && data.totalQuantity > 0 && data.totalQuantity <= 1000000))
+        && data.subtotalPkr is number && data.subtotalPkr >= 0 && data.subtotalPkr <= 100000000
+        && data.discountPkr is number && data.discountPkr >= 0 && data.discountPkr <= 100000000
+        && (!('discountType' in data) || (data.discountType is string && data.discountType in ['amount', 'percent']))
+        && (!('rebateDiscountPkr' in data) || (data.rebateDiscountPkr is number && data.rebateDiscountPkr >= 0 && data.rebateDiscountPkr <= 100000000))
+        && (!('cardDiscountPkr' in data) || (data.cardDiscountPkr is number && data.cardDiscountPkr >= 0 && data.cardDiscountPkr <= 100000000))
+        && (!('voucherDiscountPkr' in data) || (data.voucherDiscountPkr is number && data.voucherDiscountPkr >= 0 && data.voucherDiscountPkr <= 100000000))
+        && (!('voucherCode' in data) || (data.voucherCode is string && data.voucherCode.size() <= 40))
+        && (!('rebateDetails' in data) || (data.rebateDetails is string && data.rebateDetails.size() <= 240))
+        && data.taxRatePercent is number && data.taxRatePercent >= 0 && data.taxRatePercent <= 50
+        && data.taxPkr is number && data.taxPkr >= 0 && data.taxPkr <= 100000000
+        && (!('salesTaxRatePercent' in data) || (data.salesTaxRatePercent is number && data.salesTaxRatePercent >= 0 && data.salesTaxRatePercent <= 50))
+        && (!('salesTaxPkr' in data) || (data.salesTaxPkr is number && data.salesTaxPkr >= 0 && data.salesTaxPkr <= 100000000))
+        && (!('posServiceChargeLabel' in data) || (data.posServiceChargeLabel is string && data.posServiceChargeLabel.size() <= 60))
+        && (!('posServiceChargePkr' in data) || (data.posServiceChargePkr is number && data.posServiceChargePkr >= 0 && data.posServiceChargePkr <= 10000))
+        && data.totalPkr is number && data.totalPkr >= 0 && data.totalPkr <= 100000000
+        && (!('toBePaidPkr' in data) || (data.toBePaidPkr is number && data.toBePaidPkr >= 0 && data.toBePaidPkr <= 100000000))
+        && isValidPaymentMethod(data.paymentMethod)
+        && (!('paymentSplits' in data) || (data.paymentSplits is list && data.paymentSplits.size() <= 6 && (data.paymentSplits.size() == 0 || isValidPaymentSplitFirst(data.paymentSplits[0]))))
+        && data.amountTenderedPkr is number && data.amountTenderedPkr >= 0 && data.amountTenderedPkr <= 100000000
+        && data.changeDuePkr is number && data.changeDuePkr >= 0 && data.changeDuePkr <= 100000000
+        && (!('balanceDuePkr' in data) || (data.balanceDuePkr is number && data.balanceDuePkr >= 0 && data.balanceDuePkr <= 100000000))
+        && (!('paymentStatus' in data) || (data.paymentStatus is string && data.paymentStatus in ['paid', 'partial', 'unpaid']))
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && data.customerName is string && data.customerName.size() <= 120
+        && (!('customerPhone' in data) || (data.customerPhone is string && data.customerPhone.size() <= 30))
+        && (!('loyaltyPointsEarned' in data) || (data.loyaltyPointsEarned is number && data.loyaltyPointsEarned >= 0 && data.loyaltyPointsEarned <= 1000000))
+        && (!('loyaltyPointsRedeemed' in data) || (data.loyaltyPointsRedeemed is number && data.loyaltyPointsRedeemed >= 0 && data.loyaltyPointsRedeemed <= 1000000))
+        && (!('loyaltyDiscountPkr' in data) || (data.loyaltyDiscountPkr is number && data.loyaltyDiscountPkr >= 0 && data.loyaltyDiscountPkr <= 100000000))
+        && (!('refundedTotalPkr' in data) || (data.refundedTotalPkr is number && data.refundedTotalPkr >= 0 && data.refundedTotalPkr <= data.totalPkr + 0.01))
+        && (!('refundCount' in data) || (data.refundCount is number && data.refundCount >= 0 && data.refundCount <= 1000))
+        && (!('refundStatus' in data) || (data.refundStatus is string && data.refundStatus in ['none', 'partial', 'full']))
+        && (!('staffId' in data) || (data.staffId is string && data.staffId.size() <= 128))
+        && (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() <= 24))
+        && (!('staffName' in data) || (data.staffName is string && data.staffName.size() <= 100))
+        && (!('staffUsername' in data) || (data.staffUsername is string && data.staffUsername.size() <= 40))
+        && (!('shiftId' in data) || (data.shiftId is string && data.shiftId.size() <= 128))
+        && isValidDateString(data.date)
+        && (!('timeText' in data) || (data.timeText is string && data.timeText.size() <= 20))
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStaffPermissions(perms) {
+      return perms is map
+        && perms.keys().hasAll([
+          'pos', 'products', 'inventory', 'customers', 'suppliers',
+          'refunds', 'expenses', 'reports', 'ai_assistant', 'viewAllShifts'
+        ])
+        && perms.keys().hasOnly([
+          'pos', 'products', 'inventory', 'customers', 'suppliers',
+          'refunds', 'expenses', 'reports', 'ai_assistant', 'viewAllShifts'
+        ])
+        && perms.pos is bool
+        && perms.products is bool
+        && perms.inventory is bool
+        && perms.customers is bool
+        && perms.suppliers is bool
+        && perms.refunds is bool
+        && perms.expenses is bool
+        && perms.reports is bool
+        && perms.ai_assistant is bool
+        && perms.viewAllShifts is bool;
+    }
+
+    function isValidStaffAccount(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'username', 'role', 'active',
+          'permissions', 'passwordHash', 'passwordVersion', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'employeeCode', 'name', 'username', 'contactPhone',
+          'assignedBranch', 'shiftTiming', 'profileCompleted', 'role', 'active',
+          'permissions', 'passwordHash', 'passwordVersion', 'authUid', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() >= 1 && data.employeeCode.size() <= 24 && data.employeeCode.matches('^[A-Za-z0-9_\\-]+$')))
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.username is string && data.username.size() >= 3 && data.username.size() <= 40
+        && data.username.matches('^[a-z0-9][a-z0-9._\\-]{2,39}$')
+        && (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 30))
+        && (!('assignedBranch' in data) || (data.assignedBranch is string && data.assignedBranch.size() <= 100))
+        && (!('shiftTiming' in data) || (data.shiftTiming is string && data.shiftTiming.size() <= 60))
+        && (!('profileCompleted' in data) || data.profileCompleted is bool)
+        && data.role is string && data.role in ['cashier', 'manager', 'inventory_clerk']
+        && data.active is bool
+        && isValidStaffPermissions(data.permissions)
+        && data.passwordHash is string && data.passwordHash.size() >= 40 && data.passwordHash.size() <= 240
+        && data.passwordHash.matches('^scrypt\\$[a-f0-9]+\\$[a-f0-9]+$')
+        && data.passwordVersion is number && data.passwordVersion >= 1 && data.passwordVersion <= 100000
+        && (!('authUid' in data) || (data.authUid is string && data.authUid.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShift(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'staffId', 'staffName', 'staffUsername', 'staffRole',
+          'status', 'loginTime', 'openingCashPkr', 'salesTotalPkr',
+          'billsCount', 'cashCollectedPkr', 'refundsTotalPkr', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'staffId', 'employeeCode', 'staffName', 'staffUsername', 'staffRole',
+          'status', 'loginTime', 'logoutTime', 'openingCashPkr', 'salesTotalPkr',
+          'billsCount', 'cashCollectedPkr', 'refundsTotalPkr', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.staffId is string && data.staffId.size() >= 1 && data.staffId.size() <= 128
+        && (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() <= 24))
+        && data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 100
+        && data.staffUsername is string && data.staffUsername.size() >= 1 && data.staffUsername.size() <= 40
+        && data.staffRole is string && data.staffRole in ['owner', 'cashier', 'manager', 'inventory_clerk']
+        && data.status is string && data.status in ['active', 'closed']
+        && data.loginTime is string && data.loginTime.size() >= 10 && data.loginTime.size() <= 40
+        && (!('logoutTime' in data) || (data.logoutTime is string && data.logoutTime.size() >= 10 && data.logoutTime.size() <= 40))
+        && data.openingCashPkr is number && data.openingCashPkr >= 0 && data.openingCashPkr <= 100000000
+        && data.salesTotalPkr is number && data.salesTotalPkr >= 0 && data.salesTotalPkr <= 1000000000
+        && data.billsCount is number && data.billsCount >= 0 && data.billsCount <= 1000000
+        && data.cashCollectedPkr is number && data.cashCollectedPkr >= 0 && data.cashCollectedPkr <= 1000000000
+        && data.refundsTotalPkr is number && data.refundsTotalPkr >= 0 && data.refundsTotalPkr <= 1000000000
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'actorId', 'actorName', 'actorUsername', 'actorRole',
+          'action', 'targetType', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'actorId', 'actorName', 'actorUsername', 'actorRole',
+          'action', 'targetType', 'targetId', 'summary', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100
+        && data.actorUsername is string && data.actorUsername.size() >= 1 && data.actorUsername.size() <= 40
+        && data.actorRole is string && data.actorRole in ['owner', 'cashier', 'manager', 'inventory_clerk']
+        && data.action is string && data.action in [
+          'staff_created', 'staff_updated', 'staff_activated', 'staff_deactivated',
+          'password_reset', 'permissions_changed', 'staff_login_success',
+          'staff_login_failed', 'shift_started', 'shift_ended',
+          'sale_completed', 'refund_processed', 'product_changed'
+        ]
+        && data.targetType is string && data.targetType in ['staff', 'shift', 'sale', 'refund', 'product', 'auth']
+        && (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128))
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAiRecord(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'tool', 'title', 'language', 'inputSummary', 'outputText', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'tool', 'title', 'language', 'inputSummary', 'outputText', 'pricePkr', 'platform', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.tool is string && data.tool in ['ad_writer', 'product_description', 'customer_reply', 'urdu_translator', 'sales_summary', 'low_stock_advice', 'business_insight']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.language is string && data.language in ['en', 'ur', 'roman_ur']
+        && data.inputSummary is string && data.inputSummary.size() >= 1 && data.inputSummary.size() <= 1000
+        && data.outputText is string && data.outputText.size() >= 1 && data.outputText.size() <= 8000
+        && (!('pricePkr' in data) || (data.pricePkr is number && data.pricePkr >= 0 && data.pricePkr <= 100000000))
+        && (!('platform' in data) || (data.platform is string && data.platform.size() <= 60))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'type', 'title', 'category', 'amountPkr',
+          'paymentMethod', 'date', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'type', 'title', 'category', 'amountPkr',
+          'paymentMethod', 'date', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.type is string && data.type in ['sale', 'expense']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.amountPkr is number && data.amountPkr > 0 && data.amountPkr <= 100000000
+        && isValidPaymentMethod(data.paymentMethod)
+        && isValidDateString(data.date)
+        && data.notes is string && data.notes.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvoiceFirstItem(item) {
+      return item is map
+        && item.keys().hasAll(['name', 'quantity', 'unitPricePkr', 'totalPkr'])
+        && item.keys().hasOnly(['name', 'quantity', 'unitPricePkr', 'totalPkr'])
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 140
+        && item.quantity is number && item.quantity > 0 && item.quantity <= 100000
+        && item.unitPricePkr is number && item.unitPricePkr >= 0 && item.unitPricePkr <= 100000000
+        && item.totalPkr is number && item.totalPkr >= 0 && item.totalPkr <= 100000000;
+    }
+
+    function isValidInvoice(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'invoiceNumber', 'customerName', 'customerPhone', 'customerAddress',
+          'items', 'subtotalPkr', 'discountPkr', 'deliveryPkr', 'totalPkr',
+          'status', 'paymentMethod', 'issueDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'invoiceNumber', 'customerId', 'customerName', 'customerPhone', 'customerAddress',
+          'items', 'subtotalPkr', 'discountPkr', 'taxPkr', 'deliveryPkr', 'totalPkr',
+          'status', 'paymentMethod', 'issueDate', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 40 && data.invoiceNumber.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() <= 30
+        && data.customerAddress is string && data.customerAddress.size() <= 300
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
+        && isValidInvoiceFirstItem(data.items[0])
+        && data.subtotalPkr is number && data.subtotalPkr >= 0 && data.subtotalPkr <= 100000000
+        && data.discountPkr is number && data.discountPkr >= 0 && data.discountPkr <= 100000000
+        && (!('taxPkr' in data) || (data.taxPkr is number && data.taxPkr >= 0 && data.taxPkr <= 100000000))
+        && data.deliveryPkr is number && data.deliveryPkr >= 0 && data.deliveryPkr <= 100000000
+        && data.totalPkr is number && data.totalPkr >= 0 && data.totalPkr <= 100000000
+        && data.status is string && data.status in ['unpaid', 'paid', 'cancelled']
+        && isValidPaymentMethod(data.paymentMethod)
+        && isValidDateString(data.issueDate)
+        && data.notes is string && data.notes.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupplier(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'businessName', 'phone', 'notes', 'archived', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'businessName', 'phone', 'address', 'notes', 'archived', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.businessName is string && data.businessName.size() <= 140
+        && data.phone is string && data.phone.size() <= 30
+        && (!('address' in data) || (data.address is string && data.address.size() <= 240))
+        && data.notes is string && data.notes.size() <= 400
+        && data.archived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPurchaseFirstItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'productName', 'sku', 'quantity', 'unitCostPkr', 'totalPkr'])
+        && item.keys().hasOnly(['productId', 'productName', 'sku', 'quantity', 'unitCostPkr', 'totalPkr'])
+        && isValidId(item.productId)
+        && item.productName is string && item.productName.size() >= 1 && item.productName.size() <= 160
+        && item.sku is string && item.sku.size() <= 60
+        && item.quantity is number && item.quantity > 0 && item.quantity <= 100000
+        && item.unitCostPkr is number && item.unitCostPkr >= 0 && item.unitCostPkr <= 100000000
+        && item.totalPkr is number && item.totalPkr >= 0 && item.totalPkr <= 100000000;
+    }
+
+    function isValidPurchase(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'supplierId', 'supplierName', 'referenceNumber', 'clientRequestId',
+          'items', 'totalPkr', 'status', 'date', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'supplierId', 'supplierName', 'referenceNumber', 'clientRequestId',
+          'items', 'totalPkr', 'status', 'date', 'notes', 'confirmedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.supplierId)
+        && data.supplierName is string && data.supplierName.size() >= 1 && data.supplierName.size() <= 120
+        && data.referenceNumber is string && data.referenceNumber.size() >= 1 && data.referenceNumber.size() <= 50
+        && data.clientRequestId is string && data.clientRequestId.size() >= 1 && data.clientRequestId.size() <= 64 && data.clientRequestId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && isValidPurchaseFirstItem(data.items[0])
+        && data.totalPkr is number && data.totalPkr >= 0 && data.totalPkr <= 100000000
+        && data.status is string && data.status in ['draft', 'confirmed', 'cancelled']
+        && isValidDateString(data.date)
+        && data.notes is string && data.notes.size() <= 400
+        && (!('confirmedAt' in data) || data.confirmedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupplierPayment(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'supplierId', 'supplierName', 'amountPkr', 'paymentMethod',
+          'date', 'referenceNumber', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'supplierId', 'supplierName', 'amountPkr', 'paymentMethod',
+          'date', 'referenceNumber', 'notes', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.supplierId)
+        && data.supplierName is string && data.supplierName.size() >= 1 && data.supplierName.size() <= 120
+        && data.amountPkr is number && data.amountPkr > 0 && data.amountPkr <= 100000000
+        && isValidPaymentMethod(data.paymentMethod)
+        && isValidDateString(data.date)
+        && data.referenceNumber is string && data.referenceNumber.size() <= 50
+        && data.notes is string && data.notes.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLoyaltyTransaction(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'customerId', 'customerName', 'type', 'pointsDelta',
+          'balanceAfter', 'referenceId', 'note', 'date', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'customerId', 'customerName', 'type', 'pointsDelta',
+          'balanceAfter', 'referenceId', 'note', 'date', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidId(data.customerId)
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.type is string && data.type in ['earn', 'redeem', 'adjust']
+        && data.pointsDelta is number && data.pointsDelta >= -1000000 && data.pointsDelta <= 1000000 && data.pointsDelta != 0
+        && data.balanceAfter is number && data.balanceAfter >= 0 && data.balanceAfter <= 10000000
+        && data.referenceId is string && data.referenceId.size() >= 1 && data.referenceId.size() <= 80
+        && data.note is string && data.note.size() <= 300
+        && isValidDateString(data.date)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRefundFirstItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'name', 'sku', 'quantity', 'unitPricePkr', 'refundAmountPkr', 'restocked'])
+        && item.keys().hasOnly(['productId', 'name', 'sku', 'quantity', 'unitPricePkr', 'refundAmountPkr', 'restocked'])
+        && isValidId(item.productId)
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 160
+        && item.sku is string && item.sku.size() <= 60
+        && item.quantity is number && item.quantity > 0 && item.quantity <= 100000
+        && item.unitPricePkr is number && item.unitPricePkr >= 0 && item.unitPricePkr <= 100000000
+        && item.refundAmountPkr is number && item.refundAmountPkr >= 0 && item.refundAmountPkr <= 100000000
+        && item.restocked is bool;
+    }
+
+    function isValidRefund(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'refundNumber', 'clientRequestId', 'originalSaleId',
+          'originalInvoiceCode', 'originalSaleDate', 'customerName', 'items',
+          'totalRefundPkr', 'reason', 'refundPaymentMethod', 'restockDecision',
+          'date', 'notes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'refundNumber', 'clientRequestId', 'originalSaleId',
+          'originalInvoiceCode', 'originalSaleDate', 'customerId', 'customerName',
+          'customerPhone', 'items', 'totalRefundPkr', 'reason',
+          'refundPaymentMethod', 'restockDecision',
+          'staffId', 'employeeCode', 'staffName', 'staffUsername', 'shiftId',
+          'date', 'timeText', 'notes', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.refundNumber is string && data.refundNumber.size() >= 1 && data.refundNumber.size() <= 40 && data.refundNumber.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.clientRequestId is string && data.clientRequestId.size() >= 1 && data.clientRequestId.size() <= 64 && data.clientRequestId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.originalSaleId)
+        && data.originalInvoiceCode is string && data.originalInvoiceCode.size() >= 1 && data.originalInvoiceCode.size() <= 40 && data.originalInvoiceCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidDateString(data.originalSaleDate)
+        && (!('customerId' in data) || (data.customerId is string && data.customerId.size() <= 128))
+        && data.customerName is string && data.customerName.size() <= 120
+        && (!('customerPhone' in data) || (data.customerPhone is string && data.customerPhone.size() <= 30))
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50
+        && isValidRefundFirstItem(data.items[0])
+        && data.totalRefundPkr is number && data.totalRefundPkr > 0 && data.totalRefundPkr <= 100000000
+        && data.reason is string && data.reason in ['defective', 'wrong_product', 'changed_mind', 'other']
+        && isValidPaymentMethod(data.refundPaymentMethod)
+        && data.restockDecision is string && data.restockDecision in ['restock_all', 'restock_selected', 'no_restock']
+        && (!('staffId' in data) || (data.staffId is string && data.staffId.size() <= 128))
+        && (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() <= 24))
+        && (!('staffName' in data) || (data.staffName is string && data.staffName.size() <= 100))
+        && (!('staffUsername' in data) || (data.staffUsername is string && data.staffUsername.size() <= 40))
+        && (!('shiftId' in data) || (data.shiftId is string && data.shiftId.size() <= 128))
+        && isValidDateString(data.date)
+        && (!('timeText' in data) || (data.timeText is string && data.timeText.size() <= 20))
+        && data.notes is string && data.notes.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCounter(data, userId) {
+      return data.keys().hasAll(['ownerId', 'prefix', 'dateKey', 'seq', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'prefix', 'dateKey', 'seq', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.prefix is string && data.prefix in ['DKN', 'RFD']
+        && data.dateKey is string && data.dateKey.size() == 8 && data.dateKey.matches('^[0-9]{8}$')
+        && data.seq is int && data.seq >= 1 && data.seq <= 9999999
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidShopProfile(incoming(), userId)
+        && (!('plan' in incoming()) || incoming().plan == 'free')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidShopProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'shopName', 'businessType', 'city', 'address',
+          'phone', 'email', 'currency', 'defaultLanguage', 'deliveryNote',
+          'ntnNumber', 'logoDataUrl', 'taxRatePercent', 'salesTaxRatePercent',
+          'posServiceChargeEnabled', 'posServiceChargeLabel', 'posServiceChargePkr',
+          'allowNegativeStock', 'receiptFooter', 'onboardingCompleted',
+          'loyaltyEnabled', 'loyaltyPointsPer100Pkr', 'loyaltyPointValuePkr',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // --- Products ---
+      match /products/{productId} {
+        allow get: if isValidId(userId) && isValidId(productId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(productId)
+          && isOwner(userId)
+          && isValidProduct(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(productId)
+          && isOwner(userId)
+          && isValidProduct(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'sku', 'barcode', 'qrCode', 'category',
+            'purchasePricePkr', 'sellingPricePkr', 'quantity', 'lowStockThreshold',
+            'imageUrl', 'description', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(productId) && isOwner(userId);
+      }
+
+      // --- Inventory Movements (Immutable audit trail) ---
+      match /inventoryMovements/{movementId} {
+        allow get: if isValidId(userId) && isValidId(movementId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(movementId)
+          && isOwner(userId)
+          && isValidInventoryMovement(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // --- Customers ---
+      match /customers/{customerId} {
+        allow get: if isValidId(userId) && isValidId(customerId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(customerId)
+          && isOwner(userId)
+          && isValidCustomer(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(customerId)
+          && isOwner(userId)
+          && isValidCustomer(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'email', 'notes', 'totalPurchasesPkr',
+            'purchaseCount', 'lastPurchaseDate',
+            'loyaltyPoints', 'lifetimePointsEarned', 'lifetimePointsRedeemed',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(customerId) && isOwner(userId);
+      }
+
+      // --- Loyalty Points Transactions (Immutable audit log, deduplicated by doc ID) ---
+      match /loyaltyTransactions/{loyaltyTxId} {
+        allow get: if isValidId(userId) && isValidId(loyaltyTxId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(loyaltyTxId)
+          && isOwner(userId)
+          && isValidLoyaltyTransaction(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // --- Suppliers ---
+      match /suppliers/{supplierId} {
+        allow get: if isValidId(userId) && isValidId(supplierId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(supplierId)
+          && isOwner(userId)
+          && isValidSupplier(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(supplierId)
+          && isOwner(userId)
+          && isValidSupplier(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'businessName', 'phone', 'address', 'notes', 'archived', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(supplierId) && isOwner(userId);
+      }
+
+      // --- Purchases (deduplicated by doc ID = clientRequestId; confirmed purchases are immutable) ---
+      match /purchases/{purchaseId} {
+        allow get: if isValidId(userId) && isValidId(purchaseId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(purchaseId)
+          && isOwner(userId)
+          && isValidPurchase(incoming(), userId)
+          && incoming().clientRequestId == purchaseId
+          && incoming().status in ['draft', 'confirmed']
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(purchaseId)
+          && isOwner(userId)
+          && isValidPurchase(incoming(), userId)
+          && existing().status == 'draft'
+          && incoming().status in ['confirmed', 'cancelled']
+          && incoming().ownerId == existing().ownerId
+          && incoming().supplierId == existing().supplierId
+          && incoming().clientRequestId == existing().clientRequestId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'confirmedAt', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(purchaseId)
+          && isOwner(userId)
+          && existing().status == 'draft';
+      }
+
+      // --- Supplier Payments (Immutable manually recorded payments) ---
+      match /supplierPayments/{paymentId} {
+        allow get: if isValidId(userId) && isValidId(paymentId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(paymentId)
+          && isOwner(userId)
+          && isValidSupplierPayment(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // --- POS Sales (original fields immutable; only monotonic refund summary fields may update) ---
+      match /posSales/{saleId} {
+        allow get: if isValidId(userId) && isValidId(saleId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(saleId)
+          && isOwner(userId)
+          && isValidPosSale(incoming(), userId)
+          && incoming().clientRequestId == saleId
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(userId) && isValidId(saleId)
+          && isOwner(userId)
+          && isValidPosSale(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().receiptNumber == existing().receiptNumber
+          && incoming().clientRequestId == existing().clientRequestId
+          && incoming().totalPkr == existing().totalPkr
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'refundedTotalPkr', 'refundCount', 'refundStatus'
+          ])
+          && (!('refundedTotalPkr' in existing()) || incoming().refundedTotalPkr >= existing().refundedTotalPkr)
+          && incoming().refundedTotalPkr <= existing().totalPkr + 0.01
+          && (!('refundCount' in existing()) || incoming().refundCount >= existing().refundCount);
+        allow delete: if false;
+      }
+
+      // --- Refunds (Immutable audit records, deduplicated by document ID = clientRequestId) ---
+      match /refunds/{refundId} {
+        allow get: if isValidId(userId) && isValidId(refundId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(refundId)
+          && isOwner(userId)
+          && isValidRefund(incoming(), userId)
+          && incoming().clientRequestId == refundId
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // --- Monotonic Daily Sequence Counters (unique DKN/RFD codes, never reused) ---
+      match /counters/{counterId} {
+        allow get: if isValidId(userId) && isValidId(counterId) && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId) && isValidId(counterId)
+          && isOwner(userId)
+          && isValidCounter(incoming(), userId)
+          && incoming().seq == 1
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(counterId)
+          && isOwner(userId)
+          && isValidCounter(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().prefix == existing().prefix
+          && incoming().dateKey == existing().dateKey
+          && incoming().seq == existing().seq + 1
+          && incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+
+      // --- AI Records ---
+      match /aiRecords/{recordId} {
+        allow get: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(recordId)
+          && isOwner(userId)
+          && isValidAiRecord(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(recordId) && isOwner(userId);
+      }
+
+      // --- Sales & Expenses Transactions ---
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'title', 'category', 'amountPkr', 'paymentMethod', 'date', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+      }
+
+      // --- PKR Invoices ---
+      match /invoices/{invoiceId} {
+        allow get: if isValidId(userId) && isValidId(invoiceId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(invoiceId)
+          && isOwner(userId)
+          && isValidInvoice(incoming(), userId)
+          && incoming().status in ['unpaid', 'paid']
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(invoiceId)
+          && isOwner(userId)
+          && isValidInvoice(incoming(), userId)
+          && existing().status != 'cancelled'
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().invoiceNumber == existing().invoiceNumber
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentMethod', 'notes', 'updatedAt'])
+          && (
+            (existing().status == 'unpaid' && incoming().status in ['paid', 'cancelled', 'unpaid'])
+            || (existing().status == 'paid' && incoming().status in ['paid', 'unpaid'])
+          );
+        allow delete: if isValidId(userId) && isValidId(invoiceId) && isOwner(userId);
+      }
+
+      // --- Staff Accounts (Owner-only management; salted scrypt hashes only) ---
+      match /staff/{staffId} {
+        allow get: if isValidId(userId) && isValidId(staffId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(staffId)
+          && isOwner(userId)
+          && isValidStaffAccount(incoming(), userId)
+          && incoming().passwordVersion == 1
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(staffId)
+          && isOwner(userId)
+          && isValidStaffAccount(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().username == existing().username
+          && (!('employeeCode' in existing()) || incoming().employeeCode == existing().employeeCode)
+          && incoming().createdAt == existing().createdAt
+          && incoming().passwordVersion >= existing().passwordVersion
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'employeeCode', 'name', 'contactPhone', 'assignedBranch', 'shiftTiming',
+            'profileCompleted', 'role', 'active', 'permissions',
+            'passwordHash', 'passwordVersion', 'authUid', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // --- Staff Auth Bindings (maps linked Firebase Auth UIDs to shop RBAC; owner-only write) ---
+      match /staffBindings/{staffUid} {
+        allow get: if isValidId(userId) && isValidId(staffUid)
+          && (isOwner(userId) || (request.auth != null && request.auth.uid == staffUid));
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create, update: if isValidId(userId) && isValidId(staffUid)
+          && isOwner(userId)
+          && incoming().ownerId == userId
+          && incoming().ownerId == request.auth.uid
+          && isValidStaffPermissions(incoming().permissions);
+        allow delete: if isValidId(userId) && isValidId(staffUid) && isOwner(userId);
+      }
+
+      // --- Shifts (active -> closed monotonic; closed shifts are immutable) ---
+      match /shifts/{shiftId} {
+        allow get: if isValidId(userId) && isValidId(shiftId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(shiftId)
+          && isOwner(userId)
+          && isValidShift(incoming(), userId)
+          && incoming().status == 'active'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(shiftId)
+          && isOwner(userId)
+          && isValidShift(incoming(), userId)
+          && existing().status == 'active'
+          && incoming().ownerId == existing().ownerId
+          && incoming().staffId == existing().staffId
+          && incoming().loginTime == existing().loginTime
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'logoutTime', 'salesTotalPkr', 'billsCount',
+            'cashCollectedPkr', 'refundsTotalPkr', 'notes', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // --- Immutable Audit Logs (append-only security & activity trail) ---
+      match /auditLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidAuditLog(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

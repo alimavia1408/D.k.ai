@@ -1,0 +1,8 @@
+{
+  "name": "Remix DukaanAI",
+  "description": "AI business assistant for Pakistani small businesses. Create ads, product descriptions, customer replies, Urdu translations, track PKR sales and expenses, and generate clean invoices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
