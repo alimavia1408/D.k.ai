@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
         if (parsed.error.includes('Quota exceeded')) {
           message = 'Daily free-tier database limit reached. Quota resets tomorrow (midnight Pacific).';
         } else if (parsed.error.includes('permission-denied') || parsed.error.includes('insufficient permissions')) {
-          message = 'Database access was denied by security rules for this account or session. Please sign out and sign back in with Google.';
+          message = 'Database access was denied by security rules for this account or session. Please sign out and sign in again with your username and password.';
         } else {
           message = parsed.error;
         }

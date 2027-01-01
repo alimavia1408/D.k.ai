@@ -270,8 +270,8 @@ export async function loadWorkspaceSnapshot(
   const desktopDb = getDesktopDb();
   if (desktopDb) {
     try {
-      const rec = await desktopDb.loadWorkspaceSnapshot(workspaceId);
-      if (rec) {
+      const rec = (await desktopDb.loadWorkspaceSnapshot(workspaceId)) as WorkspaceSnapshot | null;
+      if (rec && typeof rec === 'object' && 'workspaceId' in rec) {
         memSnapshots.set(workspaceId, rec);
         return rec;
       }
@@ -294,7 +294,7 @@ export async function listOutboxItems(workspaceId: string): Promise<OutboxItem[]
   const desktopDb = getDesktopDb();
   if (desktopDb) {
     try {
-      const items = await desktopDb.listOutboxItems(workspaceId);
+      const items = (await desktopDb.listOutboxItems(workspaceId)) as OutboxItem[] | null;
       return (items ?? []).sort((a, b) => a.createdAtIso.localeCompare(b.createdAtIso));
     } catch {
       // Fall through to IndexedDB

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   Bot,
   Boxes,
   CheckCircle2,
@@ -10,6 +11,7 @@ import {
   ReceiptText,
   ScanLine,
   Settings,
+  Sparkles,
   Store,
   TrendingUp,
   Wallet,
@@ -50,6 +52,14 @@ const EXAMPLE_PRODUCT_HINTS: Record<BusinessType, string> = {
   home_business: 'Handmade Gift Box, Baked Goods, or Custom Order',
   instagram_seller: 'Featured Outfit, Skincare Kit, or Trending Accessory',
 };
+
+const RANK_BAR_COLORS = [
+  'bg-gradient-to-r from-[#3B82F6] to-[#2563EB]',
+  'bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED]',
+  'bg-gradient-to-r from-[#14B8A6] to-[#0D9488]',
+  'bg-gradient-to-r from-[#F97316] to-[#EA580C]',
+  'bg-gradient-to-r from-[#6366F1] to-[#4F46E5]',
+];
 
 interface OverviewDashboardProps {
   profile: ShopProfile | null;
@@ -116,6 +126,8 @@ export function OverviewDashboard({
       .reduce((sum, t) => sum + t.amountPkr, 0);
 
     const estimatedProfitPkr = totalSalesPkr - totalExpensesPkr;
+    const profitMarginPct =
+      totalSalesPkr > 0 ? Math.round((estimatedProfitPkr / totalSalesPkr) * 100) : 0;
 
     const inventoryValuePkr = products.reduce(
       (sum, p) => sum + Math.max(0, p.quantity) * p.purchasePricePkr,
@@ -131,6 +143,7 @@ export function OverviewDashboard({
       todayTxCount,
       totalExpensesPkr,
       estimatedProfitPkr,
+      profitMarginPct,
       inventoryValuePkr,
       lowStockProducts,
       totalSalesPkr,
@@ -162,15 +175,130 @@ export function OverviewDashboard({
     return Array.from(buckets.values());
   }, [transactions]);
 
+  const topProducts = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; name: string; sku?: string; qty: number; revenue: number }
+    >();
+    for (const sale of posSales) {
+      if (sale.refundStatus === 'full') continue;
+      for (const item of sale.items ?? []) {
+        const key = item.productId || item.name;
+        const prev = map.get(key);
+        if (prev) {
+          prev.qty += item.quantity;
+          prev.revenue += item.totalPkr;
+        } else {
+          map.set(key, {
+            id: key,
+            name: item.name,
+            sku: item.sku,
+            qty: item.quantity,
+            revenue: item.totalPkr,
+          });
+        }
+      }
+    }
+    return Array.from(map.values())
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 5);
+  }, [posSales]);
+
+  const insights = useMemo(() => {
+    const activeDays = chartData.filter((d) => d.sales > 0).length;
+    const sevenDayTotal = chartData.reduce((s, d) => s + d.sales, 0);
+    const avgDaily = activeDays > 0 ? Math.round(sevenDayTotal / activeDays) : 0;
+    const outOfStockCount = products.filter((p) => p.quantity <= 0).length;
+
+    const list: {
+      id: string;
+      label: string;
+      detail: string;
+      tone: 'teal' | 'blue' | 'purple' | 'amber';
+      target: NavSection;
+    }[] = [];
+
+    if (metrics.todaySalesPkr > 0 && avgDaily > 0) {
+      const pct = Math.round(((metrics.todaySalesPkr - avgDaily) / avgDaily) * 100);
+      list.push({
+        id: 'trend',
+        label:
+          pct >= 0
+            ? `Today is ${pct}% above your 7-day average`
+            : `Today is ${Math.abs(pct)}% below your 7-day average`,
+        detail: `${formatPkr(metrics.todaySalesPkr)} today vs ${formatPkr(avgDaily)} daily avg.`,
+        tone: pct >= 0 ? 'teal' : 'blue',
+        target: 'reports',
+      });
+    } else {
+      list.push({
+        id: 'trend-empty',
+        label: 'Track daily momentum automatically',
+        detail: 'Complete a POS sale to unlock real-time daily sales pace comparisons.',
+        tone: 'blue',
+        target: 'pos',
+      });
+    }
+
+    if (topProducts.length > 0) {
+      const best = topProducts[0];
+      list.push({
+        id: 'top',
+        label: `Top mover: ${best.name}`,
+        detail: `${best.qty} units sold generating ${formatPkr(best.revenue)} in POS revenue.`,
+        tone: 'purple',
+        target: 'products',
+      });
+    }
+
+    if (metrics.totalSalesPkr > 0) {
+      list.push({
+        id: 'margin',
+        label: `Estimated net margin: ${metrics.profitMarginPct}%`,
+        detail: `${formatPkr(metrics.estimatedProfitPkr)} profit after ${formatPkr(
+          metrics.totalExpensesPkr
+        )} in expenses.`,
+        tone: metrics.estimatedProfitPkr >= 0 ? 'teal' : 'amber',
+        target: 'reports',
+      });
+    }
+
+    if (metrics.lowStockProducts.length > 0) {
+      list.push({
+        id: 'restock',
+        label:
+          outOfStockCount > 0
+            ? `${outOfStockCount} out of stock · ${metrics.lowStockProducts.length} low`
+            : `${metrics.lowStockProducts.length} items need restocking soon`,
+        detail: `Lowest: ${metrics.lowStockProducts
+          .slice(0, 2)
+          .map((p) => p.name)
+          .join(', ')}.`,
+        tone: 'amber',
+        target: 'inventory',
+      });
+    } else if (products.length > 0) {
+      list.push({
+        id: 'stock-ok',
+        label: 'Inventory levels are healthy',
+        detail: `All ${products.length} catalog SKUs are above their low-stock thresholds.`,
+        tone: 'teal',
+        target: 'inventory',
+      });
+    }
+
+    return list.slice(0, 4);
+  }, [chartData, products, topProducts, metrics]);
+
   const recentSales = useMemo(() => {
     return transactions.filter((t) => t.type === 'sale').slice(0, 6);
   }, [transactions]);
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-9 w-64 bg-[#E2E8F0] rounded-lg" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="space-y-5 animate-pulse">
+        <div className="h-32 bg-slate-200 rounded-2xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
           {[1, 2, 3, 4, 5, 6].map((k) => (
             <div key={k} className="h-28 arctic-card rounded-2xl" />
           ))}
@@ -238,72 +366,106 @@ export function OverviewDashboard({
   const showChecklist = !demoMode && !checklistDismissed && !allStepsDone;
   const isBrandNewShop = products.length === 0 && transactions.length === 0 && posSales.length === 0;
   const greetingName = profile?.displayName?.trim().split(' ')[0] || '';
+  const maxTopRevenue = topProducts[0]?.revenue || 1;
 
   return (
     <div className="space-y-4">
-      {/* Personalized Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 shadow-md shadow-blue-500/20 flex items-center justify-center overflow-hidden shrink-0">
-            {hasLogo ? (
-              <img
-                src={profile?.logoDataUrl}
-                alt={`${profile?.shopName || 'Shop'} logo`}
-                className="w-full h-full object-contain p-1 bg-white"
-              />
-            ) : (
-              <Store className="w-5 h-5 text-white" />
-            )}
+      {/* Executive Deep Navy Hero Banner */}
+      <section className="hero-navy-banner rounded-2xl p-5 sm:p-6 text-white">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] shadow-[0_8px_24px_-6px_rgba(59,130,246,0.55)] flex items-center justify-center overflow-hidden shrink-0 ring-2 ring-white/15">
+              {hasLogo ? (
+                <img
+                  src={profile?.logoDataUrl}
+                  alt={`${profile?.shopName || 'Shop'} logo`}
+                  className="w-full h-full object-contain p-1 bg-white"
+                />
+              ) : (
+                <Store className="w-6 h-6 text-white" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-[#5EEAD4] tracking-wide uppercase">
+                {demoMode
+                  ? 'Demo Mode · Sample retail data'
+                  : greetingName
+                    ? `${isBrandNewShop ? 'Welcome' : 'Welcome back'}, ${greetingName}`
+                    : 'Executive Overview'}
+              </p>
+              <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-white truncate mt-0.5">
+                {profile?.shopName || 'DukaanAI Control Center'}
+              </h1>
+              <p className="text-xs text-slate-300 truncate mt-0.5">
+                {[
+                  profile?.businessType ? BUSINESS_TYPE_LABELS[profile.businessType] : null,
+                  profile?.city || null,
+                  profile?.currency || 'PKR',
+                  today,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">
-              {demoMode
-                ? 'Demo Mode · Sample retail data'
-                : greetingName
-                  ? `${isBrandNewShop ? 'Welcome' : 'Welcome back'}, ${greetingName}`
-                  : 'Overview'}
-            </p>
-            <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] truncate">
-              {profile?.shopName || 'DukaanAI Control Center'}
-            </h1>
-            <p className="text-xs text-[#64748B] truncate">
-              {[
-                profile?.businessType ? BUSINESS_TYPE_LABELS[profile.businessType] : null,
-                profile?.city || null,
-                profile?.currency || 'PKR',
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {/* Compact live summary callouts */}
+            <div className="hidden sm:flex items-center gap-2.5 me-1">
+              <div className="px-3.5 py-2 rounded-xl bg-white/[0.07] border border-white/10 min-w-[118px]">
+                <p className="text-[10px] font-medium text-slate-300 uppercase tracking-wide">
+                  Today&apos;s Revenue
+                </p>
+                <p className="font-mono text-sm font-bold text-[#5EEAD4] tabular-nums mt-0.5 whitespace-nowrap">
+                  {formatPkr(metrics.todaySalesPkr)}
+                </p>
+              </div>
+              <div className="px-3.5 py-2 rounded-xl bg-white/[0.07] border border-white/10 min-w-[92px]">
+                <p className="text-[10px] font-medium text-slate-300 uppercase tracking-wide">
+                  Total Orders
+                </p>
+                <p className="font-mono text-sm font-bold text-white tabular-nums mt-0.5">
+                  {posSales.length}
+                </p>
+              </div>
+              <div className="px-3.5 py-2 rounded-xl bg-white/[0.07] border border-white/10 min-w-[96px]">
+                <p className="text-[10px] font-medium text-slate-300 uppercase tracking-wide">
+                  Catalog SKUs
+                </p>
+                <p className="font-mono text-sm font-bold text-violet-200 tabular-nums mt-0.5">
+                  {products.length}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('settings')}
+              title="Shop settings"
+              aria-label="Shop settings"
+              className="w-9 h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 flex items-center justify-center text-slate-200 hover:text-white transition-colors cursor-pointer"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('products')}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white/10 hover:bg-white/[0.16] border border-white/15 text-white transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <PackagePlus className="w-4 h-4 text-[#93C5FD]" />
+              Add product
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('pos')}
+              className="btn-pos-complete inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              <ScanLine className="w-4 h-4" />
+              Open POS
+            </button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigate('settings')}
-            className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap"
-          >
-            <Settings className="w-4 h-4 text-[#64748B]" />
-            Shop profile
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('products')}
-            className="arctic-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl whitespace-nowrap"
-          >
-            <PackagePlus className="w-4 h-4 text-[#2563EB]" />
-            Add product
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('pos')}
-            className="arctic-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap"
-          >
-            <ScanLine className="w-4 h-4" />
-            Open POS
-          </button>
-        </div>
-      </div>
+      </section>
 
       {/* Getting-Started Checklist (real database state only) */}
       {showChecklist && (
@@ -311,10 +473,10 @@ export function OverviewDashboard({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-display text-base font-semibold text-[#0F172A]">
+                <h2 className="font-display text-base font-bold text-[#111827]">
                   Getting started checklist
                 </h2>
-                <span className="font-mono text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] border border-[#DBEAFE] px-2 py-0.5 rounded-md tabular-nums">
+                <span className="font-mono text-xs font-semibold text-[#2563EB] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums">
                   {completedCount}/{checklistSteps.length} complete
                 </span>
               </div>
@@ -327,20 +489,20 @@ export function OverviewDashboard({
               type="button"
               onClick={dismissChecklist}
               aria-label="Dismiss getting started checklist"
-              className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC] rounded-lg transition-colors shrink-0"
+              className="p-1.5 text-[#64748B] hover:text-[#111827] hover:bg-[#F3F6FC] rounded-lg transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="h-2 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
+          <div className="h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 rounded-full transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] rounded-full transition-all duration-300"
               style={{ width: `${Math.round((completedCount / checklistSteps.length) * 100)}%` }}
             />
           </div>
 
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-slate-200/70">
             {checklistSteps.map((item) => (
               <div
                 key={item.id}
@@ -348,14 +510,14 @@ export function OverviewDashboard({
               >
                 <div className="flex items-start gap-3 min-w-0">
                   {item.done ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#14B8A6] shrink-0 mt-0.5" />
                   ) : (
-                    <Circle className="w-4 h-4 text-[#CBD5E1] shrink-0 mt-0.5" />
+                    <Circle className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
                   )}
                   <div className="min-w-0">
                     <p
                       className={`text-sm font-medium ${
-                        item.done ? 'text-[#64748B] line-through' : 'text-[#0F172A]'
+                        item.done ? 'text-[#64748B] line-through' : 'text-[#111827]'
                       }`}
                     >
                       {item.title}
@@ -370,7 +532,7 @@ export function OverviewDashboard({
                     className="arctic-btn-secondary self-start sm:self-center inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
                   >
                     {item.actionLabel}
-                    <ArrowRight className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#3B82F6]" />
                   </button>
                 )}
               </div>
@@ -379,32 +541,32 @@ export function OverviewDashboard({
         </section>
       )}
 
-      {/* KPI Grid (Real DB values only) */}
+      {/* Colorful 6-Card KPI Grid (Real DB values only) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
         <div className="kpi-sales rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-emerald-900">Today&apos;s sales</span>
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-sm shadow-emerald-500/30 flex items-center justify-center shrink-0">
+            <span className="text-xs font-semibold text-teal-900">Today&apos;s sales</span>
+            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14B8A6] to-[#0D9488] shadow-sm shadow-teal-500/30 flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-xl 2xl:text-lg font-bold text-emerald-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-teal-950 tabular-nums whitespace-nowrap">
             {formatPkr(metrics.todaySalesPkr)}
           </p>
-          <p className="mt-0.5 text-[11px] font-medium text-emerald-700/80 tabular-nums">{today}</p>
+          <p className="mt-0.5 text-[11px] font-medium text-teal-700/90 tabular-nums">{today}</p>
         </div>
 
         <div className="kpi-customers rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-orange-900">Transactions today</span>
+            <span className="text-xs font-semibold text-orange-900">Orders today</span>
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-sm shadow-orange-500/30 flex items-center justify-center shrink-0">
               <ReceiptText className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-xl 2xl:text-lg font-bold text-orange-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-orange-950 tabular-nums whitespace-nowrap">
             {metrics.todayTxCount}
           </p>
-          <p className="mt-0.5 text-[11px] font-medium text-orange-700/85 tabular-nums truncate">
+          <p className="mt-0.5 text-[11px] font-medium text-orange-700/90 tabular-nums truncate">
             {posSales.length} total POS receipts
           </p>
         </div>
@@ -416,10 +578,10 @@ export function OverviewDashboard({
               <Wallet className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-xl 2xl:text-lg font-bold text-rose-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-rose-950 tabular-nums whitespace-nowrap">
             {formatPkr(metrics.totalExpensesPkr)}
           </p>
-          <p className="mt-0.5 text-[11px] font-medium text-rose-700/85 tabular-nums truncate">
+          <p className="mt-0.5 text-[11px] font-medium text-rose-700/90 tabular-nums truncate">
             {transactions.filter((t) => t.type === 'expense').length} expense entries
           </p>
         </div>
@@ -436,7 +598,7 @@ export function OverviewDashboard({
             <span
               className={`w-8 h-8 rounded-xl shadow-sm flex items-center justify-center shrink-0 ${
                 metrics.estimatedProfitPkr >= 0
-                  ? 'bg-gradient-to-br from-blue-600 to-indigo-600 shadow-blue-500/30'
+                  ? 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] shadow-blue-500/30'
                   : 'bg-gradient-to-br from-rose-500 to-red-600 shadow-rose-500/30'
               }`}
             >
@@ -444,7 +606,7 @@ export function OverviewDashboard({
             </span>
           </div>
           <p
-            className={`mt-2 font-mono text-xl 2xl:text-lg font-bold tabular-nums whitespace-nowrap ${
+            className={`mt-2.5 font-mono text-xl 2xl:text-lg font-bold tabular-nums whitespace-nowrap ${
               metrics.estimatedProfitPkr >= 0 ? 'text-blue-950' : 'text-rose-950'
             }`}
           >
@@ -452,24 +614,26 @@ export function OverviewDashboard({
           </p>
           <p
             className={`mt-0.5 text-[11px] font-medium truncate ${
-              metrics.estimatedProfitPkr >= 0 ? 'text-blue-700/85' : 'text-rose-700/85'
+              metrics.estimatedProfitPkr >= 0 ? 'text-blue-700/90' : 'text-rose-700/90'
             }`}
           >
-            Sales minus expenses
+            {metrics.totalSalesPkr > 0
+              ? `${metrics.profitMarginPct}% margin · Net`
+              : 'Sales minus expenses'}
           </p>
         </div>
 
         <div className="kpi-inventory rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-purple-900">Inventory value</span>
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shadow-sm shadow-purple-500/30 flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#7C3AED] shadow-sm shadow-purple-500/30 flex items-center justify-center shrink-0">
               <Boxes className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2 font-mono text-xl 2xl:text-lg font-bold text-purple-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-purple-950 tabular-nums whitespace-nowrap">
             {formatPkr(metrics.inventoryValuePkr)}
           </p>
-          <p className="mt-0.5 text-[11px] font-medium text-purple-700/85 tabular-nums truncate">
+          <p className="mt-0.5 text-[11px] font-medium text-purple-700/90 tabular-nums truncate">
             {products.length} products in catalog
           </p>
         </div>
@@ -493,14 +657,14 @@ export function OverviewDashboard({
               className={`w-8 h-8 rounded-xl shadow-sm flex items-center justify-center shrink-0 ${
                 metrics.lowStockProducts.length > 0
                   ? 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/30'
-                  : 'bg-gradient-to-br from-purple-500 to-indigo-500 shadow-purple-500/25'
+                  : 'bg-gradient-to-br from-[#8B5CF6] to-[#6366F1] shadow-purple-500/25'
               }`}
             >
               <AlertTriangle className="w-4 h-4 text-white" />
             </span>
           </div>
           <p
-            className={`mt-2 font-mono text-xl 2xl:text-lg font-bold tabular-nums whitespace-nowrap ${
+            className={`mt-2.5 font-mono text-xl 2xl:text-lg font-bold tabular-nums whitespace-nowrap ${
               metrics.lowStockProducts.length > 0 ? 'text-amber-950' : 'text-purple-950'
             }`}
           >
@@ -508,7 +672,7 @@ export function OverviewDashboard({
           </p>
           <p
             className={`mt-0.5 text-[11px] font-medium truncate ${
-              metrics.lowStockProducts.length > 0 ? 'text-amber-800/85' : 'text-purple-700/85'
+              metrics.lowStockProducts.length > 0 ? 'text-amber-800/90' : 'text-purple-700/90'
             }`}
           >
             {metrics.lowStockProducts.length > 0
@@ -523,26 +687,26 @@ export function OverviewDashboard({
         <section className="lg:col-span-8 arctic-card rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#0F172A]">
+              <h2 className="font-display text-base font-bold text-[#111827]">
                 7-Day Sales &amp; Expenses
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">Actual recorded daily totals (PKR)</p>
             </div>
             <div className="flex items-center gap-4 text-xs font-semibold text-[#475569]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#14B8A6]" />
                 Sales
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-xs" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]" />
                 Expenses
               </span>
             </div>
           </div>
 
           {transactions.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-center border border-dashed border-[#CBD5E1] bg-[#F8FAFC] rounded-xl p-6">
-              <p className="text-sm font-semibold text-[#0F172A]">
+            <div className="h-64 flex flex-col items-center justify-center text-center border border-dashed border-slate-300 bg-[#F3F6FC] rounded-xl p-6">
+              <p className="text-sm font-semibold text-[#111827]">
                 {products.length === 0
                   ? 'Add products and record your first sale'
                   : 'No sales or expenses recorded yet'}
@@ -568,7 +732,7 @@ export function OverviewDashboard({
                   <button
                     type="button"
                     onClick={() => onNavigate('pos')}
-                    className="arctic-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg"
+                    className="btn-pos-complete inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg"
                   >
                     <ScanLine className="w-3.5 h-3.5" />
                     Go to Point of Sale
@@ -586,15 +750,15 @@ export function OverviewDashboard({
           ) : (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
+                <AreaChart data={chartData} margin={{ top: 8, right: 22, left: 4, bottom: 0 }}>
                   <defs>
                     <linearGradient id="dukaanSalesGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                      <stop offset="5%" stopColor="#14B8A6" stopOpacity={0.32} />
+                      <stop offset="95%" stopColor="#14B8A6" stopOpacity={0.02} />
                     </linearGradient>
                     <linearGradient id="dukaanExpGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.24} />
-                      <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.02} />
+                      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.24} />
+                      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
@@ -617,19 +781,21 @@ export function OverviewDashboard({
                       String(name || ''),
                     ]}
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: '#111827',
+                      border: '1px solid #334155',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#0F172A',
-                      boxShadow: '0 10px 24px -8px rgba(15, 23, 42, 0.14)',
+                      color: '#F8FAFC',
+                      boxShadow: '0 12px 28px -8px rgba(17, 24, 39, 0.35)',
                     }}
+                    itemStyle={{ color: '#F8FAFC' }}
+                    labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                   />
                   <Area
                     type="monotone"
                     dataKey="sales"
                     name="Sales"
-                    stroke="#10B981"
+                    stroke="#14B8A6"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#dukaanSalesGrad)"
@@ -639,7 +805,7 @@ export function OverviewDashboard({
                     type="monotone"
                     dataKey="expenses"
                     name="Expenses"
-                    stroke="#F43F5E"
+                    stroke="#3B82F6"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#dukaanExpGrad)"
@@ -653,7 +819,7 @@ export function OverviewDashboard({
 
         {/* Quick Actions */}
         <section className="lg:col-span-4 arctic-card rounded-2xl p-5 flex flex-col gap-2">
-          <h2 className="font-display text-base font-semibold text-[#0F172A] mb-0.5">
+          <h2 className="font-display text-base font-bold text-[#111827] mb-0.5">
             Quick actions
           </h2>
           {[
@@ -662,24 +828,24 @@ export function OverviewDashboard({
               label: 'Start POS Checkout',
               sub: 'Scan QR or barcode',
               icon: ScanLine,
-              iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm shadow-emerald-500/25',
-              hoverClass: 'hover:bg-emerald-50/70 hover:border-emerald-200',
+              iconBg: 'bg-gradient-to-br from-[#14B8A6] to-[#0D9488] text-white shadow-sm shadow-teal-500/25',
+              hoverClass: 'hover:bg-teal-50/70 hover:border-teal-200',
             },
             {
               id: 'products' as NavSection,
               label: 'Manage Products',
               sub: 'SKUs, prices & labels',
               icon: Boxes,
-              iconBg: 'bg-gradient-to-br from-violet-500 to-purple-600 text-white shadow-sm shadow-purple-500/25',
+              iconBg: 'bg-gradient-to-br from-[#8B5CF6] to-[#7C3AED] text-white shadow-sm shadow-purple-500/25',
               hoverClass: 'hover:bg-purple-50/70 hover:border-purple-200',
             },
             {
               id: 'ai_assistant' as NavSection,
               label: 'Ask AI Assistant',
-              sub: 'Ads, replies & insights',
+              sub: 'Offline insights & copy',
               icon: Bot,
-              iconBg: 'bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white shadow-sm shadow-fuchsia-500/25',
-              hoverClass: 'hover:bg-fuchsia-50/70 hover:border-fuchsia-200',
+              iconBg: 'bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-sm shadow-indigo-500/25',
+              hoverClass: 'hover:bg-indigo-50/70 hover:border-indigo-200',
             },
             {
               id: 'invoices' as NavSection,
@@ -694,7 +860,7 @@ export function OverviewDashboard({
               label: 'View Reports',
               sub: 'Daily/monthly CSV',
               icon: TrendingUp,
-              iconBg: 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/25',
+              iconBg: 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-sm shadow-blue-500/25',
               hoverClass: 'hover:bg-blue-50/70 hover:border-blue-200',
             },
           ].map((action) => {
@@ -704,21 +870,155 @@ export function OverviewDashboard({
                 key={action.id}
                 type="button"
                 onClick={() => onNavigate(action.id)}
-                className={`group w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] transition-all duration-150 hover:-translate-y-0.5 cursor-pointer ${action.hoverClass}`}
+                className={`group w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#F3F6FC] border border-slate-200/80 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer ${action.hoverClass}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${action.iconBg}`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#0F172A] truncate">{action.label}</p>
+                    <p className="text-sm font-semibold text-[#111827] truncate">{action.label}</p>
                     <p className="text-xs text-[#64748B] truncate">{action.sub}</p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[#64748B] group-hover:text-[#0F172A] group-hover:translate-x-0.5 shrink-0 transition-all" />
+                <ArrowRight className="w-4 h-4 text-[#64748B] group-hover:text-[#111827] group-hover:translate-x-0.5 shrink-0 transition-all" />
               </button>
             );
           })}
+        </section>
+      </div>
+
+      {/* Top-Selling Products + AI Business Insights */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <section className="lg:col-span-7 arctic-card rounded-2xl p-5">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white flex items-center justify-center shrink-0 shadow-sm">
+                <Award className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold text-[#111827]">
+                  Top-selling products
+                </h2>
+                <p className="text-xs text-[#64748B]">Ranked by POS revenue</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('reports')}
+              className="text-xs font-semibold text-[#3B82F6] hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
+            >
+              Full analytics
+            </button>
+          </div>
+
+          {topProducts.length === 0 ? (
+            <div className="py-10 text-center rounded-xl border border-dashed border-slate-300 bg-[#F3F6FC] px-4">
+              <p className="text-sm font-semibold text-[#111827]">No POS product sales yet</p>
+              <p className="text-xs text-[#64748B] mt-1">
+                Complete a checkout in Point of Sale to see your top performers here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {topProducts.map((item, idx) => {
+                const widthPct = Math.max(8, Math.round((item.revenue / maxTopRevenue) * 100));
+                return (
+                  <div key={item.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-xs font-bold text-slate-400 w-5 shrink-0 tabular-nums">
+                          #{idx + 1}
+                        </span>
+                        <span className="font-semibold text-[#111827] truncate">{item.name}</span>
+                        {item.sku && (
+                          <span className="hidden sm:inline font-mono text-[10px] text-slate-400 shrink-0">
+                            {item.sku}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="font-mono text-xs font-medium text-[#64748B] tabular-nums">
+                          {item.qty} sold
+                        </span>
+                        <span className="font-mono text-sm font-bold text-[#111827] tabular-nums min-w-[82px] text-right">
+                          {formatPkr(item.revenue)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${RANK_BAR_COLORS[idx % RANK_BAR_COLORS.length]} transition-all duration-300`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* AI Business Insights (real computed shop metrics) */}
+        <section className="lg:col-span-5 arctic-card rounded-2xl overflow-hidden flex flex-col">
+          <div className="hero-navy-banner px-5 py-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#8B5CF6] to-[#3B82F6] text-white flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-display text-sm sm:text-base font-bold text-white truncate">
+                  AI Business Insights
+                </h2>
+                <p className="text-[11px] text-slate-300 truncate">
+                  Live signals from your local shop records
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('ai_assistant')}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Ask AI
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          <div className="p-4 space-y-2.5 flex-1">
+            {insights.map((ins) => {
+              const toneClass =
+                ins.tone === 'teal'
+                  ? 'bg-teal-50/75 border-teal-200/80 text-teal-900'
+                  : ins.tone === 'purple'
+                    ? 'bg-violet-50/75 border-violet-200/80 text-violet-900'
+                    : ins.tone === 'amber'
+                      ? 'bg-amber-50/80 border-amber-200/80 text-amber-900'
+                      : 'bg-blue-50/75 border-blue-200/80 text-blue-900';
+              const dotClass =
+                ins.tone === 'teal'
+                  ? 'bg-[#14B8A6]'
+                  : ins.tone === 'purple'
+                    ? 'bg-[#8B5CF6]'
+                    : ins.tone === 'amber'
+                      ? 'bg-amber-500'
+                      : 'bg-[#3B82F6]';
+              return (
+                <button
+                  key={ins.id}
+                  type="button"
+                  onClick={() => onNavigate(ins.target)}
+                  className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all hover:-translate-y-0.5 cursor-pointer ${toneClass}`}
+                >
+                  <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${dotClass}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs sm:text-[13px] font-semibold leading-snug">{ins.label}</p>
+                    <p className="text-[11px] opacity-80 mt-0.5 leading-relaxed">{ins.detail}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </section>
       </div>
 
@@ -726,11 +1026,11 @@ export function OverviewDashboard({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="arctic-card rounded-2xl p-5">
           <div className="flex items-center justify-between gap-4 mb-3">
-            <h2 className="font-display text-base font-semibold text-[#0F172A]">Recent sales</h2>
+            <h2 className="font-display text-base font-bold text-[#111827]">Recent transactions</h2>
             <button
               type="button"
               onClick={() => onNavigate('sales')}
-              className="text-xs font-medium text-[#2563EB] hover:underline underline-offset-4"
+              className="text-xs font-semibold text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
             >
               View all
             </button>
@@ -758,16 +1058,24 @@ export function OverviewDashboard({
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-slate-200/70">
               {recentSales.map((sale) => (
-                <div key={sale.id} className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F8FAFC] transition-colors flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0F172A] truncate">{sale.title}</p>
-                    <p className="text-xs text-[#64748B] mt-0.5 truncate tabular-nums">
-                      {PAYMENT_METHOD_LABELS[sale.paymentMethod]} · {sale.date}
-                    </p>
+                <div
+                  key={sale.id}
+                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F3F6FC] transition-colors flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200/70 text-[#0D9488] flex items-center justify-center shrink-0">
+                      <ReceiptText className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#111827] truncate">{sale.title}</p>
+                      <p className="text-xs text-[#64748B] mt-0.5 truncate tabular-nums">
+                        {PAYMENT_METHOD_LABELS[sale.paymentMethod]} · {sale.date}
+                      </p>
+                    </div>
                   </div>
-                  <p className="font-mono text-sm font-bold text-emerald-700 tabular-nums shrink-0">
+                  <p className="font-mono text-sm font-bold text-[#0F766E] tabular-nums shrink-0">
                     +{formatPkr(sale.amountPkr)}
                   </p>
                 </div>
@@ -778,11 +1086,11 @@ export function OverviewDashboard({
 
         <section className="arctic-card rounded-2xl p-5">
           <div className="flex items-center justify-between gap-4 mb-3">
-            <h2 className="font-display text-base font-semibold text-[#0F172A]">Low-stock items</h2>
+            <h2 className="font-display text-base font-bold text-[#111827]">Low-stock notifications</h2>
             <button
               type="button"
               onClick={() => onNavigate('inventory')}
-              className="text-xs font-medium text-[#2563EB] hover:underline underline-offset-4"
+              className="text-xs font-semibold text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
             >
               Manage stock
             </button>
@@ -805,18 +1113,34 @@ export function OverviewDashboard({
               )}
             </div>
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-slate-200/70">
               {metrics.lowStockProducts.slice(0, 6).map((p) => (
-                <div key={p.id} className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F8FAFC] transition-colors flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0F172A] truncate">{p.name}</p>
-                    <p className="text-xs text-[#64748B] mt-0.5 font-mono truncate tabular-nums">
-                      {p.sku} · Threshold {p.lowStockThreshold}
-                    </p>
+                <div
+                  key={p.id}
+                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F3F6FC] transition-colors flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        p.quantity <= 0
+                          ? 'bg-rose-50 border border-rose-200 text-rose-600'
+                          : 'bg-amber-50 border border-amber-200 text-amber-600'
+                      }`}
+                    >
+                      <AlertTriangle className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#111827] truncate">{p.name}</p>
+                      <p className="text-xs text-[#64748B] mt-0.5 font-mono truncate tabular-nums">
+                        {p.sku} · Threshold {p.lowStockThreshold}
+                      </p>
+                    </div>
                   </div>
                   <p
-                    className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${
-                      p.quantity <= 0 ? 'text-rose-700' : 'text-amber-700'
+                    className={`font-mono text-xs font-bold px-2 py-1 rounded-lg tabular-nums shrink-0 ${
+                      p.quantity <= 0
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
                     }`}
                   >
                     {p.quantity} left
@@ -833,7 +1157,7 @@ export function OverviewDashboard({
         <section className="arctic-card rounded-2xl p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#0F172A]">
+              <h2 className="font-display text-base font-bold text-[#111827]">
                 Customers &amp; Loyalty
               </h2>
               <p className="text-xs text-[#64748B] mt-0.5">
@@ -843,7 +1167,7 @@ export function OverviewDashboard({
             <button
               type="button"
               onClick={() => onNavigate('customers')}
-              className="text-xs font-medium text-[#2563EB] hover:underline underline-offset-4"
+              className="text-xs font-semibold text-[#3B82F6] hover:underline underline-offset-4 cursor-pointer"
             >
               Manage CRM
             </button>
@@ -863,8 +1187,8 @@ export function OverviewDashboard({
               </p>
             </div>
             <div className="kpi-sales rounded-xl px-4 py-3">
-              <p className="text-[11px] font-semibold text-emerald-800">Points issued</p>
-              <p className="font-mono text-xl font-bold text-emerald-950 tabular-nums mt-0.5">
+              <p className="text-[11px] font-semibold text-teal-800">Points issued</p>
+              <p className="font-mono text-xl font-bold text-teal-950 tabular-nums mt-0.5">
                 {crmStats.totalPointsIssued.toLocaleString('en-PK')}
               </p>
             </div>
@@ -882,8 +1206,8 @@ export function OverviewDashboard({
                 <BarChart data={crmStats.activeCustomersByMonth}>
                   <defs>
                     <linearGradient id="dukaanCrmBarGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F97316" />
-                      <stop offset="100%" stopColor="#F59E0B" />
+                      <stop offset="0%" stopColor="#8B5CF6" />
+                      <stop offset="100%" stopColor="#3B82F6" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
@@ -902,13 +1226,15 @@ export function OverviewDashboard({
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
+                      backgroundColor: '#111827',
+                      border: '1px solid #334155',
                       borderRadius: '12px',
                       fontSize: '12px',
-                      color: '#0F172A',
-                      boxShadow: '0 10px 24px -8px rgba(15, 23, 42, 0.14)',
+                      color: '#F8FAFC',
+                      boxShadow: '0 12px 28px -8px rgba(17, 24, 39, 0.35)',
                     }}
+                    itemStyle={{ color: '#F8FAFC' }}
+                    labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
                   />
                   <Bar
                     dataKey="activeCustomers"

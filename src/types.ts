@@ -1,4 +1,11 @@
-import type { Timestamp } from 'firebase/firestore';
+export interface LocalTimestamp {
+  toMillis(): number;
+  toDate(): Date;
+  seconds?: number;
+  nanoseconds?: number;
+}
+
+type Timestamp = LocalTimestamp;
 
 export type LanguageCode = 'en' | 'ur' | 'roman_ur';
 
@@ -64,12 +71,13 @@ export type NavSection =
   | 'ai_assistant'
   | 'reports'
   | 'staff'
+  | 'security'
   | 'settings'
   | 'help';
 
 export type AccountRole = 'owner' | 'staff';
 
-export type StaffRole = 'cashier' | 'manager' | 'inventory_clerk';
+export type StaffRole = 'employee' | 'cashier' | 'manager' | 'inventory_clerk';
 
 export interface StaffPermissions {
   pos: boolean;

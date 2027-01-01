@@ -1,44 +1,33 @@
-# DukaanAI — Windows Desktop Application Guide
+# DukaanAI — Offline-Only Windows Desktop Application Guide
 
-This guide explains how to build, run, test, and distribute **DukaanAI** as a native Windows 64-bit desktop application using Electron and persistent local SQLite storage.
+This guide explains how to build, run, test, and distribute **DukaanAI** as a **100% offline, encrypted Windows 64-bit desktop application** using Electron and local SQLite storage.
 
 ---
 
-## What Is Included
+## Security & Offline-Only Architecture
 
-- **Native Windows Window**: Launches directly from the Desktop or Start Menu with standard minimize, maximize, and close controls—no CMD window, no manual `localhost`, and no external browser needed.
-- **Persistent SQLite Offline Database**: Stores products, sales, invoices, refunds, settings, and pending sync queue at:
+- **Zero Internet / Zero Cloud Dependencies**: No Firebase, no Google Sign-In/OAuth, no cloud databases, no external fonts or scripts, and no outbound network requests (all outbound HTTP/HTTPS calls are blocked at the Electron session level except local loopback `127.0.0.1`).
+- **Local Authentication (Argon2id)**: Built-in Owner, Manager, and Employee username/password accounts hashed with RFC 9106 **Argon2id**, persistent brute-force login attempt limits and escalating temporary lockouts, secure password changes, and automatic idle + absolute session expiration.
+- **Backend-Enforced RBAC**: Permissions for Owner, Manager, and Employee are enforced inside the local API backend — only the Owner can manage accounts, permissions, security policy, encrypted backups, and audit logs.
+- **Encrypted SQLite at Rest**: Business records, customer/employee PII, and audit details are encrypted with **AES-256-GCM** inside:
   `%APPDATA%\DukaanAI\dukaanai.sqlite`
-  Uses WAL mode + `PRAGMA synchronous = FULL` so completed sales survive app restarts and unexpected power loss.
-- **Safe Local Loopback Host**: Serves the compiled app and `/api/staff/*` endpoints on `127.0.0.1` with an ephemeral port inside Electron. No private keys or Firebase service-account credentials are bundled in the desktop app.
-- **Automatic Online Sync**: Detects internet connectivity, synchronizes queued transactions to Firebase Firestore, prevents duplicates, and preserves unsynchronized sales.
-- **Windows 64-bit Installer (NSIS)**: `DukaanAI-Setup-1.0.0.exe` with custom icon (`build/icon.ico`), Desktop & Start Menu shortcuts, and `deleteAppDataOnUninstall: false` so updates and reinstalls never wipe local shop data.
-
----
-
-## Prerequisites
-
-1. **Windows 10 / 11 (64-bit)**
-2. **Node.js 22 LTS** (https://nodejs.org/)
-3. **Firebase Authorized Domain setup (Required once for Google Sign-In)**
-   - Open Firebase Console → project `plexiform-composition-4tpdm`
-   - Go to **Authentication → Settings → Authorized domains**
-   - Click **Add domain** and add:
-     - `127.0.0.1`
-     - `localhost` (only needed when testing `desktop:dev`)
+  Keys are generated randomly on first launch and sealed via **Windows DPAPI / OS Credential Manager** (`safeStorage`) — never hardcoded.
+- **Encrypted Offline Backups (`.dkbak`)**: Manual and scheduled automatic local backups encrypted with **Argon2id + AES-256-GCM + SHA-256** integrity checksums. Wrong passphrases or tampered files are rejected, and restoring automatically creates a pre-restore safety snapshot.
+- **Tamper-Evident Audit Log**: Append-only SHA-256 hash-chained log tracking logins, lockouts, account/permission edits, password changes, critical sales/refunds, and backup/restore operations.
+- **Electron Hardening**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, strict offline CSP, DevTools disabled in packaged builds, navigation/popup blocking, and OS-dialog-gated filesystem IPC.
 
 ---
 
 ## Exact Commands to Build the Windows Installer
 
-Open PowerShell or Terminal inside the project folder:
+Open PowerShell or Terminal inside the project folder on **Windows 10/11 (64-bit)** with **Node.js 22 LTS**:
 
 ```bash
 # 1. Install dependencies
 npm install
 
-# 2. Run automated tests (SQLite persistence, offline sync, bilingual UI)
-npx tsx --test electron/sqliteStore.test.ts src/utils/offlineSync.test.ts src/i18n/i18n.test.ts
+# 2. Run automated security, SQLite, auth, and bilingual tests
+npx tsx --test electron/localAi.test.ts electron/securityCore.test.ts electron/sqliteStore.test.ts src/utils/localAuth.test.ts src/utils/offlineSync.test.ts src/i18n/i18n.test.ts
 
 # 3. Build web renderer + Electron main/preload scripts
 npm run desktop:build
@@ -51,18 +40,6 @@ Output installer location:
 
 ```text
 release\DukaanAI-Setup-1.0.0.exe
-```
-
-> **Note:** To build without attempting to publish auto-update releases, run:
-> `npx electron-builder --win nsis --x64 --publish never`
-
----
-
-## Testing Desktop Launch Locally (Before Packaging)
-
-```bash
-npm run desktop:build
-npm run desktop:dev
 ```
 
 ---
@@ -80,26 +57,30 @@ A ready-to-use workflow is included at `.github/workflows/build-windows.yml`.
 
 ## Verification Checklist on Windows
 
-1. **Desktop Install & Launch**: Run `DukaanAI-Setup-1.0.0.exe`, finish setup, and launch **DukaanAI** from the Desktop shortcut. Confirm native window controls (minimize, maximize, close) work and no CMD window opens.
-2. **Offline Billing**: Disconnect Wi-Fi/Ethernet, open Counter POS, scan/search products, and complete a sale. Confirm status shows **Offline** with the unsynchronized count incremented.
-3. **App Restart Persistence**: Close DukaanAI completely while still offline, reopen it from the Desktop shortcut, and verify the offline sale, invoice, and pending sync count are still present from `%APPDATA%\DukaanAI\dukaanai.sqlite`.
-4. **Online Synchronization**: Reconnect internet. Confirm status transitions **Offline → Syncing → Online · Synced** and verify the transaction appears in Firebase / on a second laptop logged into the same shop without duplicates.
-5. **Multi-Device & Auth Security**: Sign in as Owner on Laptop A and as Employee on Laptop B; verify employee permissions stay restricted and each shop's data stays isolated.
+1. **Offline Install & Launch**: Disconnect Wi-Fi/Ethernet, run `DukaanAI-Setup-1.0.0.exe`, and launch **DukaanAI** from the Desktop shortcut. Confirm native window controls (minimize, maximize, close) work and zero network calls are required.
+2. **Owner Setup & Login**: Create the Owner account, complete shop setup, and verify repeated wrong passwords trigger temporary lockout.
+3. **Employee RBAC**: Create an Employee account, sign out, sign in as the Employee, and verify **Security & Backups** and **Settings** are blocked both in the UI and backend API.
+4. **POS Billing & Restart Persistence**: Scan/search products, complete a sale, close DukaanAI completely, reopen it, and confirm the sale, invoice, and stock update persist.
+5. **Encrypted Backups & Integrity**: As Owner, open **Security & Backups**, run the **Integrity Check**, export a `.dkbak` encrypted backup, select a local auto-backup folder, and test restoring (plus verify wrong passphrase rejection).
 
 ---
 
-## Safe Application Updates
+## Local Offline AI Setup (Optional — 8GB RAM Windows)
 
-1. Update the `publish:` section in `electron-builder.yml` with your real GitHub `owner` and `repo`.
-2. Optionally install `electron-updater`:
-   ```bash
-   npm install electron-updater
-   ```
-3. Bump `"version"` in `package.json`, push a git tag (e.g., `v1.0.1`), and publish the release files (`DukaanAI-Setup-1.0.1.exe`, `*.blockmap`, `latest.yml`).
-4. Local shop data in `%APPDATA%\DukaanAI\dukaanai.sqlite` is preserved across updates.
+DukaanAI runs optional AI features **100% locally** via `llama.cpp` (`llama-server.exe`) with **zero cloud APIs**. Model files stay **separate** from the installer and are **never downloaded automatically**.
 
----
+1. **Install `llama-server.exe`**:
+   - Download the Windows x64 CPU release ZIP from the official `ggml-org/llama.cpp` GitHub Releases page.
+   - Extract `llama-server.exe` (and its `.dll` files) into:
+     `%APPDATA%\DukaanAI\ai\bin\`
+2. **Place the Recommended 4-bit Model (~1.1 GB)**:
+   - Download `qwen2.5-1.5b-instruct-q4_k_m.gguf` from `https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF` (or `qwen2.5-0.5b-instruct-q4_k_m.gguf` if free RAM is tight).
+   - Copy the `.gguf` file into:
+     `%APPDATA%\DukaanAI\ai\models\`
+3. **Configure Inside DukaanAI (Owner Only)**:
+   - Open **AI Assistant → Model Setup**.
+   - Select the detected `.gguf` file (or click **Browse**), keep **Context Size: 2048** and **Idle Auto-Unload: 5 min** for 8GB RAM PCs, and click **Verify SHA-256** to pin file integrity.
+   - Click **Save Settings**. The model stays unloaded until you ask a question and automatically unloads when idle so POS billing and barcode scanning always stay responsive.
+4. **Without a Model**:
+   - POS billing, barcode scanning, inventory, reports, and the **Exact Local Shop Analytics** (Daily/Weekly/Monthly + demand estimates) continue working 100% offline with zero AI RAM usage. No fake AI responses are ever shown when `llama-server.exe` or a `.gguf` model is missing.
 
-## Notes About AI Assistant Features
-
-Never bundle private server keys (such as `GEMINI_API_KEY` or Firebase service-account JSON files) inside the Windows `.exe`. The desktop app works fully offline and online with Firebase without any private keys. Server-side AI features should remain hosted on your secure backend server.

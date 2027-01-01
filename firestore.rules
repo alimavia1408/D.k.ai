@@ -24,17 +24,17 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isGoogleSignIn() {
+    function isPasswordSignIn() {
       return isSignedIn()
         && 'firebase' in request.auth.token
         && 'sign_in_provider' in request.auth.token.firebase
-        && request.auth.token.firebase.sign_in_provider == 'google.com';
+        && request.auth.token.firebase.sign_in_provider == 'password';
     }
 
     function isVerified() {
       return isSignedIn() && (
         request.auth.token.email_verified == true
-        || isGoogleSignIn()
+        || isPasswordSignIn()
       );
     }
 
@@ -321,7 +321,7 @@ service cloud.firestore {
         && (!('assignedBranch' in data) || (data.assignedBranch is string && data.assignedBranch.size() <= 100))
         && (!('shiftTiming' in data) || (data.shiftTiming is string && data.shiftTiming.size() <= 60))
         && (!('profileCompleted' in data) || data.profileCompleted is bool)
-        && data.role is string && data.role in ['cashier', 'manager', 'inventory_clerk']
+        && data.role is string && data.role in ['employee', 'cashier', 'manager', 'inventory_clerk']
         && data.active is bool
         && isValidStaffPermissions(data.permissions)
         && data.passwordHash is string && data.passwordHash.size() >= 40 && data.passwordHash.size() <= 240
@@ -349,7 +349,7 @@ service cloud.firestore {
         && (!('employeeCode' in data) || (data.employeeCode is string && data.employeeCode.size() <= 24))
         && data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 100
         && data.staffUsername is string && data.staffUsername.size() >= 1 && data.staffUsername.size() <= 40
-        && data.staffRole is string && data.staffRole in ['owner', 'cashier', 'manager', 'inventory_clerk']
+        && data.staffRole is string && data.staffRole in ['owner', 'employee', 'cashier', 'manager', 'inventory_clerk']
         && data.status is string && data.status in ['active', 'closed']
         && data.loginTime is string && data.loginTime.size() >= 10 && data.loginTime.size() <= 40
         && (!('logoutTime' in data) || (data.logoutTime is string && data.logoutTime.size() >= 10 && data.logoutTime.size() <= 40))
@@ -377,7 +377,7 @@ service cloud.firestore {
         && data.actorId is string && data.actorId.size() >= 1 && data.actorId.size() <= 128
         && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 100
         && data.actorUsername is string && data.actorUsername.size() >= 1 && data.actorUsername.size() <= 40
-        && data.actorRole is string && data.actorRole in ['owner', 'cashier', 'manager', 'inventory_clerk']
+        && data.actorRole is string && data.actorRole in ['owner', 'employee', 'cashier', 'manager', 'inventory_clerk']
         && data.action is string && data.action in [
           'staff_created', 'staff_updated', 'staff_activated', 'staff_deactivated',
           'password_reset', 'permissions_changed', 'staff_login_success',

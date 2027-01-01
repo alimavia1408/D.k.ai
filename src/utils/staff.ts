@@ -12,8 +12,9 @@ import type {
 
 export const STAFF_ROLE_LABELS: Record<'owner' | StaffRole, string> = {
   owner: 'Owner',
-  cashier: 'Cashier',
   manager: 'Manager',
+  employee: 'Employee',
+  cashier: 'Cashier',
   inventory_clerk: 'Inventory Clerk',
 };
 
@@ -58,6 +59,7 @@ export function defaultPermissionsForRole(role: StaffRole): StaffPermissions {
         ai_assistant: false,
         viewAllShifts: false,
       };
+    case 'employee':
     case 'cashier':
     default:
       return {
@@ -143,8 +145,9 @@ export function canActorAccessSection(actor: ActiveActor | null, section: NavSec
     case 'staff':
       // Staff can access Staff & Shifts tab ONLY to view their own shift & duty status
       return true;
+    case 'security':
     case 'settings':
-      // Settings are strictly Owner-only
+      // Security Dashboard & Settings are strictly Owner-only
       return false;
     case 'sales':
     case 'invoices':

@@ -114,7 +114,7 @@ interface PosViewProps {
     employeeCode?: string;
     name: string;
     username: string;
-    role: 'owner' | 'cashier' | 'manager' | 'inventory_clerk';
+    role: 'owner' | 'manager' | 'employee' | 'cashier' | 'inventory_clerk';
   } | null;
   activeShiftId?: string | null;
   demoMode?: boolean;
@@ -244,7 +244,7 @@ export function PosView({
   const [receivedInput, setReceivedInput] = useState('');
   const [saleNotes, setSaleNotes] = useState('');
   const [showCalculator, setShowCalculator] = useState(false);
-  const [productViewMode, setProductViewMode] = useState<'table' | 'grid'>('table');
+  const [productViewMode, setProductViewMode] = useState<'table' | 'grid'>('grid');
 
   // Checkout confirmation, duplicate lock, and receipt printing
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -1081,8 +1081,8 @@ export function PosView({
         }shrink-0 flex flex-wrap items-center justify-between gap-2`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] whitespace-nowrap">
-            Counter Billing / POS
+          <h1 className="font-display text-lg font-bold tracking-[-0.02em] text-[#111827] whitespace-nowrap">
+            Point of Sale
           </h1>
           {activeActor && (
             <span
@@ -1109,8 +1109,8 @@ export function PosView({
             <span>
               <kbd className="font-mono font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] px-1 rounded">F9</kbd> Pay
             </span>
-            <span className="text-[#CBD5E1]">|</span>
-            <span className="font-mono text-[#475569] tabular-nums">
+            <span className="hidden 2xl:inline text-[#CBD5E1]">|</span>
+            <span className="hidden 2xl:inline font-mono text-[#475569] tabular-nums">
               Next: <strong className="text-[#0F172A]">{nextInvoiceNumber}</strong> · GST {taxRatePercent}%
               {salesTaxRatePercent > 0 ? ` · ST ${salesTaxRatePercent}%` : ''}
               {configuredServiceChargePkr > 0 ? ` · Fee Rs. ${configuredServiceChargePkr}` : ''}
@@ -1150,8 +1150,8 @@ export function PosView({
               onClick={() => setActiveTab('register')}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'register'
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] text-white shadow-sm'
+                  : 'text-[#64748B] hover:text-[#111827]'
               }`}
             >
               <ShoppingCart className="w-3.5 h-3.5" />
@@ -1162,8 +1162,8 @@ export function PosView({
               onClick={() => setActiveTab('history')}
               className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] text-white shadow-sm'
+                  : 'text-[#64748B] hover:text-[#111827]'
               }`}
             >
               <History className="w-3.5 h-3.5" />
@@ -1218,7 +1218,7 @@ export function PosView({
               {/* Prominent Scanner Bar */}
               <div className="flex items-center justify-between gap-2 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm shadow-indigo-500/25 flex items-center justify-center text-white shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] shadow-sm shadow-blue-500/30 flex items-center justify-center text-white shrink-0">
                     <ScanLine className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -1289,16 +1289,16 @@ export function PosView({
                     onChange={(e) => setCodeInput(e.target.value)}
                     onFocus={() => setBarcodeInputFocused(true)}
                     onBlur={() => setBarcodeInputFocused(false)}
-                    placeholder="Scan barcode, SKU, QR, or search product..."
+                    placeholder="Scan barcode, SKU, QR or search..."
                     autoComplete="off"
                     autoCorrect="off"
                     spellCheck={false}
                     enterKeyHint="enter"
                     aria-label="Barcode scanner and product search input"
-                    className={`arctic-input w-full pl-9 pr-8 py-2.5 text-sm font-mono rounded-xl transition-colors ${
+                    className={`arctic-input w-full pl-9 pr-8 py-3 text-sm font-mono rounded-xl transition-colors ${
                       barcodeInputFocused
-                        ? 'border-[#2563EB] bg-white ring-2 ring-[#2563EB]/15'
-                        : 'border-[#BFDBFE] bg-[#F8FAFC] focus:bg-white'
+                        ? 'border-[#3B82F6] bg-white ring-2 ring-[#3B82F6]/20'
+                        : 'border-blue-200 bg-[#F3F6FC] focus:bg-white'
                     }`}
                   />
                   {codeInput && (
@@ -1528,9 +1528,10 @@ export function PosView({
                     </table>
                   </div>
                 ) : (
-                  <div className="flex-1 min-h-[200px] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2 content-start pr-0.5">
+                  <div className="flex-1 min-h-[200px] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2.5 content-start pr-0.5">
                     {searchResults.map((p) => {
                       const outOfStock = !allowNegativeStock && p.quantity <= 0;
+                      const lowStock = p.quantity > 0 && p.quantity <= p.lowStockThreshold;
                       return (
                         <button
                           key={p.id}
@@ -1540,28 +1541,41 @@ export function PosView({
                             addProductToCart(p, 'catalog');
                             focusBarcodeInput();
                           }}
-                          className="text-left p-2.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] disabled:opacity-45 disabled:cursor-not-allowed border border-[#E2E8F0] hover:border-[#BFDBFE] transition-colors"
+                          className="group text-left p-3 rounded-xl bg-white hover:bg-[#F3F6FC] disabled:opacity-45 disabled:cursor-not-allowed border border-slate-200/90 hover:border-[#3B82F6]/60 shadow-[0_2px_8px_-4px_rgba(17,24,39,0.08)] hover:shadow-[0_10px_20px_-10px_rgba(59,130,246,0.28)] hover:-translate-y-0.5 transition-all duration-150 flex flex-col justify-between gap-2 cursor-pointer"
                         >
-                          <p className="text-xs font-semibold text-[#0F172A] truncate">
-                            {p.name}
-                          </p>
-                          <p className="text-[10px] font-mono text-[#64748B] mt-0.5 truncate">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-semibold uppercase tracking-wide text-[#8B5CF6] truncate">
+                                {p.category || 'General'}
+                              </p>
+                              <p className="text-xs sm:text-[13px] font-bold text-[#111827] leading-snug line-clamp-2 mt-0.5">
+                                {p.name}
+                              </p>
+                            </div>
+                            <span
+                              aria-hidden="true"
+                              className="w-7 h-7 rounded-lg bg-[#EFF6FF] group-hover:bg-gradient-to-br group-hover:from-[#3B82F6] group-hover:to-[#8B5CF6] text-[#2563EB] group-hover:text-white flex items-center justify-center shrink-0 transition-colors"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </span>
+                          </div>
+                          <p className="text-[10px] font-mono text-slate-400 truncate">
                             {p.barcode || p.sku}
                           </p>
-                          <div className="mt-1.5 flex items-center justify-between gap-1">
-                            <span className="font-mono text-xs font-bold text-[#2563EB] tabular-nums truncate">
+                          <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                            <span className="font-mono text-sm font-extrabold text-[#111827] tabular-nums truncate">
                               {formatPkrExact(p.sellingPricePkr)}
                             </span>
                             <span
-                              className={`font-mono text-[10px] font-medium tabular-nums shrink-0 ${
+                              className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums shrink-0 ${
                                 p.quantity <= 0
-                                  ? 'text-rose-700'
-                                  : p.quantity <= p.lowStockThreshold
-                                    ? 'text-amber-700'
-                                    : 'text-[#64748B]'
+                                  ? 'bg-rose-50 text-rose-700'
+                                  : lowStock
+                                    ? 'bg-amber-50 text-amber-700'
+                                    : 'bg-teal-50 text-teal-700'
                               }`}
                             >
-                              {p.quantity} left
+                              {p.quantity <= 0 ? 'Out' : `${p.quantity} left`}
                             </span>
                           </div>
                         </button>
@@ -1574,22 +1588,22 @@ export function PosView({
 
             {/* RIGHT SECTION: Scrollable Cart Table & Always-Visible Payment / Complete Sale Dock (no customer info required) */}
             <div className="lg:col-span-7 arctic-card rounded-xl flex flex-col min-h-0 overflow-hidden">
-              {/* Compact Cart Header */}
-              <div className="shrink-0 px-3 py-2 border-b border-blue-100/80 bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-white flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0">
-                    <ShoppingCart className="w-3.5 h-3.5" />
+              {/* Deep Navy Executive Cart Header */}
+              <div className="shrink-0 px-3.5 py-2.5 pos-total-navy flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3B82F6] to-[#14B8A6] text-white flex items-center justify-center shrink-0">
+                    <ShoppingCart className="w-4 h-4" />
                   </span>
-                  <h2 className="font-display text-sm font-bold text-[#0F172A] whitespace-nowrap">
+                  <h2 className="font-display text-sm font-bold text-white whitespace-nowrap">
                     Shopping Cart
                   </h2>
-                  <span className="font-mono text-[11px] font-semibold text-blue-700 tabular-nums whitespace-nowrap">
+                  <span className="font-mono text-[11px] font-semibold text-[#5EEAD4] tabular-nums whitespace-nowrap">
                     ({liveCart.length} item{liveCart.length === 1 ? '' : 's'} · {totalItemUnits} qty)
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="font-mono text-[11px] text-[#64748B] hidden sm:inline whitespace-nowrap">
-                    <strong className="text-[#0F172A]">{nextInvoiceNumber}</strong>
+                  <span className="font-mono text-[11px] text-slate-300 hidden sm:inline whitespace-nowrap">
+                    Invoice <strong className="text-white">{nextInvoiceNumber}</strong>
                   </span>
                   {liveCart.length > 0 && (
                     <button
@@ -1600,7 +1614,7 @@ export function PosView({
                         pendingRequestIdRef.current = null;
                         focusBarcodeInput();
                       }}
-                      className="text-[11px] font-semibold text-rose-700 hover:underline underline-offset-4 whitespace-nowrap"
+                      className="text-[11px] font-semibold text-rose-300 hover:text-rose-200 hover:underline underline-offset-4 whitespace-nowrap cursor-pointer"
                     >
                       Clear cart
                     </button>
@@ -1716,13 +1730,13 @@ export function PosView({
                       <label className="text-[10px] font-semibold text-[#475569] uppercase tracking-wide">
                         Discount
                       </label>
-                      <div className="inline-flex rounded border border-[#CBD5E1] overflow-hidden text-[9.5px] font-semibold">
+                      <div className="inline-flex rounded border border-violet-200 overflow-hidden text-[9.5px] font-semibold">
                         <button
                           type="button"
                           onClick={() => setDiscountType('amount')}
-                          className={`px-1.5 py-0.5 leading-none ${
+                          className={`px-1.5 py-0.5 leading-none cursor-pointer ${
                             discountType === 'amount'
-                              ? 'bg-[#2563EB] text-white'
+                              ? 'bg-[#8B5CF6] text-white'
                               : 'bg-white text-[#64748B]'
                           }`}
                         >
@@ -1731,9 +1745,9 @@ export function PosView({
                         <button
                           type="button"
                           onClick={() => setDiscountType('percent')}
-                          className={`px-1.5 py-0.5 leading-none ${
+                          className={`px-1.5 py-0.5 leading-none cursor-pointer ${
                             discountType === 'percent'
-                              ? 'bg-[#2563EB] text-white'
+                              ? 'bg-[#8B5CF6] text-white'
                               : 'bg-white text-[#64748B]'
                           }`}
                         >
@@ -1760,10 +1774,10 @@ export function PosView({
                       <button
                         type="button"
                         onClick={() => setMixedPaymentEnabled((v) => !v)}
-                        className={`text-[9.5px] font-semibold px-1.5 py-0.5 leading-none rounded border transition-colors ${
+                        className={`text-[9.5px] font-semibold px-1.5 py-0.5 leading-none rounded border transition-colors cursor-pointer ${
                           mixedPaymentEnabled
-                            ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
-                            : 'bg-white text-[#64748B] border-[#CBD5E1]'
+                            ? 'bg-[#3B82F6] text-white border-[#3B82F6]'
+                            : 'bg-white text-[#2563EB] border-blue-200 hover:bg-blue-50'
                         }`}
                       >
                         {mixedPaymentEnabled ? 'Mixed On' : 'Split'}
@@ -1967,19 +1981,19 @@ export function PosView({
                   </div>
                 )}
 
-                {/* Compact Totals Summary Bar (always visible) */}
-                <div className="rounded-xl bg-gradient-to-r from-blue-50 via-indigo-50/70 to-sky-50 border border-blue-200/80 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px]">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[#64748B]">
+                {/* High-Contrast Dark Navy Grand Total Bar (always visible) */}
+                <div className="pos-total-navy rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-slate-300">
                     <span>
                       Subtotal:{' '}
-                      <strong className="font-mono text-[#0F172A] tabular-nums">
+                      <strong className="font-mono text-white tabular-nums">
                         {formatPkrExact(totals.subtotalPkr)}
                       </strong>
                     </span>
                     {totals.discountPkr > 0 && (
                       <span>
                         Disc:{' '}
-                        <strong className="font-mono text-amber-700 tabular-nums">
+                        <strong className="font-mono text-amber-300 tabular-nums">
                           -{formatPkrExact(totals.discountPkr)}
                         </strong>
                       </span>
@@ -1987,7 +2001,7 @@ export function PosView({
                     {taxRatePercent > 0 && (
                       <span>
                         GST ({taxRatePercent}%):{' '}
-                        <strong className="font-mono text-[#0F172A] tabular-nums">
+                        <strong className="font-mono text-white tabular-nums">
                           {formatPkrExact(totals.taxPkr)}
                         </strong>
                       </span>
@@ -1995,7 +2009,7 @@ export function PosView({
                     {salesTaxRatePercent > 0 && (
                       <span>
                         ST ({salesTaxRatePercent}%):{' '}
-                        <strong className="font-mono text-[#0F172A] tabular-nums">
+                        <strong className="font-mono text-white tabular-nums">
                           {formatPkrExact(totals.salesTaxPkr)}
                         </strong>
                       </span>
@@ -2003,17 +2017,17 @@ export function PosView({
                     {configuredServiceChargePkr > 0 && (
                       <span>
                         {posServiceChargeLabel}:{' '}
-                        <strong className="font-mono text-[#0F172A] tabular-nums">
+                        <strong className="font-mono text-white tabular-nums">
                           {formatPkrExact(totals.posServiceChargePkr)}
                         </strong>
                       </span>
                     )}
                   </div>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#475569]">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
                       Grand Total
                     </span>
-                    <span className="font-mono text-lg font-extrabold text-[#2563EB] tabular-nums leading-none">
+                    <span className="font-mono text-xl font-extrabold text-[#5EEAD4] tabular-nums leading-none">
                       {formatPkrExact(totals.toBePaidPkr)}
                     </span>
                   </div>

@@ -1,30 +1,27 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  deleteUser,
-  onAuthStateChanged,
-  reauthenticateWithPopup,
-  signInWithPopup,
-  signOut,
-  type User,
-} from 'firebase/auth';
-import {
   collection,
+  db,
   deleteDoc,
   doc,
+  flushLocalWorkspaceNow,
   getDoc,
   getDocs,
+  hydrateLocalWorkspace,
   limit,
   onSnapshot,
   query,
   runTransaction,
   serverTimestamp,
   setDoc,
+  setLocalDbSessionToken,
   Timestamp,
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+  applySnapshotToLocalDb,
+} from './utils/localDbEngine';
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -43,23 +40,17 @@ import {
   RotateCcw,
   ScanLine,
   Settings,
+  ShieldCheck,
   Square,
+  Store,
   Truck,
   UserCheck,
   Users,
   X,
 } from 'lucide-react';
-import {
-  auth,
-  db,
-  getFriendlyAuthErrorMessage,
-  getFriendlyFirestoreMessage,
-  googleProvider,
-  handleFirestoreError,
-  OperationType,
-} from './firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingPage } from './components/LandingPage';
+import { AuthModal, type AuthRegisterOwnerPayload, type AuthSignInPayload } from './components/AuthModal';
 import { type OnboardingPayload } from './components/OnboardingWizard';
 import { isValidLogoDataUrl } from './components/ShopLogoUploader';
 import { type ShopProfileUpdatePayload } from './components/SettingsView';
@@ -68,7 +59,37 @@ import { EmployeeProfileSetupModal } from './components/EmployeeProfileSetupModa
 import { SyncStatusPill } from './components/SyncStatusPill';
 import { SyncCenterModal } from './components/SyncCenterModal';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
+import {
+  appendSecurityAuditLog,
+  deleteLocalAuthOwnerAccount,
+  fetchLocalAuthStatus,
+  loginOnServer,
+  logoutOnServer,
+  registerOwnerOnServer,
+  syncLocalAuthUser,
+  verifyLocalAuthSession,
+} from './utils/authApi';
+import type { LocalAuthSession } from './utils/localAuth';
 import { useLanguage } from './i18n/LanguageContext';
+
+interface LocalAppUser {
+  uid: string;
+  ownerId: string;
+  displayName: string;
+  email: string;
+  username: string;
+  role: 'owner' | StaffRole;
+}
+
+const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+} as const;
+type OperationTypeValue = (typeof OperationType)[keyof typeof OperationType];
 import {
   broadcastSyncMessage,
   clearSyncedOutboxItems,
@@ -148,6 +169,9 @@ const RefundsView = lazy(() =>
 const StaffAndShiftsView = lazy(() =>
   import('./components/StaffAndShiftsView').then((m) => ({ default: m.StaffAndShiftsView }))
 );
+const SecurityDashboardView = lazy(() =>
+  import('./components/SecurityDashboardView').then((m) => ({ default: m.SecurityDashboardView }))
+);
 const SettingsView = lazy(() =>
   import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
 );
@@ -225,20 +249,23 @@ const NAV_ITEMS: {
   label: string;
   icon: typeof LayoutDashboard;
   iconColor: string;
+  group?: 'main' | 'operations' | 'system';
 }[] = [
-  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, iconColor: 'text-sky-400' },
-  { id: 'pos', label: 'Counter Billing / POS', icon: ScanLine, iconColor: 'text-emerald-400' },
-  { id: 'products', label: 'Products', icon: Boxes, iconColor: 'text-violet-400' },
-  { id: 'inventory', label: 'Inventory', icon: Layers, iconColor: 'text-purple-400' },
-  { id: 'customers', label: 'Customers', icon: Users, iconColor: 'text-orange-400' },
-  { id: 'suppliers', label: 'Suppliers', icon: Truck, iconColor: 'text-teal-400' },
-  { id: 'refunds', label: 'Refunds', icon: RotateCcw, iconColor: 'text-rose-400' },
-  { id: 'expenses', label: 'Expenses', icon: ArrowDownCircle, iconColor: 'text-red-400' },
-  { id: 'reports', label: 'Reports', icon: BarChart3, iconColor: 'text-blue-400' },
-  { id: 'ai_assistant', label: 'AI Assistant', icon: Bot, iconColor: 'text-fuchsia-400' },
-  { id: 'staff', label: 'Staff & Shifts', icon: UserCheck, iconColor: 'text-amber-400' },
-  { id: 'settings', label: 'Settings', icon: Settings, iconColor: 'text-cyan-400' },
-  { id: 'help', label: 'Help & Manual', icon: BookOpen, iconColor: 'text-sky-300' },
+  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, iconColor: 'text-blue-400', group: 'main' },
+  { id: 'pos', label: 'Point of Sale', icon: ScanLine, iconColor: 'text-teal-400', group: 'main' },
+  { id: 'products', label: 'Products', icon: Boxes, iconColor: 'text-violet-400', group: 'main' },
+  { id: 'inventory', label: 'Inventory', icon: Layers, iconColor: 'text-purple-400', group: 'main' },
+  { id: 'customers', label: 'Customers', icon: Users, iconColor: 'text-orange-400', group: 'main' },
+  { id: 'staff', label: 'Employees', icon: UserCheck, iconColor: 'text-amber-400', group: 'main' },
+  { id: 'invoices', label: 'Billing & Invoices', icon: ReceiptText, iconColor: 'text-sky-400', group: 'operations' },
+  { id: 'reports', label: 'Reports & Analytics', icon: BarChart3, iconColor: 'text-indigo-400', group: 'operations' },
+  { id: 'ai_assistant', label: 'AI Assistant', icon: Bot, iconColor: 'text-fuchsia-400', group: 'operations' },
+  { id: 'suppliers', label: 'Suppliers', icon: Truck, iconColor: 'text-teal-300', group: 'operations' },
+  { id: 'refunds', label: 'Refunds', icon: RotateCcw, iconColor: 'text-rose-400', group: 'operations' },
+  { id: 'expenses', label: 'Expenses', icon: ArrowDownCircle, iconColor: 'text-red-400', group: 'operations' },
+  { id: 'security', label: 'Security', icon: ShieldCheck, iconColor: 'text-emerald-400', group: 'system' },
+  { id: 'settings', label: 'Settings', icon: Settings, iconColor: 'text-cyan-400', group: 'system' },
+  { id: 'help', label: 'Help & Manual', icon: BookOpen, iconColor: 'text-blue-300', group: 'system' },
 ];
 
 const MOBILE_BOTTOM_NAV: {
@@ -261,9 +288,17 @@ function sortByCreatedDesc<T extends { createdAt?: { toMillis?: () => number } }
 function DukaanApp() {
   const { isRtl, bindUserKey, t } = useLanguage();
   const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<LocalAppUser | null>(null);
+  const [localAuthSession, setLocalAuthSession] = useState<LocalAuthSession | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [localAuthStatus, setLocalAuthStatus] = useState<{
+    hasOwner: boolean;
+    ownerUsername?: string;
+  }>({ hasOwner: false });
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
 
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -513,31 +548,77 @@ function DukaanApp() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  // Initialize local offline auth status (zero external auth requests)
   useEffect(() => {
-    let settled = false;
-    const finish = () => {
-      if (!settled) {
-        settled = true;
-        setAuthReady(true);
-      }
-    };
-    const timeoutId = window.setTimeout(finish, 4000);
-    const unsub = onAuthStateChanged(
-      auth,
-      (currentUser) => {
-        setUser(currentUser);
-        finish();
-      },
-      (err) => {
-        console.error('Auth state error:', err);
-        finish();
-      }
-    );
+    let active = true;
+    void fetchLocalAuthStatus()
+      .then((status) => {
+        if (!active) return;
+        if (status) {
+          setLocalAuthStatus({
+            hasOwner: Boolean(status.hasOwner),
+            ownerUsername: status.ownerUsername,
+          });
+          setAuthModalMode(status.hasOwner ? 'login' : 'register');
+        }
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
+      });
     return () => {
-      window.clearTimeout(timeoutId);
-      unsub();
+      active = false;
     };
   }, []);
+
+  // Track user activity & enforce automatic idle/absolute session expiration
+  useEffect(() => {
+    if (!localAuthSession) return;
+    const bump = () => {
+      lastActivityRef.current = Date.now();
+    };
+    const events = ['mousemove', 'keydown', 'click', 'touchstart'] as const;
+    events.forEach((ev) => window.addEventListener(ev, bump, { passive: true }));
+    const timer = window.setInterval(async () => {
+      const idleMs = (localAuthSession.sessionIdleMinutes ?? 30) * 60 * 1000;
+      const idleExpired = Date.now() - lastActivityRef.current > idleMs;
+      const absExpired = localAuthSession.expiresAtIso
+        ? Date.now() > Date.parse(localAuthSession.expiresAtIso)
+        : false;
+      if (idleExpired || absExpired) {
+        if (user) {
+          await flushLocalWorkspaceNow(user.uid).catch(() => {});
+        }
+        await logoutOnServer(localAuthSession.token);
+        setLocalDbSessionToken(null);
+        setLocalAuthSession(null);
+        setStaffSession(null);
+        setUser(null);
+        setAuthError(
+          idleExpired
+            ? 'Your session timed out due to inactivity. Please sign in again.'
+            : 'Your session has expired. Please sign in again.'
+        );
+        setAuthModalMode('login');
+        setAuthModalOpen(true);
+        return;
+      }
+      // Periodically verify token validity & active status against SQLite backend
+      const verified = await verifyLocalAuthSession(localAuthSession.token);
+      if (!verified) {
+        setLocalDbSessionToken(null);
+        setLocalAuthSession(null);
+        setStaffSession(null);
+        setUser(null);
+        setAuthError('Your account was updated or session expired. Please sign in again.');
+        setAuthModalMode('login');
+        setAuthModalOpen(true);
+      }
+    }, 30_000);
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, bump));
+      window.clearInterval(timer);
+    };
+  }, [localAuthSession, user]);
 
   useEffect(() => {
     if (!authReady || !user) {
@@ -585,115 +666,62 @@ function DukaanApp() {
       ) => {
         const fullPath = `users/${uid}/${subPath}`;
         const q = query(collection(db, fullPath), where('ownerId', '==', uid), limit(maxDocs));
-        return onSnapshot(
-          q,
-          (snap) => {
-            const items = snap.docs.map((d) => ({
-              id: d.id,
-              ...(d.data() as Record<string, unknown>),
-            })) as unknown as T[];
-            setter(sortByCreatedDesc(items));
-            if (isPrimary) setDataLoading(false);
-          },
-          (err) => {
-            if (isPrimary) setDataLoading(false);
-            setBannerError(getFriendlyFirestoreMessage(err));
-            try {
-              handleFirestoreError(err, OperationType.LIST, fullPath);
-            } catch {
-              // Handled via banner
-            }
-          }
-        );
+        return onSnapshot(q, (snap) => {
+          const items = snap.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Record<string, unknown>),
+          })) as unknown as T[];
+          setter(sortByCreatedDesc(items));
+          if (isPrimary) setDataLoading(false);
+        });
       };
 
       unsubs = [
-        listen<ProductRecord>('products', 200, setProducts),
-        listen<InventoryMovementRecord>('inventoryMovements', 150, setMovements),
-        listen<CustomerRecord>('customers', 150, setCustomers),
-        listen<LoyaltyTransactionRecord>('loyaltyTransactions', 200, setLoyaltyTransactions),
-        listen<SupplierRecord>('suppliers', 150, setSuppliers),
-        listen<PurchaseRecord>('purchases', 150, setPurchases),
-        listen<SupplierPaymentRecord>('supplierPayments', 150, setSupplierPayments),
-        listen<PosSaleRecord>('posSales', 150, setPosSales),
-        listen<RefundRecord>('refunds', 150, setRefunds),
-        listen<TransactionRecord>('transactions', 200, setTransactions, true),
-        listen<InvoiceRecord>('invoices', 120, setInvoices),
-        listen<AiRecord>('aiRecords', 100, setAiRecords),
-        listen<StaffAccountRecord>('staff', 100, setStaffAccounts),
-        listen<ShiftRecord>('shifts', 200, setShifts),
-        listen<AuditLogRecord>('auditLogs', 200, setAuditLogs),
+        listen<ProductRecord>('products', 500, setProducts),
+        listen<InventoryMovementRecord>('inventoryMovements', 500, setMovements),
+        listen<CustomerRecord>('customers', 500, setCustomers),
+        listen<LoyaltyTransactionRecord>('loyaltyTransactions', 500, setLoyaltyTransactions),
+        listen<SupplierRecord>('suppliers', 300, setSuppliers),
+        listen<PurchaseRecord>('purchases', 300, setPurchases),
+        listen<SupplierPaymentRecord>('supplierPayments', 300, setSupplierPayments),
+        listen<PosSaleRecord>('posSales', 500, setPosSales),
+        listen<RefundRecord>('refunds', 300, setRefunds),
+        listen<TransactionRecord>('transactions', 500, setTransactions, true),
+        listen<InvoiceRecord>('invoices', 300, setInvoices),
+        listen<AiRecord>('aiRecords', 200, setAiRecords),
+        listen<StaffAccountRecord>('staff', 200, setStaffAccounts),
+        listen<ShiftRecord>('shifts', 300, setShifts),
+        listen<AuditLogRecord>('auditLogs', 300, setAuditLogs),
       ];
     };
 
     const ensureProfile = async () => {
-      // Immediately hydrate cached local snapshot so opening offline works seamlessly
-      const cached = await loadWorkspaceSnapshot(uid);
-      if (!cancelled && cached) {
-        if (cached.profile) {
-          setProfile((prev) => prev ?? cached.profile);
-          setNeedsOnboarding(cached.profile.onboardingCompleted === false);
-        }
-        if (cached.products.length > 0) setProducts((prev) => (prev.length ? prev : cached.products));
-        if (cached.customers.length > 0) setCustomers((prev) => (prev.length ? prev : cached.customers));
-        if (cached.posSales.length > 0) setPosSales((prev) => (prev.length ? prev : cached.posSales));
-        if (cached.invoices.length > 0) setInvoices((prev) => (prev.length ? prev : cached.invoices));
-        if (cached.transactions.length > 0) {
-          setTransactions((prev) => (prev.length ? prev : cached.transactions));
-        }
-        if (cached.movements?.length) setMovements((prev) => (prev.length ? prev : cached.movements));
-        if (cached.refunds?.length) setRefunds((prev) => (prev.length ? prev : cached.refunds));
-        if (cached.shifts?.length) setShifts((prev) => (prev.length ? prev : cached.shifts));
-        if (cached.profile) {
-          setProfileChecked(true);
-          setDataLoading(false);
-        }
-      }
-      await refreshOutboxFromDb(uid);
-
-      const ref = doc(db, 'users', uid);
       try {
-        let snap;
-        try {
-          snap = await getDoc(ref);
-        } catch (firstErr) {
-          const msg = firstErr instanceof Error ? firstErr.message : String(firstErr);
-          if (msg.includes('permission-denied') || msg.includes('Missing or insufficient permissions')) {
-            // Force-refresh ID token once in case cached sign-in claims were stale
-            await user.getIdToken(true);
-            snap = await getDoc(ref);
-          } else {
-            throw firstErr;
-          }
-        }
+        await hydrateLocalWorkspace(uid, localAuthSession?.token ?? null);
+        await refreshOutboxFromDb(uid);
+        const snap = await getDoc(doc(db, 'users', uid));
         if (cancelled) return;
         if (snap.exists()) {
           const data = snap.data() as ShopProfile;
           setProfile(data);
-          // Only trigger onboarding automatically if explicitly marked incomplete
           setNeedsOnboarding(data.onboardingCompleted === false);
-        } else if (!cached?.profile) {
-          // Brand-new account: do not write a fake shop record; guide user through onboarding first
+        } else {
           setProfile(null);
-          setNeedsOnboarding(true);
+          // Only owner goes through initial shop onboarding
+          setNeedsOnboarding(user.role === 'owner');
         }
         attachListeners();
       } catch (err) {
         if (!cancelled) {
-          setDataLoading(false);
-          if (isNetworkLikeError(err) && cached?.profile) {
-            setSyncNotice('Offline Mode — Loaded cached shop data from this computer.');
-          } else {
-            setBannerError(getFriendlyFirestoreMessage(err));
-          }
-        }
-        try {
-          handleFirestoreError(err, OperationType.GET, `users/${uid}`);
-        } catch {
-          // Handled in banner
+          setBannerError(
+            err instanceof Error ? err.message : 'Could not load encrypted local workspace.'
+          );
         }
       } finally {
-        if (!cancelled) setProfileChecked(true);
+        if (!cancelled) {
+          setDataLoading(false);
+          setProfileChecked(true);
+        }
       }
     };
 
@@ -703,20 +731,101 @@ function DukaanApp() {
       cancelled = true;
       unsubs.forEach((u) => u());
     };
-  }, [authReady, user]);
+  }, [authReady, user, localAuthSession?.token]);
 
-  const handleSignIn = async () => {
+  const applyAuthenticatedSession = (session: LocalAuthSession) => {
+    lastActivityRef.current = Date.now();
+    setLocalDbSessionToken(session.token);
+    setLocalAuthSession(session);
+    const appUser: LocalAppUser = {
+      uid: session.user.ownerId,
+      ownerId: session.user.ownerId,
+      displayName: session.user.name,
+      email: session.user.email || '',
+      username: session.user.username,
+      role: session.user.role,
+    };
+    setUser(appUser);
+    if (session.user.role !== 'owner') {
+      const nextStaff: ActiveStaffSession = {
+        token: session.token,
+        staffId: session.user.id,
+        ownerId: session.user.ownerId,
+        employeeCode: session.user.employeeCode || 'EMP-0000',
+        name: session.user.name,
+        username: session.user.username,
+        contactPhone: session.user.contactPhone,
+        assignedBranch: session.user.assignedBranch,
+        shiftTiming: session.user.shiftTiming,
+        profileCompleted: session.user.profileCompleted !== false,
+        role: session.user.role,
+        permissions: session.user.permissions,
+        passwordVersion: session.user.passwordVersion,
+        loginTime: session.loginTime,
+      };
+      setStaffSession(nextStaff);
+      setActiveSection(
+        getFirstAllowedSection({
+          kind: 'staff',
+          id: nextStaff.staffId,
+          employeeCode: nextStaff.employeeCode,
+          name: nextStaff.name,
+          username: nextStaff.username,
+          role: nextStaff.role,
+          permissions: nextStaff.permissions,
+        })
+      );
+    } else {
+      setStaffSession(null);
+      setActiveSection('overview');
+    }
+    setLocalAuthStatus({
+      hasOwner: true,
+      ownerUsername:
+        session.user.role === 'owner' ? session.user.username : localAuthStatus.ownerUsername,
+    });
+    setAuthModalOpen(false);
     setAuthError(null);
     setBannerError(null);
+  };
+
+  const handleOpenSignIn = () => {
+    setAuthError(null);
+    setAuthModalMode(localAuthStatus.hasOwner ? 'login' : 'register');
+    setAuthModalOpen(true);
+  };
+
+  const handleOpenRegister = () => {
+    setAuthError(null);
+    setAuthModalMode('register');
+    setAuthModalOpen(true);
+  };
+
+  const handleBuiltInSignIn = async (payload: AuthSignInPayload) => {
+    setAuthError(null);
     setSigningIn(true);
     try {
-      const cred = await signInWithPopup(auth, googleProvider);
-      if (cred.user) {
-        await cred.user.getIdToken(true).catch(() => {});
-      }
+      const session = await loginOnServer(payload);
+      applyAuthenticatedSession(session);
     } catch (err) {
-      const friendly = getFriendlyAuthErrorMessage(err);
-      if (friendly) setAuthError(friendly);
+      const msg = err instanceof Error ? err.message : 'Invalid username or password.';
+      setAuthError(msg);
+      throw err;
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleRegisterOwner = async (payload: AuthRegisterOwnerPayload) => {
+    setAuthError(null);
+    setSigningIn(true);
+    try {
+      const session = await registerOwnerOnServer(payload);
+      applyAuthenticatedSession(session);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not create owner account.';
+      setAuthError(msg);
+      throw err;
     } finally {
       setSigningIn(false);
     }
@@ -724,9 +833,17 @@ function DukaanApp() {
 
   const handleSignOut = async () => {
     try {
+      if (user) {
+        await flushLocalWorkspaceNow(user.uid).catch(() => {});
+      }
+      if (localAuthSession?.token) {
+        await logoutOnServer(localAuthSession.token);
+      }
+      setLocalDbSessionToken(null);
+      setLocalAuthSession(null);
       setStaffSession(null);
       setShowStaffLogin(false);
-      await signOut(auth);
+      setUser(null);
       setActiveSection('overview');
       setMobileMenuOpen(false);
     } catch (err) {
@@ -863,14 +980,8 @@ function DukaanApp() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const throwFriendly = (err: unknown, op: OperationType, path: string): never => {
-    const friendly = getFriendlyFirestoreMessage(err);
-    try {
-      handleFirestoreError(err, op, path);
-    } catch {
-      // structured log already emitted
-    }
-    throw new Error(friendly);
+  const throwFriendly = (err: unknown, _op: OperationTypeValue, _path: string): never => {
+    throw new Error(err instanceof Error ? err.message : 'Local database operation failed.');
   };
 
   // --- Profile & Onboarding ---
@@ -989,13 +1100,14 @@ function DukaanApp() {
     }
   };
 
-  // --- Safe Account Deletion (Multi-Business SaaS) ---
-  const deleteBusinessAccount = async () => {
-    if (!user || demoMode) return;
+  // --- Safe Local Account Deletion (Requires Owner Password Verification) ---
+  const deleteBusinessAccount = async (currentPassword: string) => {
+    if (!user || !localAuthSession || demoMode) return;
     const uid = user.uid;
-    // Re-authenticate FIRST so we never wipe Firestore docs before confirming deletion authority
-    await reauthenticateWithPopup(user, googleProvider);
-
+    await deleteLocalAuthOwnerAccount({
+      token: localAuthSession.token,
+      currentPassword,
+    });
     const deletableCollections = [
       'products',
       'customers',
@@ -1003,34 +1115,24 @@ function DukaanApp() {
       'transactions',
       'invoices',
       'aiRecords',
+      'staff',
+      'shifts',
     ];
     for (const colName of deletableCollections) {
       const snap = await getDocs(
-        query(collection(db, 'users', uid, colName), where('ownerId', '==', uid), limit(450))
+        query(collection(db, 'users', uid, colName), where('ownerId', '==', uid), limit(500))
       );
       if (snap.empty) continue;
-      for (let i = 0; i < snap.docs.length; i += 400) {
-        const batch = writeBatch(db);
-        snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
-        await batch.commit();
-      }
+      const batch = writeBatch(db);
+      snap.docs.forEach((d) => batch.delete(d.ref));
+      await batch.commit();
     }
-
-    // Delete draft purchases only (confirmed purchases remain immutable per rules)
-    const draftSnap = await getDocs(
-      query(collection(db, 'users', uid, 'purchases'), where('ownerId', '==', uid), limit(450))
-    );
-    const drafts = draftSnap.docs.filter((d) => d.data().status === 'draft');
-    if (drafts.length > 0) {
-      for (let i = 0; i < drafts.length; i += 400) {
-        const batch = writeBatch(db);
-        drafts.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
-        await batch.commit();
-      }
-    }
-
     await deleteDoc(doc(db, 'users', uid));
-    await deleteUser(user);
+    await flushLocalWorkspaceNow(uid).catch(() => {});
+    setLocalDbSessionToken(null);
+    setLocalAuthSession(null);
+    setUser(null);
+    setLocalAuthStatus({ hasOwner: false });
     setActiveSection('overview');
     setMobileMenuOpen(false);
   };
@@ -3351,6 +3453,22 @@ function DukaanApp() {
     if (targetId) data.targetId = targetId.slice(0, 128);
     try {
       await setDoc(doc(db, 'users', uid, 'auditLogs', logId), data);
+      if (localAuthSession?.token) {
+        const severity =
+          action === 'refund_processed' ||
+          action === 'permissions_changed' ||
+          action === 'password_reset' ||
+          action === 'staff_deactivated'
+            ? 'warning'
+            : 'info';
+        void appendSecurityAuditLog(localAuthSession.token, {
+          action,
+          targetType,
+          targetId,
+          severity,
+          summary: cleanSummary,
+        });
+      }
     } catch {
       // Audit failures must not block primary retail flows
     }
@@ -3396,7 +3514,7 @@ function DukaanApp() {
       throw new Error(`Username "@${cleanUsername}" is already taken.`);
     }
 
-    const idToken = demoMode ? null : await user?.getIdToken();
+    const idToken = demoMode ? null : localAuthSession?.token ?? null;
     const passwordHash = await requestPasswordHash({
       password: input.password,
       idToken,
@@ -3455,6 +3573,24 @@ function DukaanApp() {
     if (cleanShiftTiming) docData.shiftTiming = cleanShiftTiming;
     try {
       await setDoc(doc(db, 'users', uid, 'staff', staffId), docData);
+      if (localAuthSession?.token) {
+        await syncLocalAuthUser({
+          token: localAuthSession.token,
+          id: staffId,
+          ownerId: uid,
+          username: cleanUsername,
+          name: cleanName,
+          role: input.role,
+          active: true,
+          permissions: input.permissions,
+          password: input.password,
+          employeeCode,
+          contactPhone: cleanPhone || undefined,
+          assignedBranch: cleanBranch,
+          shiftTiming: cleanShiftTiming || undefined,
+          profileCompleted: false,
+        });
+      }
       await writeAuditLog(
         'staff_created',
         'staff',
@@ -3484,6 +3620,24 @@ function DukaanApp() {
           active: nextActive,
           updatedAt: serverTimestamp(),
         });
+        if (localAuthSession?.token) {
+          await syncLocalAuthUser({
+            token: localAuthSession.token,
+            id: staffId,
+            ownerId: user.uid,
+            username: target.username,
+            name: target.name,
+            role: target.role,
+            active: nextActive,
+            permissions: target.permissions,
+            passwordVersion: target.passwordVersion,
+            employeeCode: target.employeeCode,
+            contactPhone: target.contactPhone,
+            assignedBranch: target.assignedBranch,
+            shiftTiming: target.shiftTiming,
+            profileCompleted: target.profileCompleted,
+          });
+        }
       } catch (err) {
         throwFriendly(err, OperationType.UPDATE, `users/${user.uid}/staff/${staffId}`);
       }
@@ -3558,6 +3712,23 @@ function DukaanApp() {
       };
       try {
         await updateDoc(doc(db, 'users', user.uid, 'staff', staffId), updatePayload);
+        if (localAuthSession?.token) {
+          await syncLocalAuthUser({
+            token: localAuthSession.token,
+            id: staffId,
+            ownerId: user.uid,
+            username: target.username,
+            name: cleanName,
+            role: input.role,
+            active: target.active,
+            permissions: input.permissions,
+            employeeCode: target.employeeCode,
+            contactPhone: cleanPhone || undefined,
+            assignedBranch: cleanBranch,
+            shiftTiming: cleanShiftTiming || undefined,
+            profileCompleted: target.profileCompleted,
+          });
+        }
       } catch (err) {
         throwFriendly(err, OperationType.UPDATE, `users/${user.uid}/staff/${staffId}`);
       }
@@ -3649,7 +3820,7 @@ function DukaanApp() {
     }
     const target = liveOrDemoStaff.find((s) => s.id === staffId);
     if (!target) throw new Error('Staff account not found.');
-    const idToken = demoMode ? null : await user?.getIdToken();
+    const idToken = demoMode ? null : localAuthSession?.token ?? null;
     const passwordHash = await requestPasswordHash({
       password: newPassword,
       idToken,
@@ -3678,6 +3849,25 @@ function DukaanApp() {
           passwordVersion: nextVersion,
           updatedAt: serverTimestamp(),
         });
+        if (localAuthSession?.token) {
+          await syncLocalAuthUser({
+            token: localAuthSession.token,
+            id: staffId,
+            ownerId: user.uid,
+            username: target.username,
+            name: target.name,
+            role: target.role,
+            active: target.active,
+            permissions: target.permissions,
+            password: newPassword,
+            passwordVersion: nextVersion,
+            employeeCode: target.employeeCode,
+            contactPhone: target.contactPhone,
+            assignedBranch: target.assignedBranch,
+            shiftTiming: target.shiftTiming,
+            profileCompleted: target.profileCompleted,
+          });
+        }
       } catch (err) {
         throwFriendly(err, OperationType.UPDATE, `users/${user.uid}/staff/${staffId}`);
       }
@@ -3706,7 +3896,7 @@ function DukaanApp() {
       throw new Error('Invalid username or password.');
     }
     try {
-      const idToken = demoMode ? null : await user?.getIdToken();
+      const idToken = demoMode ? null : localAuthSession?.token ?? null;
       const session = await verifyStaffCredentials({
         ownerId: ownerUid,
         staffId: record.id,
@@ -4702,12 +4892,28 @@ function DukaanApp() {
 
   if (!user && !demoMode) {
     return (
-      <LandingPage
-        onSignIn={handleSignIn}
-        onTryDemo={enterDemoMode}
-        signingIn={signingIn}
-        authError={authError}
-      />
+      <>
+        <LandingPage
+          onSignIn={handleOpenSignIn}
+          onCreateAccount={handleOpenRegister}
+          onTryDemo={enterDemoMode}
+          signingIn={signingIn}
+          authError={authError}
+        />
+        <AuthModal
+          open={authModalOpen}
+          initialMode={authModalMode}
+          isOnline={isOnline}
+          hasLocalOwner={localAuthStatus.hasOwner}
+          localOwnerUsername={localAuthStatus.ownerUsername}
+          busy={signingIn}
+          error={authError}
+          onClose={() => setAuthModalOpen(false)}
+          onClearError={() => setAuthError(null)}
+          onSignIn={handleBuiltInSignIn}
+          onRegisterOwner={handleRegisterOwner}
+        />
+      </>
     );
   }
 
@@ -4777,8 +4983,7 @@ function DukaanApp() {
   );
   const isPosNoScroll = activeSection === 'pos';
 
-  const isPosSubView =
-    activeSection === 'pos' || activeSection === 'sales' || activeSection === 'invoices';
+  const isPosSubView = activeSection === 'pos' || activeSection === 'sales';
   const activeNavMeta =
     activeSection === 'sales'
       ? { id: 'sales' as NavSection, label: t('nav.sales') }
@@ -4804,7 +5009,7 @@ function DukaanApp() {
         }`}
       >
         <div
-          className={`h-14 flex items-center border-b border-white/10 ${
+          className={`h-14 flex items-center border-b border-white/[0.08] ${
             sidebarCollapsed ? 'px-2 justify-center' : 'px-4 justify-between'
           }`}
         >
@@ -4812,13 +5017,18 @@ function DukaanApp() {
             <button
               type="button"
               onClick={() => navigate('overview')}
-              className="flex items-center gap-2.5 text-left rounded-lg px-1 py-0.5 hover:opacity-95 transition-opacity whitespace-nowrap cursor-pointer"
+              className="flex items-center gap-3 text-left rounded-xl px-1 py-1 hover:opacity-95 transition-opacity whitespace-nowrap cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-md shadow-blue-950/50 shrink-0 font-display text-xs font-extrabold text-white">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(59,130,246,0.55)] shrink-0 font-display text-xs font-extrabold text-white tracking-tight">
                 DA
               </span>
-              <span className="font-display text-lg font-bold tracking-[-0.02em] text-white">
-                Dukaan<span className="text-sky-300">AI</span>
+              <span className="flex flex-col leading-none">
+                <span className="font-display text-[17px] font-bold tracking-[-0.025em] text-white">
+                  Dukaan<span className="text-[#5EEAD4]">AI</span>
+                </span>
+                <span className="text-[10px] font-medium text-slate-400 mt-1 tracking-wide">
+                  Desktop Retail Suite
+                </span>
               </span>
             </button>
           )}
@@ -4827,7 +5037,7 @@ function DukaanApp() {
             onClick={toggleSidebar}
             title={sidebarCollapsed ? t('header.expandSidebar') : t('header.collapseSidebar')}
             aria-label={sidebarCollapsed ? t('header.expandSidebar') : t('header.collapseSidebar')}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className={`w-4 h-4 ${isRtl ? 'scale-x-[-1]' : ''}`} />
@@ -4839,66 +5049,80 @@ function DukaanApp() {
 
         <nav
           aria-label="Primary navigation"
-          className={`flex-1 py-3 space-y-1 overflow-y-auto ${sidebarCollapsed ? 'px-2' : 'px-3'}`}
+          className={`flex-1 py-2 space-y-0.5 overflow-y-auto ${sidebarCollapsed ? 'px-2' : 'px-2.5'}`}
         >
-          {visibleNavItems.map((item) => {
+          {visibleNavItems.map((item, idx) => {
             const Icon = item.icon;
             const active =
               item.id === 'pos' ? isPosSubView : activeSection === item.id;
             const itemLabel = t(`nav.${item.id}`);
+            const prevGroup = idx > 0 ? visibleNavItems[idx - 1].group : item.group;
+            const showDivider = idx > 0 && item.group !== prevGroup;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigate(item.id)}
-                title={sidebarCollapsed ? itemLabel : undefined}
-                aria-label={itemLabel}
-                className={`group relative w-full flex items-center text-sm font-medium rounded-xl transition-all duration-150 whitespace-nowrap cursor-pointer ${
-                  sidebarCollapsed
-                    ? 'justify-center px-2 py-2.5'
-                    : 'justify-between px-3 py-2'
-                } ${
-                  active
-                    ? 'text-white'
-                    : 'text-slate-300 hover:text-white hover:bg-white/8'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="sidebarActivePill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-xl sidebar-active-item"
-                  />
+              <div key={item.id}>
+                {showDivider && (
+                  <div className="my-1.5 mx-2 h-px bg-white/[0.08]" aria-hidden="true" />
                 )}
-                <span className={`relative flex items-center min-w-0 ${sidebarCollapsed ? '' : 'gap-3'}`}>
-                  <Icon
-                    className={`w-[18px] h-[18px] shrink-0 transition-transform duration-150 group-hover:scale-105 ${
-                      active ? 'text-white' : item.iconColor
-                    }`}
-                  />
-                  {!sidebarCollapsed && <span className="truncate">{itemLabel}</span>}
-                </span>
-                {item.id === 'inventory' && lowStockCount > 0 && (
-                  sidebarCollapsed ? (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0E1B36]" />
-                  ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate(item.id)}
+                  title={sidebarCollapsed ? itemLabel : undefined}
+                  aria-label={itemLabel}
+                  className={`group relative w-full flex items-center text-[13px] font-medium rounded-lg transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                    sidebarCollapsed
+                      ? 'justify-center px-2 py-2'
+                      : 'justify-between px-2.5 py-1.5'
+                  } ${
+                    active
+                      ? 'text-white'
+                      : 'text-slate-300/90 hover:text-white hover:bg-white/[0.07]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sidebarActivePill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-lg sidebar-active-item"
+                    />
+                  )}
+                  <span className={`relative flex items-center min-w-0 ${sidebarCollapsed ? '' : 'gap-2.5'}`}>
                     <span
-                      className={`relative font-mono text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${
+                      className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors duration-150 ${
                         active
                           ? 'bg-white/20 text-white'
-                          : 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+                          : 'bg-white/[0.05] group-hover:bg-white/[0.1]'
                       }`}
                     >
-                      {lowStockCount}
+                      <Icon
+                        className={`w-[15px] h-[15px] shrink-0 ${
+                          active ? 'text-white' : item.iconColor
+                        }`}
+                      />
                     </span>
-                  )
-                )}
-              </button>
+                    {!sidebarCollapsed && <span className="truncate">{itemLabel}</span>}
+                  </span>
+                  {item.id === 'inventory' && lowStockCount > 0 && (
+                    sidebarCollapsed ? (
+                      <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#111827]" />
+                    ) : (
+                      <span
+                        className={`relative font-mono text-[10.5px] font-bold px-1.5 py-0.5 leading-none rounded tabular-nums ${
+                          active
+                            ? 'bg-white/20 text-white'
+                            : 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+                        }`}
+                      >
+                        {lowStockCount}
+                      </span>
+                    )
+                  )}
+                </button>
+              </div>
             );
           })}
         </nav>
 
-        <div className={`border-t border-white/10 bg-[#081020]/50 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
+        <div className={`border-t border-white/[0.08] bg-[#0B1120]/70 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
           {activeActor.kind === 'owner' ? (
             <button
               type="button"
@@ -4960,11 +5184,11 @@ function DukaanApp() {
             onClick={() => navigate('overview')}
             className="flex items-center gap-1.5 font-display text-sm sm:text-base font-bold tracking-[-0.02em] text-white shrink-0"
           >
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 via-indigo-500 to-cyan-400 flex items-center justify-center text-[10px] font-extrabold text-white">
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] flex items-center justify-center text-[10px] font-extrabold text-white">
               DA
             </span>
             <span className="hidden min-[380px]:inline">
-              Dukaan<span className="text-sky-300">AI</span>
+              Dukaan<span className="text-[#5EEAD4]">AI</span>
             </span>
           </button>
           <span className="text-slate-500 shrink-0 hidden sm:inline" aria-hidden="true">/</span>
@@ -5073,35 +5297,38 @@ function DukaanApp() {
       >
         {/* Desktop Contextual Top Bar with Employee Name & Shift Status */}
         <header
-          className={`no-print hidden lg:flex sticky top-0 z-10 shrink-0 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] shadow-[0_1px_12px_-4px_rgba(15,23,42,0.06)] px-4 2xl:px-6 items-center justify-between gap-3 ${
-            isPosNoScroll ? 'h-12' : 'h-14'
+          className={`no-print hidden lg:flex sticky top-0 z-10 shrink-0 bg-white/95 border-b border-slate-200/80 shadow-[0_2px_14px_-6px_rgba(17,24,39,0.08)] px-4 2xl:px-6 items-center justify-between gap-3 ${
+            isPosNoScroll ? 'h-12' : 'h-16'
           }`}
         >
           <div className="flex items-center gap-2 text-xs xl:text-sm min-w-0">
-            <span className="text-[#64748B] font-medium truncate max-w-[180px]">
-              {activeProfile?.shopName || 'My Shop'}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F3F6FC] border border-slate-200/80 text-slate-600 font-medium truncate max-w-[155px] xl:max-w-[200px]">
+              <Store className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+              <span className="truncate">{activeProfile?.shopName || 'My Shop'}</span>
             </span>
-            <span className="text-[#CBD5E1]" aria-hidden="true">/</span>
-            <span className="font-display font-bold text-[#0F172A] whitespace-nowrap">
+            <span className="text-slate-300" aria-hidden="true">/</span>
+            <span className="font-display text-[15px] font-bold text-[#111827] whitespace-nowrap">
               {activeNavMeta.label}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Employee identity */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs">
-              <UserCheck className="w-3.5 h-3.5 text-[#2563EB] shrink-0" />
-              <span className="font-semibold text-[#0F172A] max-w-[140px] truncate">
+            <div className="flex items-center gap-2 px-2 py-1 rounded-xl bg-[#F3F6FC] border border-slate-200/80 text-xs whitespace-nowrap shrink-0">
+              <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white font-display text-[10px] font-bold flex items-center justify-center shrink-0">
+                {activeActor.name.slice(0, 2).toUpperCase()}
+              </span>
+              <span className="font-semibold text-[#111827] max-w-[115px] truncate">
                 {activeActor.name}
               </span>
               {activeActor.employeeCode &&
                 activeActor.employeeCode.toUpperCase() !==
                   STAFF_ROLE_LABELS[activeActor.role].toUpperCase() && (
-                  <span className="font-mono text-[10px] font-bold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] rounded px-1 py-0.5">
+                  <span className="font-mono text-[10px] font-bold text-[#2563EB] bg-blue-50 border border-blue-200 rounded px-1 py-0.5">
                     {activeActor.employeeCode}
                   </span>
                 )}
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#475569] bg-white border border-[#E2E8F0] rounded px-1.5 py-0.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5B21B6] bg-violet-50 border border-violet-200/80 rounded-md px-1.5 py-0.5">
                 {STAFF_ROLE_LABELS[activeActor.role]}
               </span>
             </div>
@@ -5524,6 +5751,11 @@ function DukaanApp() {
                     records={activeAiRecords}
                     onSaveRecord={saveAiRecord}
                     onDeleteRecord={deleteAiRecord}
+                    authToken={localAuthSession?.token ?? null}
+                    isOwner={currentActor?.kind === 'owner'}
+                    onRefreshWorkspace={
+                      user ? () => hydrateLocalWorkspace(user.uid, localAuthSession?.token ?? null).then(() => undefined) : undefined
+                    }
                     demoMode={demoMode}
                   />
                 )}
@@ -5564,6 +5796,25 @@ function DukaanApp() {
                     onSwitchToStaffLogin={() => {
                       setStaffLoginNotice(null);
                       setShowStaffLogin(true);
+                    }}
+                  />
+                )}
+
+                {activeSection === 'security' && activeActor.kind === 'owner' && (
+                  <SecurityDashboardView
+                    session={localAuthSession}
+                    isOwner={activeActor.kind === 'owner'}
+                    onSessionTokenUpdated={(nextToken, expiresAtIso) => {
+                      setLocalDbSessionToken(nextToken);
+                      setLocalAuthSession((prev) =>
+                        prev ? { ...prev, token: nextToken, expiresAtIso } : prev
+                      );
+                    }}
+                    onBackupRestored={async (snapshot) => {
+                      if (user && snapshot) {
+                        applySnapshotToLocalDb(user.uid, snapshot);
+                        await flushLocalWorkspaceNow(user.uid);
+                      }
                     }}
                   />
                 )}

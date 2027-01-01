@@ -15,6 +15,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface LandingPageProps {
   onSignIn: () => void;
+  onCreateAccount?: () => void;
   onTryDemo?: () => void;
   signingIn: boolean;
   authError: string | null;
@@ -71,6 +72,7 @@ const CAPABILITIES = [
     desc: 'Scan QR codes and retail barcodes (EAN-13, Code-128, UPC) with your camera or USB/Bluetooth scanner. Instant cart, discounts, configurable tax, and atomic stock updates.',
     icon: ScanLine,
     wide: true,
+    tileClass: 'bg-gradient-to-br from-[#14B8A6] to-[#0D9488] text-white shadow-[0_8px_18px_-6px_rgba(20,184,166,0.55)]',
   },
   {
     num: '02',
@@ -78,6 +80,7 @@ const CAPABILITIES = [
     desc: 'Manage SKUs, purchase/selling PKR prices, and generate distinct internal QR codes and printable retail barcode labels.',
     icon: Boxes,
     wide: false,
+    tileClass: 'bg-gradient-to-br from-[#8B5CF6] to-[#7C3AED] text-white shadow-[0_8px_18px_-6px_rgba(139,92,246,0.55)]',
   },
   {
     num: '03',
@@ -85,13 +88,15 @@ const CAPABILITIES = [
     desc: 'Real-time stock counts, low-stock alerts, restocking, adjustments, and an immutable movement log tied to every sale.',
     icon: BarChart3,
     wide: false,
+    tileClass: 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-[0_8px_18px_-6px_rgba(59,130,246,0.55)]',
   },
   {
     num: '04',
-    title: 'AI Retail Assistant',
-    desc: 'Write English, Urdu, and Roman Urdu ads, product descriptions, and customer replies—plus real-data sales summaries and restocking advice.',
+    title: 'Offline AI Retail Assistant',
+    desc: 'Write English, Urdu, and Roman Urdu ads, product descriptions, and customer replies—plus real-data sales summaries and restocking advice running locally on your computer.',
     icon: Bot,
     wide: true,
+    tileClass: 'bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-[0_8px_18px_-6px_rgba(99,102,241,0.55)]',
   },
   {
     num: '05',
@@ -99,6 +104,7 @@ const CAPABILITIES = [
     desc: 'Save basic customer profiles, link buyers to POS checkouts or invoices, and track repeat PKR purchases without collecting sensitive IDs.',
     icon: Users,
     wide: false,
+    tileClass: 'bg-gradient-to-br from-[#F97316] to-[#EA580C] text-white shadow-[0_8px_18px_-6px_rgba(249,115,22,0.5)]',
   },
   {
     num: '06',
@@ -106,10 +112,17 @@ const CAPABILITIES = [
     desc: 'Generate printable PKR receipts and invoices, filter daily and monthly sales/expense reports, and export clean CSV sheets anytime.',
     icon: ReceiptText,
     wide: true,
+    tileClass: 'bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white shadow-[0_8px_18px_-6px_rgba(14,165,233,0.5)]',
   },
 ];
 
-export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: LandingPageProps) {
+export function LandingPage({
+  onSignIn,
+  onCreateAccount,
+  onTryDemo,
+  signingIn,
+  authError,
+}: LandingPageProps) {
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#1E293B] flex flex-col">
       {/* Top Bar Contract: 3 zones */}
@@ -117,9 +130,14 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
         <div className="max-w-[1240px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-6 sm:gap-8">
           <a
             href="#top"
-            className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] whitespace-nowrap shrink-0 rounded-md px-1 -ml-1"
+            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#111827] whitespace-nowrap shrink-0 rounded-md px-1 -ml-1"
           >
-            Dukaan<span className="text-[#2563EB]">AI</span>
+            <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] flex items-center justify-center text-[11px] font-extrabold text-white shadow-sm">
+              DA
+            </span>
+            <span>
+              Dukaan<span className="text-[#3B82F6]">AI</span>
+            </span>
           </a>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#64748B]">
@@ -174,14 +192,15 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:col-span-5 flex flex-col justify-center"
               >
-                <p className="text-xs font-semibold text-[#2563EB] tracking-wide mb-3.5">
+                <p className="text-xs font-semibold text-[#3B82F6] tracking-wide mb-3.5">
                   Smart Retail. Simplified.
                 </p>
                 <h1
-                  className="font-display font-bold tracking-[-0.025em] text-[#0F172A] text-balance leading-[1.08]"
+                  className="font-display font-bold tracking-[-0.025em] text-[#111827] text-balance leading-[1.08]"
                   style={{ fontSize: 'clamp(2.1rem, 4vw, 3.45rem)' }}
                 >
-                  One smart POS and AI workspace for modern Pakistani shops.
+                  One smart <span className="text-[#3B82F6]">POS</span> and{' '}
+                  <span className="text-[#8B5CF6]">AI</span> workspace for modern Pakistani shops.
                 </h1>
                 <p className="mt-5 text-[15px] sm:text-base text-[#475569] leading-relaxed max-w-[46ch]">
                   Scan QR codes and barcodes, track live stock movements, record PKR cash and manual
@@ -195,9 +214,19 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
                     disabled={signingIn}
                     className="arctic-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold disabled:opacity-60 rounded-xl whitespace-nowrap"
                   >
-                    {signingIn ? 'Opening Google Sign-In...' : 'Continue with Google'}
+                    {signingIn ? 'Opening Sign-In...' : 'Sign In'}
                     <ArrowRight className="w-4 h-4" />
                   </button>
+                  {onCreateAccount && (
+                    <button
+                      type="button"
+                      onClick={onCreateAccount}
+                      disabled={signingIn}
+                      className="arctic-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-xl whitespace-nowrap"
+                    >
+                      Create Owner Account
+                    </button>
+                  )}
                   {onTryDemo && (
                     <button
                       type="button"
@@ -270,19 +299,19 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
                 <p className="text-sm text-[#64748B] mt-1">English, Nastaliq Urdu, and Roman Urdu</p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">Isolated</p>
-                <p className="text-sm text-[#64748B] mt-1">Per-account Firebase security rules</p>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">Offline</p>
+                <p className="text-sm text-[#64748B] mt-1">AES-256-GCM encrypted local SQLite</p>
               </div>
             </div>
           </div>
         </section>
 
         {/* Platform Capabilities */}
-        <section id="platform" className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-16 lg:py-24">
+        <section id="platform" className="border-y border-slate-200/80 bg-[#F3F6FC] py-16 lg:py-24">
           <div className="max-w-[1240px] mx-auto px-6">
             <div className="max-w-2xl mb-12">
-              <p className="text-xs font-semibold text-[#2563EB] mb-2">Core platform</p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] text-balance">
+              <p className="text-xs font-semibold text-[#3B82F6] mb-2">Core platform</p>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-[#111827] text-balance">
                 Everything needed to run the counter and grow the shop.
               </h2>
             </div>
@@ -303,14 +332,14 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
                   >
                     <div>
                       <div className="flex items-center justify-between gap-4 mb-5">
-                        <span className="font-mono text-xs font-medium text-[#64748B] tabular-nums">
+                        <span className="font-mono text-xs font-semibold text-slate-400 tabular-nums">
                           {item.num}
                         </span>
-                        <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center text-[#2563EB]">
-                          <Icon className="w-[18px] h-[18px]" />
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.tileClass}`}>
+                          <Icon className="w-5 h-5" />
                         </div>
                       </div>
-                      <h3 className="font-display text-lg sm:text-xl font-semibold tracking-[-0.015em] text-[#0F172A]">
+                      <h3 className="font-display text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#111827]">
                         {item.title}
                       </h3>
                       <p className="mt-2 text-sm text-[#475569] leading-relaxed max-w-[56ch]">
@@ -377,14 +406,14 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
         </section>
 
         {/* Languages & Security */}
-        <section id="languages" className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-16 lg:py-24">
+        <section id="languages" className="border-t border-slate-200/80 bg-[#F3F6FC] py-16 lg:py-24">
           <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 arctic-card rounded-2xl p-8 flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-5">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#3B82F6] text-white flex items-center justify-center mb-5 shadow-[0_8px_18px_-6px_rgba(139,92,246,0.5)]">
                   <Languages className="w-5 h-5" />
                 </div>
-                <h2 className="font-display text-2xl font-bold text-[#0F172A]">
+                <h2 className="font-display text-2xl font-bold text-[#111827]">
                   Sell and advertise in English, Roman Urdu, or Urdu script.
                 </h2>
                 <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-[54ch]">
@@ -393,9 +422,9 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
                   script for ads, product descriptions, replies, and AI business insights.
                 </p>
               </div>
-              <div className="mt-6 pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+              <div className="mt-6 pt-5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
                 <span className="text-xs text-[#64748B]">Cash · EasyPaisa · JazzCash · COD</span>
-                <span className="font-urdu text-base text-[#1E293B]" dir="rtl">
+                <span className="font-urdu text-base text-[#111827]" dir="rtl">
                   اسمارٹ ریٹیل، اب اور بھی آسان
                 </span>
               </div>
@@ -403,26 +432,26 @@ export function LandingPage({ onSignIn, onTryDemo, signingIn, authError }: Landi
 
             <div
               id="security"
-              className="lg:col-span-5 arctic-card rounded-2xl p-8 flex flex-col justify-between"
+              className="lg:col-span-5 hero-navy-banner rounded-2xl p-8 flex flex-col justify-between text-white"
             >
               <div>
-                <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-5">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#14B8A6] to-[#0D9488] text-white flex items-center justify-center mb-5 shadow-[0_8px_18px_-6px_rgba(20,184,166,0.55)]">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <h2 className="font-display text-2xl font-bold text-[#0F172A]">
-                  Strict account isolation &amp; atomic stock updates.
+                <h2 className="font-display text-2xl font-bold text-white">
+                  100% offline encryption &amp; role-based access control.
                 </h2>
-                <p className="mt-3 text-sm text-[#475569] leading-relaxed">
-                  Every business record is protected under verified user-specific Firestore rules.
-                  API keys stay strictly on the server, and POS checkouts update stock atomically
-                  to prevent duplicates or overselling.
+                <p className="mt-3 text-sm text-slate-300 leading-relaxed">
+                  Your shop data stays exclusively on this computer inside an AES-256-GCM encrypted
+                  SQLite database with Argon2id password hashing, Windows DPAPI key protection,
+                  brute-force lockouts, and tamper-evident audit logs.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onSignIn}
                 disabled={signingIn}
-                className="arctic-btn-primary mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold disabled:opacity-60 rounded-xl whitespace-nowrap"
+                className="btn-pos-complete mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold disabled:opacity-60 rounded-xl whitespace-nowrap"
               >
                 {signingIn ? 'Signing in...' : 'Launch your retail workspace'}
                 <ArrowRight className="w-4 h-4" />

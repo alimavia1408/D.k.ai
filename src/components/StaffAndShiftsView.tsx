@@ -147,9 +147,9 @@ export function StaffAndShiftsView({
   const [newPhone, setNewPhone] = useState('');
   const [newBranch, setNewBranch] = useState(shopName || 'Main Branch');
   const [newShiftTiming, setNewShiftTiming] = useState('');
-  const [newRole, setNewRole] = useState<StaffRole>('cashier');
+  const [newRole, setNewRole] = useState<StaffRole>('employee');
   const [newPerms, setNewPerms] = useState<StaffPermissions>(() =>
-    defaultPermissionsForRole('cashier')
+    defaultPermissionsForRole('employee')
   );
   const [busy, setBusy] = useState(false);
 
@@ -308,8 +308,8 @@ export function StaffAndShiftsView({
       setNewPhone('');
       setNewBranch(shopName || 'Main Branch');
       setNewShiftTiming('');
-      setNewRole('cashier');
-      setNewPerms(defaultPermissionsForRole('cashier'));
+      setNewRole('employee');
+      setNewPerms(defaultPermissionsForRole('employee'));
       setFeedback({
         type: 'success',
         text: `Employee "${cleanName}" (@${cleanUser}) created with ID ${createdCode}. They will complete their profile on first login.`,
@@ -1457,8 +1457,9 @@ export function StaffAndShiftsView({
                     }}
                     className="arctic-input w-full px-3 py-2 text-xs rounded-xl"
                   >
-                    <option value="cashier">Cashier</option>
+                    <option value="employee">Employee</option>
                     <option value="manager">Manager</option>
+                    <option value="cashier">Cashier</option>
                     <option value="inventory_clerk">Inventory Clerk</option>
                   </select>
                 </div>
@@ -1604,8 +1605,9 @@ export function StaffAndShiftsView({
                     onChange={(e) => setEditRole(e.target.value as StaffRole)}
                     className="arctic-input w-full px-3 py-2 text-xs rounded-xl"
                   >
-                    <option value="cashier">Cashier</option>
+                    <option value="employee">Employee</option>
                     <option value="manager">Manager</option>
+                    <option value="cashier">Cashier</option>
                     <option value="inventory_clerk">Inventory Clerk</option>
                   </select>
                 </div>

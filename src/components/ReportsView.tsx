@@ -159,73 +159,37 @@ export function ReportsView({
   };
 
   const handleGenerateAiInsights = async () => {
-    if (demoMode) return;
     setAiError(null);
     setAiLoading(true);
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 45_000);
     try {
-      const snapshotLines = [
-        `Shop: ${profile?.shopName || 'My Shop'} (PKR)`,
-        `Reporting period: ${periodLabel}`,
-        `Gross sales: ${formatPkr(analytics.grossSalesPkr)} (${analytics.saleTransactionCount} sales)`,
-        `Refunds: ${formatPkr(analytics.totalRefundsPkr)} (${analytics.refundCount} refund(s))`,
-        `Net sales (gross - refunds): ${formatPkr(analytics.netSalesPkr)}`,
-        `Average order value (gross): ${formatPkr(analytics.averageOrderValuePkr)}`,
+      const topProducts =
+        analytics.bestSellers
+          .slice(0, 5)
+          .map((b, i) => `${i + 1}. ${b.name} (${b.unitsSold} sold, ${formatPkr(b.revenuePkr)})`)
+          .join('\n') || 'No product sales recorded in this period.';
+      const lowStock =
+        analytics.restockSuggestions
+          .slice(0, 5)
+          .map((r) => `• ${r.name}: ${r.currentStock} left (suggested reorder: ${r.suggestedReorderQty})`)
+          .join('\n') || 'No urgent low-stock items detected.';
+      const trendLine =
         analytics.salesChangePercent !== null
-          ? `Sales change vs previous period (${analytics.previousPeriodLabel}): ${analytics.salesChangePercent}%`
-          : 'Previous period comparison: no prior sales data recorded',
-        `Total expenses: ${formatPkr(analytics.totalExpensesPkr)} (${analytics.expenseTransactionCount} entries)`,
-        `Net cashflow profit (sales - expenses): ${formatPkr(analytics.netCashflowProfitPkr)}`,
-        `Estimated gross profit (items with known cost only): ${formatPkr(analytics.estimatedGrossProfitPkr)}${
-          analytics.grossMarginPercent !== null ? ` (${analytics.grossMarginPercent}% margin)` : ''
-        }`,
-        `POS line items missing cost data: ${analytics.posItemsMissingCostCount}`,
-        `Manual sales without item-level cost: ${formatPkr(analytics.manualSalesWithoutItemCostPkr)}`,
-        `Low-stock products (${analytics.lowStockProducts.length}): ${
-          analytics.restockSuggestions
-            .slice(0, 6)
-            .map((r) => `${r.name} (stock ${r.currentStock}, est. reorder ${r.suggestedReorderQty})`)
-            .join('; ') || 'None'
-        }`,
-        `Top products: ${
-          analytics.bestSellers
-            .slice(0, 5)
-            .map((b) => `${b.name} (${b.unitsSold} sold, ${formatPkr(b.revenuePkr)})`)
-            .join('; ') || 'None'
-        }`,
-        `Anomalies detected: ${
-          analytics.anomalies.length > 0
-            ? analytics.anomalies
-                .map((a) => `${a.period} ${a.direction} (${formatPkr(a.sales)} vs avg ${formatPkr(a.averageSales)})`)
-                .join('; ')
-            : 'None'
-        }`,
-      ];
-
-      const res = await fetch('/api/ai/insights', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          mode: 'business_insight',
-          language: aiLang,
-          metricsSummary: snapshotLines.join('\n'),
-        }),
-      });
-      const data = (await res.json()) as { output?: string; error?: string };
-      if (!res.ok || !data.output) {
-        throw new Error(data.error || 'Could not generate AI business insights.');
-      }
-      setAiSummary(data.output);
+          ? `Sales vs previous period (${analytics.previousPeriodLabel}): ${analytics.salesChangePercent >= 0 ? '+' : ''}${analytics.salesChangePercent}%`
+          : 'No previous period sales data available for comparison.';
+      const summary = [
+        `Offline Business Summary — ${profile?.shopName || 'DukaanAI Shop'} (${periodLabel})`,
+        `• Gross Sales: ${formatPkr(analytics.grossSalesPkr)} (${analytics.saleTransactionCount} sale(s))`,
+        `• Refunds: ${formatPkr(analytics.totalRefundsPkr)} (${analytics.refundCount} refund(s))`,
+        `• Net Sales: ${formatPkr(analytics.netSalesPkr)} | Avg Order: ${formatPkr(analytics.averageOrderValuePkr)}`,
+        `• Expenses: ${formatPkr(analytics.totalExpensesPkr)} | Net Cashflow: ${formatPkr(analytics.netCashflowProfitPkr)}`,
+        `• ${trendLine}`,
+        `\nTop Products:\n${topProducts}`,
+        `\nRestock Watchlist:\n${lowStock}`,
+      ].join('\n');
+      setAiSummary(summary);
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        setAiError('AI insights timed out. Please try again.');
-      } else {
-        setAiError(err instanceof Error ? err.message : 'Could not generate insights.');
-      }
+      setAiError(err instanceof Error ? err.message : 'Could not generate offline summary.');
     } finally {
-      window.clearTimeout(timer);
       setAiLoading(false);
     }
   };
@@ -791,7 +755,7 @@ export function ReportsView({
 
         {demoMode && (
           <p className="text-xs text-[#64748B]">
-            Live AI insight calls are paused in Demo Mode. Sign in with Google to analyze your real shop records.
+            Live AI insight calls are paused in Demo Mode. Sign in with your DukaanAI account to analyze your real shop records.
           </p>
         )}
 

@@ -1,0 +1,452 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+export interface ModelPreset {
+  id: string;
+  name: string;
+  filename: string;
+  quantization: string;
+  approxSizeMb: number;
+  recommendedRamGb: number;
+  minFreeRamMb: number;
+  defaultContextSize: 1024 | 2048 | 4096;
+  recommended: boolean;
+  languages: string;
+  description: string;
+  manualDownloadPage: string;
+}
+
+export const RECOMMENDED_MODEL_PRESETS: ModelPreset[] = [
+  {
+    id: 'qwen2.5-1.5b-instruct-q4_k_m',
+    name: 'Qwen 2.5 1.5B Instruct (Q4_K_M)',
+    filename: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
+    quantization: 'Q4_K_M (4-bit)',
+    approxSizeMb: 1120,
+    recommendedRamGb: 8,
+    minFreeRamMb: 1650,
+    defaultContextSize: 2048,
+    recommended: true,
+    languages: 'English + Urdu (good multilingual instruction following)',
+    description:
+      'Best balance of speed, Urdu/English quality, and low memory usage for 8GB RAM Windows laptops.',
+    manualDownloadPage: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF',
+  },
+  {
+    id: 'qwen2.5-0.5b-instruct-q4_k_m',
+    name: 'Qwen 2.5 0.5B Instruct (Q4_K_M)',
+    filename: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
+    quantization: 'Q4_K_M (4-bit)',
+    approxSizeMb: 490,
+    recommendedRamGb: 4,
+    minFreeRamMb: 900,
+    defaultContextSize: 2048,
+    recommended: false,
+    languages: 'English + basic Urdu',
+    description: 'Ultra-lightweight fallback for older computers with tight free RAM.',
+    manualDownloadPage: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF',
+  },
+  {
+    id: 'qwen2.5-3b-instruct-q4_k_m',
+    name: 'Qwen 2.5 3B Instruct (Q4_K_M)',
+    filename: 'qwen2.5-3b-instruct-q4_k_m.gguf',
+    quantization: 'Q4_K_M (4-bit)',
+    approxSizeMb: 2100,
+    recommendedRamGb: 16,
+    minFreeRamMb: 2900,
+    defaultContextSize: 2048,
+    recommended: false,
+    languages: 'English + strong Urdu',
+    description: 'Higher reasoning quality for desktops/laptops with 12GB–16GB RAM.',
+    manualDownloadPage: 'https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF',
+  },
+];
+
+export interface LocalAiSettings {
+  enabled: boolean;
+  llamaServerPath: string;
+  modelPath: string;
+  modelSha256: string;
+  modelDisplayName: string;
+  contextSize: 1024 | 2048 | 4096;
+  threads: number;
+  batchSize: 128 | 256 | 512;
+  maxTokens: number;
+  temperature: number;
+  idleUnloadMinutes: number;
+  minFreeRamMb: number;
+  gpuLayers: number;
+}
+
+export interface SystemMemoryInfo {
+  totalMb: number;
+  freeMb: number;
+  usedMb: number;
+  usedPercent: number;
+  cpuCount: number;
+  recommendedThreads: number;
+  recommendedContext: 1024 | 2048 | 4096;
+  isLowMemory: boolean;
+  is8GbClass: boolean;
+}
+
+export interface GgufValidationResult {
+  valid: boolean;
+  error?: string;
+  version?: number;
+  sizeBytes?: number;
+  sizeMb?: number;
+  fileName?: string;
+  isSymlink?: boolean;
+}
+
+const GGUF_MAGIC = Buffer.from('GGUF', 'ascii');
+const MIN_GGUF_BYTES = 1024 * 1024; // Reject empty or stub files < 1 MB
+const MAX_GGUF_BYTES = 16 * 1024 * 1024 * 1024; // 16 GB safety cap
+
+export function getSystemMemoryInfo(minFreeRamMb = 1650): SystemMemoryInfo {
+  const totalMb = Math.round(os.totalmem() / (1024 * 1024));
+  const freeMb = Math.round(os.freemem() / (1024 * 1024));
+  const usedMb = Math.max(0, totalMb - freeMb);
+  const usedPercent = totalMb > 0 ? Math.round((usedMb / totalMb) * 100) : 0;
+  const cpuCount = Math.max(1, os.cpus()?.length || 2);
+  // Leave at least half the CPU cores free so POS billing & barcode scanning never stutter
+  const recommendedThreads = Math.max(1, Math.min(4, Math.floor(cpuCount / 2) || 1));
+  const is8GbClass = totalMb <= 9216;
+  const recommendedContext: 1024 | 2048 | 4096 =
+    totalMb <= 5120 ? 1024 : 2048;
+
+  return {
+    totalMb,
+    freeMb,
+    usedMb,
+    usedPercent,
+    cpuCount,
+    recommendedThreads,
+    recommendedContext,
+    isLowMemory: freeMb < minFreeRamMb,
+    is8GbClass,
+  };
+}
+
+export function getDefaultLocalAiSettings(): LocalAiSettings {
+  const mem = getSystemMemoryInfo();
+  return {
+    enabled: true,
+    llamaServerPath: '',
+    modelPath: '',
+    modelSha256: '',
+    modelDisplayName: 'Qwen 2.5 1.5B Instruct (Q4_K_M)',
+    contextSize: mem.recommendedContext,
+    threads: mem.recommendedThreads,
+    batchSize: 256,
+    maxTokens: 512,
+    temperature: 0.35,
+    idleUnloadMinutes: 5,
+    minFreeRamMb: 1650,
+    gpuLayers: 0,
+  };
+}
+
+export function sanitizeLocalAiSettings(
+  input: Partial<LocalAiSettings> | null | undefined,
+  base?: LocalAiSettings
+): LocalAiSettings {
+  const fallback = base ?? getDefaultLocalAiSettings();
+  const allowedCtx = new Set([1024, 2048, 4096]);
+  const allowedBatch = new Set([128, 256, 512]);
+
+  const rawCtx = Number(input?.contextSize ?? fallback.contextSize);
+  const contextSize = (allowedCtx.has(rawCtx) ? rawCtx : fallback.contextSize) as
+    | 1024
+    | 2048
+    | 4096;
+
+  const rawBatch = Number(input?.batchSize ?? fallback.batchSize);
+  const batchSize = (allowedBatch.has(rawBatch) ? rawBatch : fallback.batchSize) as
+    | 128
+    | 256
+    | 512;
+
+  const maxCpu = Math.max(1, os.cpus()?.length || 4);
+  const threads = Math.max(1, Math.min(Math.min(12, maxCpu), Math.round(Number(input?.threads ?? fallback.threads) || 1)));
+  const maxTokens = Math.max(128, Math.min(1024, Math.round(Number(input?.maxTokens ?? fallback.maxTokens) || 512)));
+  const temperature = Math.max(0, Math.min(1.2, Number(input?.temperature ?? fallback.temperature)));
+  const rawIdle = Number(input?.idleUnloadMinutes ?? fallback.idleUnloadMinutes);
+  const idleUnloadMinutes = Math.max(
+    1,
+    Math.min(60, Math.round(Number.isFinite(rawIdle) ? rawIdle : fallback.idleUnloadMinutes))
+  );
+  const minFreeRamMb = Math.max(
+    512,
+    Math.min(16384, Math.round(Number(input?.minFreeRamMb ?? fallback.minFreeRamMb) || 1650))
+  );
+  const gpuLayers = Math.max(0, Math.min(99, Math.round(Number(input?.gpuLayers ?? fallback.gpuLayers) || 0)));
+
+  const cleanPath = (val: unknown, fb: string): string => {
+    if (typeof val !== 'string') return fb;
+    const trimmed = val.trim();
+    if (!trimmed) return '';
+    if (trimmed.length > 512 || trimmed.includes('\0')) return fb;
+    return trimmed;
+  };
+
+  const cleanSha = (val: unknown, fb: string): string => {
+    if (typeof val !== 'string') return fb;
+    const trimmed = val.trim().toLowerCase();
+    if (!trimmed) return '';
+    return /^[a-f0-9]{64}$/.test(trimmed) ? trimmed : fb;
+  };
+
+  return {
+    enabled: typeof input?.enabled === 'boolean' ? input.enabled : fallback.enabled,
+    llamaServerPath: cleanPath(input?.llamaServerPath, fallback.llamaServerPath),
+    modelPath: cleanPath(input?.modelPath, fallback.modelPath),
+    modelSha256: cleanSha(input?.modelSha256, fallback.modelSha256),
+    modelDisplayName:
+      typeof input?.modelDisplayName === 'string' && input.modelDisplayName.trim()
+        ? input.modelDisplayName.trim().slice(0, 120)
+        : fallback.modelDisplayName,
+    contextSize,
+    threads,
+    batchSize,
+    maxTokens,
+    temperature: Number.isFinite(temperature) ? Number(temperature.toFixed(2)) : 0.35,
+    idleUnloadMinutes,
+    minFreeRamMb,
+    gpuLayers,
+  };
+}
+
+/**
+ * Validates that a candidate local model path points to a real, readable GGUF v2/v3 file
+ * (never a directory, symlink escape, or empty/corrupt file).
+ */
+export function validateGgufFile(filePath: string): GgufValidationResult {
+  if (!filePath || typeof filePath !== 'string') {
+    return { valid: false, error: 'No model file path configured.' };
+  }
+  const resolved = path.resolve(filePath);
+  if (path.extname(resolved).toLowerCase() !== '.gguf') {
+    return { valid: false, error: 'Model file must have a .gguf extension.' };
+  }
+  let lstat: fs.Stats;
+  try {
+    lstat = fs.lstatSync(resolved);
+  } catch {
+    return { valid: false, error: 'Model file does not exist or cannot be read.' };
+  }
+  if (lstat.isSymbolicLink()) {
+    return { valid: false, isSymlink: true, error: 'Symbolic links are rejected for model security.' };
+  }
+  if (!lstat.isFile()) {
+    return { valid: false, error: 'Selected model path is not a regular file.' };
+  }
+  if (lstat.size < MIN_GGUF_BYTES) {
+    return {
+      valid: false,
+      sizeBytes: lstat.size,
+      error: 'Model file is too small to be a valid quantized GGUF model.',
+    };
+  }
+  if (lstat.size > MAX_GGUF_BYTES) {
+    return {
+      valid: false,
+      sizeBytes: lstat.size,
+      error: 'Model file exceeds the 16 GB desktop safety limit.',
+    };
+  }
+
+  let fd: number | null = null;
+  try {
+    fd = fs.openSync(resolved, 'r');
+    const header = Buffer.alloc(8);
+    const bytesRead = fs.readSync(fd, header, 0, 8, 0);
+    if (bytesRead < 8 || !header.subarray(0, 4).equals(GGUF_MAGIC)) {
+      return { valid: false, error: 'File does not start with a valid GGUF header signature.' };
+    }
+    const version = header.readUInt32LE(4);
+    if (version < 2 || version > 3) {
+      return {
+        valid: false,
+        version,
+        error: `Unsupported GGUF format version (${version}). Use GGUF v2 or v3.`,
+      };
+    }
+    return {
+      valid: true,
+      version,
+      sizeBytes: lstat.size,
+      sizeMb: Math.round(lstat.size / (1024 * 1024)),
+      fileName: path.basename(resolved),
+    };
+  } catch (err) {
+    return {
+      valid: false,
+      error: err instanceof Error ? err.message : 'Unable to inspect GGUF file header.',
+    };
+  } finally {
+    if (fd !== null) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // Ignore close errors
+      }
+    }
+  }
+}
+
+/**
+ * Estimates whether current free system RAM can safely run the model without starving Windows or POS.
+ */
+export function checkRamSafetyForModel(
+  mem: SystemMemoryInfo,
+  settings: LocalAiSettings,
+  modelSizeBytes?: number
+): { ok: boolean; requiredMb: number; availableMb: number; reason?: string } {
+  const modelMb = modelSizeBytes ? Math.round(modelSizeBytes / (1024 * 1024)) : 1120;
+  // KV cache + llama.cpp compute buffers estimate for Q4 1.5B–3B class models
+  const kvOverheadMb = Math.round((settings.contextSize / 1024) * 140 + 280);
+  const posHeadroomMb = 450; // Keep POS, SQLite, and Electron UI responsive
+  const estimatedNeeded = Math.max(settings.minFreeRamMb, Math.round(modelMb * 1.15 + kvOverheadMb + posHeadroomMb));
+
+  if (mem.freeMb < estimatedNeeded) {
+    return {
+      ok: false,
+      requiredMb: estimatedNeeded,
+      availableMb: mem.freeMb,
+      reason: `Insufficient free RAM for safe AI inference (${mem.freeMb} MB free, ~${estimatedNeeded} MB recommended to keep POS responsive). Close unused apps, lower context size to 1024, or use Qwen 2.5 0.5B Q4.`,
+    };
+  }
+  return {
+    ok: true,
+    requiredMb: estimatedNeeded,
+    availableMb: mem.freeMb,
+  };
+}
+
+/**
+ * Computes SHA-256 of a GGUF file via streaming so RAM usage stays near zero.
+ */
+export function computeFileSha256(filePath: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('sha256');
+    const stream = fs.createReadStream(path.resolve(filePath));
+    stream.on('data', (chunk) => hash.update(chunk));
+    stream.on('error', reject);
+    stream.on('end', () => resolve(hash.digest('hex')));
+  });
+}
+
+/**
+ * Builds strict spawn argument array for llama.cpp `llama-server` (zero shell interpolation).
+ * Bound strictly to loopback 127.0.0.1 with 1 slot, mmap enabled, no mlock, and no built-in web UI.
+ */
+export function buildLlamaServerArgs(settings: LocalAiSettings, port: number): string[] {
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+    throw new Error('Invalid local AI loopback port.');
+  }
+  const args = [
+    '-m',
+    path.resolve(settings.modelPath),
+    '--host',
+    '127.0.0.1',
+    '--port',
+    String(port),
+    '-c',
+    String(settings.contextSize),
+    '-t',
+    String(settings.threads),
+    '-b',
+    String(settings.batchSize),
+    '-np',
+    '1',
+    '-ngl',
+    String(settings.gpuLayers),
+    '--no-webui',
+    '--log-disable',
+  ];
+  return args;
+}
+
+/**
+ * Validates that a candidate llama-server executable exists, is a regular file, and matches expected names.
+ */
+export function isValidLlamaServerExecutable(binaryPath: string): boolean {
+  if (!binaryPath || typeof binaryPath !== 'string') return false;
+  const resolved = path.resolve(binaryPath);
+  const base = path.basename(resolved).toLowerCase();
+  if (!base.startsWith('llama-server') && !base.startsWith('llama_server')) {
+    return false;
+  }
+  try {
+    const stat = fs.lstatSync(resolved);
+    if (stat.isSymbolicLink() || !stat.isFile()) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Searches common local installation folders and PATH for `llama-server` / `llama-server.exe`.
+ */
+export function discoverLlamaServerBinary(
+  configuredPath: string,
+  extraSearchDirs: string[] = []
+): string | null {
+  if (configuredPath && isValidLlamaServerExecutable(configuredPath)) {
+    return path.resolve(configuredPath);
+  }
+  const binaryNames =
+    process.platform === 'win32' ? ['llama-server.exe', 'llama-server'] : ['llama-server'];
+  const pathDirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  const searchDirs = [...extraSearchDirs, ...pathDirs];
+
+  for (const dir of searchDirs) {
+    for (const name of binaryNames) {
+      const candidate = path.join(dir, name);
+      if (isValidLlamaServerExecutable(candidate)) {
+        return path.resolve(candidate);
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Scans configured models directories for compatible `.gguf` files (read-only discovery).
+ */
+export function discoverLocalModels(searchDirs: string[]): Array<{
+  path: string;
+  fileName: string;
+  sizeMb: number;
+  valid: boolean;
+}> {
+  const found: Array<{ path: string; fileName: string; sizeMb: number; valid: boolean }> = [];
+  const seen = new Set<string>();
+  for (const dir of searchDirs) {
+    try {
+      if (!dir || !fs.existsSync(dir)) continue;
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.gguf')) continue;
+        const full = path.resolve(dir, entry.name);
+        if (seen.has(full)) continue;
+        seen.add(full);
+        const check = validateGgufFile(full);
+        found.push({
+          path: full,
+          fileName: entry.name,
+          sizeMb: check.sizeMb ?? 0,
+          valid: check.valid,
+        });
+      }
+    } catch {
+      // Skip unreadable directories
+    }
+  }
+  return found.sort((a, b) => a.fileName.localeCompare(b.fileName));
+}

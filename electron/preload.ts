@@ -28,6 +28,26 @@ const desktopApi = {
       ipcRenderer.invoke('dukaan:db:stats', workspaceId),
   },
 
+  security: {
+    runIntegrityCheck: (workspaceId?: string) =>
+      ipcRenderer.invoke('dukaan:security:integrityCheck', workspaceId),
+  },
+
+  backup: {
+    pickDirectory: () => ipcRenderer.invoke('dukaan:backup:pickDirectory'),
+    saveEncryptedFile: (defaultFilename: string, content: string) =>
+      ipcRenderer.invoke('dukaan:backup:saveEncryptedFile', defaultFilename, content),
+    openEncryptedFile: () => ipcRenderer.invoke('dukaan:backup:openEncryptedFile'),
+    runAutoBackupNow: () => ipcRenderer.invoke('dukaan:backup:runAutoBackup'),
+  },
+
+  ai: {
+    getSystemInfo: () => ipcRenderer.invoke('dukaan:ai:getSystemInfo'),
+    pickModelFile: () => ipcRenderer.invoke('dukaan:ai:pickModelFile'),
+    pickEngineBinary: () => ipcRenderer.invoke('dukaan:ai:pickEngineBinary'),
+    openModelsFolder: () => ipcRenderer.invoke('dukaan:ai:openModelsFolder'),
+  },
+
   app: {
     openExternal: (url: string) => ipcRenderer.invoke('dukaan:app:openExternal', url),
     checkForUpdates: () => ipcRenderer.invoke('dukaan:app:checkUpdates'),

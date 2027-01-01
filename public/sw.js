@@ -1,5 +1,5 @@
-/* DukaanAI Hybrid Offline + Online Service Worker */
-const CACHE_NAME = 'dukaanai-shell-v3';
+/* DukaanAI Offline-Only Same-Origin Service Worker */
+const CACHE_NAME = 'dukaanai-shell-v4';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
@@ -11,17 +11,9 @@ const APP_SHELL_URLS = [
 ];
 
 function shouldBypassCache(url) {
+  if (url.origin !== self.location.origin) return true;
   if (url.pathname.startsWith('/api/')) return true;
   if (url.pathname.startsWith('/@')) return false;
-  const host = url.hostname;
-  if (
-    host.includes('firestore.googleapis.com') ||
-    host.includes('identitytoolkit.googleapis.com') ||
-    host.includes('securetoken.googleapis.com') ||
-    host.includes('firebaseio.com')
-  ) {
-    return true;
-  }
   return false;
 }
 
@@ -69,7 +61,6 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
   if (shouldBypassCache(url)) return;
 
-  // Navigation requests: network-first, falling back cleanly to cached app shell offline
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -97,27 +88,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin JS/CSS/assets & Google Fonts: cache-while-revalidating safely
-  const isSameOrigin = url.origin === self.location.origin;
-  const isGoogleFont =
-    url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-
-  if (isSameOrigin || isGoogleFont) {
-    event.respondWith(
-      caches.match(request, { ignoreVary: true }).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response && (response.ok || response.type === 'opaque')) {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
-            }
-            return response;
-          })
-          .catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
-        return cached || networkFetch;
-      })
-    );
-  }
+  event.respondWith(
+    caches.match(request, { ignoreVary: true }).then((cached) => {
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => cached || new Response('', { status: 503, statusText: 'Offline' }));
+      return cached || networkFetch;
+    })
+  );
 });
 
 self.addEventListener('message', (event) => {

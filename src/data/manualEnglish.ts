@@ -5,28 +5,28 @@ export const ENGLISH_USER_MANUAL: UserManualDocument = {
   dir: 'ltr',
   title: 'DukaanAI User Manual',
   subtitle: 'Complete English Reference Guide for Pakistani Retail Shops',
-  version: 'Edition 2.0 · Hybrid Offline + Online POS',
-  updatedLabel: 'December 2026',
+  version: 'Edition 3.0 · 100% Offline-Only Encrypted POS',
+  updatedLabel: 'January 2027',
   pdfFilename: 'DukaanAI-User-Manual-English.pdf',
   coverNote:
-    'Every instruction in this manual describes actual, implemented features inside DukaanAI — including Counter POS, barcode & QR scanning, staff shifts, refunds, offline mode, cloud sync, backups, and Urdu/English support.',
+    'Every instruction in this manual describes actual, implemented features inside DukaanAI — including Counter POS, barcode & QR scanning, staff shifts, refunds, 100% offline encrypted SQLite storage, Argon2id authentication, tamper-evident audit logs, encrypted .dkbak backups, and Urdu/English support.',
   chapters: [
     {
       number: 1,
       id: 'introduction',
       title: 'Introduction to DukaanAI',
       summary:
-        'DukaanAI is an all-in-one retail management and Hybrid Point-of-Sale (POS) platform designed for Pakistani shops — grocery marts, boutiques, mobile stores, and home businesses.',
+        'DukaanAI is a 100% offline, privacy-first retail management and Point-of-Sale (POS) desktop application designed for Pakistani shops — grocery marts, boutiques, mobile stores, and home businesses.',
       steps: [
-        'Use DukaanAI online with Google Sign-In to store your shop data securely in Cloud Firestore, or click "Try Demo Mode" on the home screen to explore sample retail data safely.',
-        'Keep selling even when your internet disconnects: products, offline sales, invoices, and settings are cached locally in IndexedDB and sync automatically once internet returns.',
+        'Use DukaanAI with your built-in local username and password — zero internet connection, zero cloud account, and zero external servers are required.',
+        'All products, sales, invoices, customers, staff records, and settings stay strictly on your computer inside an AES-256-GCM encrypted SQLite database.',
         'Switch the entire application immediately between English (LTR) and Urdu (RTL) from the top bar, login screen, or Settings without reloading or losing any data.',
-        'Access Counter POS, Products, Inventory, Customers, Suppliers, Refunds, Expenses, Reports, AI Assistant, Staff & Shifts, Settings, and Help & Manual from the sidebar.',
+        'Access Counter POS, Products, Inventory, Customers, Suppliers, Refunds, Expenses, Reports, Local Retail Tools, Staff & Shifts, Security & Backups, Settings, and Help & Manual from the sidebar.',
       ],
       diagram: 'overview_flow',
       notes: [
         'Currency defaults to Pakistani Rupee (PKR / Rs.).',
-        'All records are isolated per shop owner account.',
+        'No data is ever uploaded to cloud databases, analytics services, or third-party APIs.',
       ],
     },
     {
@@ -34,15 +34,15 @@ export const ENGLISH_USER_MANUAL: UserManualDocument = {
       id: 'owner-login',
       title: 'Owner Account and Login',
       summary:
-        'Shop owners sign in with their Google account to create and manage a private, cloud-synced shop workspace.',
+        'Shop owners create a local username and password account secured with RFC 9106 Argon2id hashing, brute-force lockouts, and automatic session expiration.',
       steps: [
-        'Open DukaanAI and click "Sign in" in the top-right header (or "Continue with Google" on the landing page).',
-        'Complete the Google Sign-In popup using your owner Gmail account.',
+        'Open DukaanAI and click "Create Owner Account" (or "Sign In" if your account is already registered).',
+        'Enter your full name, a unique username (3–40 letters, numbers, dot, underscore, or hyphen), an optional email, and a strong password (at least 6 characters).',
         'First-time owners are guided through the 3-step Setup Wizard: Shop Details (name, city, address, phone), Logo & Branding, and Preferences (currency PKR, default language, tax & receipt footer).',
-        'Once setup finishes, your private Dashboard opens automatically. To sign out, click your account controls or Settings.',
+        'Once setup finishes, your private Dashboard opens automatically. Subsequent logins are verified 100% locally via Argon2id — repeated wrong passwords trigger an automatic temporary lockout.',
       ],
       warning:
-        'Only the owner Google account can access Settings, create or edit employee accounts, or approve negative-stock conflict overrides.',
+        'Only the Owner account can access Settings, Security & Backups, tamper-evident audit logs, employee management, password resets, or negative-stock overrides.',
     },
     {
       number: 3,
@@ -58,9 +58,9 @@ export const ENGLISH_USER_MANUAL: UserManualDocument = {
         'When finished, click "Switch Staff" in the header to sign the employee out cleanly.',
       ],
       notes: [
-        'Staff passwords are verified securely on the server using salted scrypt hashing.',
+        'All passwords are protected using salted scrypt / PBKDF2 hashing. Plain-text passwords are never stored.',
         'Settings remain strictly owner-only even if a staff member has Manager permissions.',
-        'Employee logins require server reachability on first sign-in because plain-text passwords are never stored offline.',
+        'Previously synced employee and manager accounts can also sign in offline on the registered shop computer.',
       ],
     },
     {
@@ -292,33 +292,33 @@ export const ENGLISH_USER_MANUAL: UserManualDocument = {
     {
       number: 18,
       id: 'online-sync',
-      title: 'Online Synchronization',
+      title: 'Local Encryption & Security Monitoring',
       summary:
-        'When internet returns, DukaanAI replays pending offline transactions into Cloud Firestore automatically with strict duplicate prevention and conflict safety.',
+        'DukaanAI runs 100% offline with zero cloud dependencies. Protect your business with AES-256-GCM database encryption, Windows DPAPI key sealing, and the owner-only Security Dashboard.',
       steps: [
-        'Click the Sync Status Pill in the top bar anytime to open the "Hybrid Sync & Offline Queue" modal.',
-        'View live counts for Connection, Pending, Conflicts, and Synced records, plus your terminal name and ID.',
-        'With "Auto-sync when internet returns" enabled (default), pending sales sync automatically as soon as you reconnect — or click "Sync Now" manually.',
-        'Each offline sale carries a unique clientRequestId verified by Firestore security rules so retrying or reconnecting never creates duplicate bills or invoices.',
-        'If another device sold the same remaining stock while you were offline, the sale pauses safely as a "Conflict" (never deleted!). Restock the item and click "Retry", or an owner can click "Accept Negative Stock & Sync".',
+        'Open "Security & Backups" from the sidebar (Owner account only).',
+        'Review live encryption status (AES-256-GCM at rest + OS DPAPI/Credential Manager key sealing in the Windows desktop app), database integrity status, and failed login counts.',
+        'Click "Run Integrity Check" anytime to verify SQLite structural health and the SHA-256 hash chain of the tamper-evident security audit log.',
+        'Monitor locked accounts after repeated wrong passwords and use the "Unlock" button when needed.',
+        'Adjust idle and absolute session expiration timers and lockout thresholds under Security Policy.',
       ],
       notes: [
-        'Multiple open browser tabs on the same computer update pending counts instantly via BroadcastChannel.',
-        'For multi-computer shops, sign in to the same owner Google account on each desktop/laptop.',
+        'All outbound external internet calls are disabled in the desktop application.',
+        'Every login, account change, permission update, backup export/restore, and critical financial event is recorded in an append-only hash-chained audit log.',
       ],
     },
     {
       number: 19,
       id: 'backup-restore',
-      title: 'Backup and Restore',
+      title: 'Encrypted Offline Backup and Restore',
       summary:
-        'Protect your shop records with downloadable checksum-verified JSON backups and safe non-destructive restore merging.',
+        'Protect your shop records with password-encrypted .dkbak backups (Argon2id + AES-256-GCM + SHA-256 integrity checksum) stored strictly on your local computer or USB drive.',
       steps: [
-        'Open "Settings" and scroll to "Hybrid Offline Mode, Sync & Backup".',
-        'Enter a clear terminal name (for example, "Front Counter PC" or "Upstairs Laptop") and click "Save terminal name".',
-        'Click "Download Backup (.json)" to save a complete local copy of your cached catalog, sales, invoices, customers, settings, and offline outbox queue.',
-        'To restore, click "Restore Backup" and select a previously downloaded .json file. DukaanAI validates the FNV-1A integrity checksum before importing — tampered or incomplete files are rejected.',
-        'Restoring merges safely so existing unsynchronized local sales on your computer are never overwritten or deleted.',
+        'Open "Security & Backups" (Owner account only) and enter a strong backup passphrase (at least 8 characters).',
+        'Click "Export Encrypted Backup (.dkbak)" to download or save an encrypted snapshot via the native Windows Save dialog — nothing is ever uploaded online.',
+        'On the Windows desktop app, choose a dedicated local Backup Folder (such as a secondary drive or USB stick) to enable scheduled automatic encrypted local backups.',
+        'To restore, select a previously saved .dkbak file and enter its passphrase. DukaanAI verifies the SHA-256 integrity checksum and takes a pre-restore safety snapshot before restoring.',
+        'Wrong passphrases or tampered/incomplete files are rejected automatically without altering your live database.',
       ],
       diagram: 'backup_restore',
     },

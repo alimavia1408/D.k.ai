@@ -60,7 +60,7 @@ interface SettingsViewProps {
   offlinePanelProps?: OfflineBackupPanelProps;
   onSave: (updates: ShopProfileUpdatePayload) => Promise<void>;
   onSignOut: () => void;
-  onDeleteAccount?: () => Promise<void>;
+  onDeleteAccount?: (currentPassword: string) => Promise<void>;
 }
 
 export function SettingsView({
@@ -118,6 +118,7 @@ export function SettingsView({
   const [copiedWsId, setCopiedWsId] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -783,6 +784,7 @@ export function SettingsView({
             onClick={() => {
               setDeleteError(null);
               setDeleteConfirmText('');
+              setDeletePassword('');
               setDeleteModalOpen(true);
             }}
             className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl whitespace-nowrap shrink-0 transition-colors"
@@ -808,7 +810,7 @@ export function SettingsView({
                   Confirm permanent account deletion
                 </h3>
                 <p className="text-xs text-[#64748B] mt-1">
-                  You will be asked to verify your Google sign-in before deletion begins.
+                  Confirm your owner password before permanent deletion begins.
                 </p>
               </div>
               <button
@@ -847,6 +849,24 @@ export function SettingsView({
               />
             </div>
 
+            <div>
+              <label
+                htmlFor="confirm-delete-password"
+                className="block text-xs font-medium text-[#475569] mb-1.5"
+              >
+                Current owner password
+              </label>
+              <input
+                id="confirm-delete-password"
+                type="password"
+                autoComplete="current-password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                placeholder="Enter your password"
+                className="arctic-input w-full px-3.5 py-2.5 text-sm rounded-xl"
+              />
+            </div>
+
             {deleteError && (
               <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
                 {deleteError}
@@ -864,12 +884,13 @@ export function SettingsView({
               </button>
               <button
                 type="button"
-                disabled={deletingAccount || deleteConfirmText !== 'DELETE'}
+                disabled={deletingAccount || deleteConfirmText !== 'DELETE' || !deletePassword}
                 onClick={async () => {
                   setDeleteError(null);
                   setDeletingAccount(true);
                   try {
-                    await onDeleteAccount();
+                    await onDeleteAccount(deletePassword);
+                    setDeletePassword('');
                     setDeleteModalOpen(false);
                   } catch (err) {
                     setDeleteError(

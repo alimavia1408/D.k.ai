@@ -263,41 +263,25 @@ export function CustomersView({
   };
 
   const handleGeneratePromo = async () => {
-    if (!promoTarget || demoMode) return;
+    if (!promoTarget) return;
     const ins = insightsMap.get(promoTarget.id);
     setPromoError(null);
     setGeneratingPromo(true);
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 45_000);
     try {
-      const res = await fetch('/api/ai/customer-promo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          customerName: promoTarget.name,
-          segment: ins ? SEGMENT_LABELS[ins.segment] : 'Returning',
-          favoriteProducts: ins?.topProducts.map((p) => p.name).join(', ') ?? '',
-          loyaltyPoints: ins?.pointsBalance ?? 0,
-          offerDetails: promoOffer.trim(),
-          language: promoLang,
-          shopName: profile?.shopName ?? '',
-          shopPhone: profile?.phone ?? '',
-        }),
+      const { generateOfflineCustomerPromo } = await import('../utils/offlineInsights');
+      const base = generateOfflineCustomerPromo({
+        shopName: profile?.shopName ?? 'Our Shop',
+        customerName: promoTarget.name,
+        segment: ins ? ins.segment : 'returning',
+        loyaltyPoints: ins?.pointsBalance ?? 0,
+        language: promoLang,
       });
-      const data = (await res.json()) as { output?: string; error?: string };
-      if (!res.ok || !data.output) {
-        throw new Error(data.error || 'Could not generate promotional message draft.');
-      }
-      setPromoDraft(data.output);
+      const extra = promoOffer.trim() ? `\n\nSpecial Offer: ${promoOffer.trim()}` : '';
+      const contact = profile?.phone ? `\nContact: ${profile.phone}` : '';
+      setPromoDraft(`${base}${extra}${contact}`);
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        setPromoError('Request timed out. Please try again.');
-      } else {
-        setPromoError(err instanceof Error ? err.message : 'Could not generate draft.');
-      }
+      setPromoError(err instanceof Error ? err.message : 'Could not generate draft.');
     } finally {
-      window.clearTimeout(timer);
       setGeneratingPromo(false);
     }
   };
@@ -926,7 +910,7 @@ export function CustomersView({
 
             {demoMode && (
               <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-                AI message drafting is paused in Demo Mode. Sign in with Google to generate live personalized drafts.
+                AI message drafting is paused in Demo Mode. Sign in with your DukaanAI account to generate live personalized drafts.
               </p>
             )}
 
