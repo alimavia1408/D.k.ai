@@ -13,6 +13,7 @@ files:
   - build/icon.ico
   - package.json
   - "!node_modules/**/*"
+  - node_modules/hash-wasm/**/*
 
 asar: true
 asarUnpack:
@@ -43,11 +44,3 @@ nsis:
   installerHeaderIcon: build/icon.ico
   deleteAppDataOnUninstall: false
   runAfterFinish: true
-
-# Optional auto-update feed for electron-updater.
-# Replace YOUR_GITHUB_USERNAME and dukaanai-desktop with your real repository
-# before publishing signed updates. Always run with --publish never for local builds.
-publish:
-  - provider: github
-    owner: YOUR_GITHUB_USERNAME
-    repo: dukaanai-desktop

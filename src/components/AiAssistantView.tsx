@@ -50,8 +50,10 @@ import {
   loadLocalAiModel,
   runLocalAiGenerate,
   saveLocalAiConfig,
+  testLocalAiConnection,
   unloadLocalAiModel,
   verifyLocalAiModelChecksum,
+  type LocalAiEngineMode,
   type LocalAiPreset,
   type LocalAiSettings,
   type LocalAiStatus,
@@ -115,18 +117,20 @@ const SUGGESTED_QUESTIONS: Record<'en' | 'ur', string[]> = {
 
 function statusBadgeMeta(state: LocalAiStatus['state']) {
   switch (state) {
+    case 'connected_api':
+      return { label: 'Local Qwen API · Connected', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
     case 'running':
-      return { label: 'Running (Loaded)', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
+      return { label: 'llama.cpp · Running', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
     case 'busy':
       return { label: 'Generating...', cls: 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/35 text-blue-800 dark:text-blue-300', dot: 'bg-blue-500 animate-pulse' };
     case 'loading':
       return { label: 'Loading Model...', cls: 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/35 text-blue-800 dark:text-blue-300', dot: 'bg-blue-500 animate-pulse' };
     case 'ready_unloaded':
-      return { label: 'Ready (Unloaded)', cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 text-sky-800', dot: 'bg-sky-500' };
+      return { label: 'Ready (Unloaded)', cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/35 text-sky-800 dark:text-sky-300', dot: 'bg-sky-500' };
     case 'low_memory':
       return { label: 'Low RAM', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'engine_missing':
-      return { label: 'Engine Not Installed', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
+      return { label: 'Local AI Server Offline', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'model_missing':
       return { label: 'Model Not Selected', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'error':
@@ -170,7 +174,7 @@ export function AiAssistantView({
   const [discoveredModels, setDiscoveredModels] = useState<
     Array<{ path: string; fileName: string; sizeMb: number; valid: boolean }>
   >([]);
-  const [engineBusyAction, setEngineBusyAction] = useState<'load' | 'unload' | 'verify' | null>(null);
+  const [engineBusyAction, setEngineBusyAction] = useState<'load' | 'unload' | 'verify' | 'probe' | null>(null);
 
   // Read-only exact SQLite analytics (always available even without LLM loaded)
   const [analytics, setAnalytics] = useState<ReadOnlyShopAnalytics | null>(null);
@@ -200,13 +204,48 @@ export function AiAssistantView({
   const activeTabMeta = TOOL_TABS.find((t) => t.id === activeTask) || TOOL_TABS[0];
   const isContentTask = activeTabMeta.group === 'content';
 
-  const refreshStatus = useCallback(async () => {
+  const refreshStatus = useCallback(async (force = false) => {
     if (!authToken || demoMode) return;
     try {
-      const s = await fetchLocalAiStatus(authToken);
+      const s = await fetchLocalAiStatus(authToken, force);
       setAiStatus(s);
     } catch {
       // Status poll failure must not disturb POS
+    }
+  }, [authToken, demoMode]);
+
+  const handleTestConnection = useCallback(async () => {
+    if (!authToken || demoMode) return;
+    setEngineBusyAction('probe');
+    setConfigMsg(null);
+    setError(null);
+    try {
+      const res = await testLocalAiConnection(authToken);
+      setAiStatus(res.status);
+      if (res.ok) {
+        const modelsNote =
+          res.probe.models.length > 0
+            ? ` Detected model(s): ${res.probe.models.slice(0, 3).join(', ')}.`
+            : '';
+        setConfigMsg({
+          kind: 'ok',
+          text: `Connected to local Qwen API at ${res.status.externalApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'}.${modelsNote}`,
+        });
+      } else {
+        setConfigMsg({
+          kind: 'err',
+          text:
+            res.probe.error ||
+            'Local Qwen API was not detected on 127.0.0.1:2414. Start the local server or configure llama-server.exe.',
+        });
+      }
+    } catch (err) {
+      setConfigMsg({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Could not test local AI server connection.',
+      });
+    } finally {
+      setEngineBusyAction(null);
     }
   }, [authToken, demoMode]);
 
@@ -519,14 +558,18 @@ export function AiAssistantView({
             </div>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold text-[#5EEAD4] tracking-wide uppercase">
-                100% Offline · llama.cpp · Zero Cloud APIs
+                100% Offline · Local Qwen API / llama.cpp · Zero Cloud APIs
               </p>
               <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-white mt-0.5">
                 AI Business Assistant
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-                Optimized for 8GB RAM using quantized Qwen 2.5 1.5B Instruct (Q4_K_M). All shop
-                data stays exclusively on this computer.
+                Connects automatically to your local Qwen API (
+                <span className="font-mono text-slate-100">127.0.0.1:2414</span>) with{' '}
+                <span className="font-mono text-slate-100">
+                  {aiStatus?.externalApiModel || 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
+                </span>{' '}
+                or managed <span className="font-mono text-slate-100">llama.cpp</span>. Zero shop data leaves this computer.
               </p>
             </div>
           </div>
@@ -555,9 +598,22 @@ export function AiAssistantView({
               </span>
             )}
 
+            {!demoMode && authToken && (
+              <button
+                type="button"
+                onClick={() => void handleTestConnection()}
+                disabled={engineBusyAction !== null}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white disabled:opacity-50 transition-colors whitespace-nowrap cursor-pointer"
+                title="Check local Qwen API at 127.0.0.1:2414"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${engineBusyAction === 'probe' ? 'animate-spin' : ''}`} />
+                Check Server
+              </button>
+            )}
+
             {isOwner && !demoMode && (
               <>
-                {aiStatus?.running ? (
+                {aiStatus?.activeBackend === 'llama.cpp' && aiStatus?.running ? (
                   <button
                     type="button"
                     onClick={() => void handleUnloadModel()}
@@ -567,7 +623,7 @@ export function AiAssistantView({
                     <Power className="w-3.5 h-3.5" />
                     Unload
                   </button>
-                ) : (
+                ) : aiStatus?.activeBackend !== 'external_api' ? (
                   <button
                     type="button"
                     onClick={() => void handleLoadModel()}
@@ -581,7 +637,7 @@ export function AiAssistantView({
                     )}
                     Load Model
                   </button>
-                )}
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setSettingsOpen((v) => !v)}
@@ -600,20 +656,23 @@ export function AiAssistantView({
       {aiStatus && !aiStatus.ready && !demoMode && (
         <div
           data-testid="ai-setup-notice"
-          className="rounded-2xl border border-amber-200 dark:border-amber-500/35 bg-amber-50/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-2xl border border-amber-200 dark:border-amber-500/35 bg-amber-50/90 dark:bg-amber-500/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-0.5">
               <p className="font-semibold">
                 {aiStatus.state === 'engine_missing'
-                  ? 'Local llama.cpp engine (llama-server.exe) is not installed on this computer yet.'
+                  ? `Local Qwen API not detected at ${aiStatus.externalApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'} (and llama-server.exe is not configured).`
                   : 'No valid Qwen 2.5 GGUF model file is selected yet.'}
               </p>
-              <p className="text-amber-900/90">
-                POS billing, barcode scanning, inventory, reports, and the{' '}
-                <strong>Exact Local Analytics</strong> panel below continue working 100% offline.
-                No fake AI replies are generated when the local model is unavailable.
+              <p className="text-amber-900/90 dark:text-amber-200/90">
+                Start your local OpenAI-compatible server for{' '}
+                <strong className="font-mono">
+                  {aiStatus.externalApiModel || 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
+                </strong>{' '}
+                (no <code className="font-mono">llama-server.exe</code> needed), or configure managed{' '}
+                <code className="font-mono">llama.cpp</code> below. Exact Local Analytics stays available 100% offline with zero fake replies.
               </p>
             </div>
           </div>
@@ -621,9 +680,9 @@ export function AiAssistantView({
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors shrink-0"
+              className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors shrink-0 cursor-pointer"
             >
-              Configure Local Model
+              Configure Local AI
             </button>
           )}
         </div>
@@ -635,12 +694,13 @@ export function AiAssistantView({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
-                Local llama.cpp &amp; 8GB RAM Settings (Owner Only)
+                Local Qwen API &amp; llama.cpp Settings (Owner Only)
               </h2>
               <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-                Model files stay separate from the DukaanAI installer and are never downloaded
-                automatically. Select your local <code className="font-mono">llama-server</code>{' '}
-                binary and <code className="font-mono">.gguf</code> model file.
+                Auto mode detects your running local OpenAI-compatible Qwen server at{' '}
+                <code className="font-mono">127.0.0.1:2414</code> first (no{' '}
+                <code className="font-mono">llama-server.exe</code> required) and keeps managed{' '}
+                <code className="font-mono">llama.cpp</code> available as an alternative.
               </p>
             </div>
             <button
@@ -687,6 +747,108 @@ export function AiAssistantView({
             <div className="py-6 text-center text-xs text-[#64748B] dark:text-slate-400">Loading settings...</div>
           ) : (
             <form onSubmit={handleSaveSettings} className="space-y-4">
+              {/* Existing Local OpenAI-Compatible Qwen API */}
+              <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/10 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-[#0F172A] dark:text-slate-100">
+                      Existing Local Qwen API (OpenAI-Compatible · Recommended)
+                    </p>
+                    <p className="text-[11px] text-[#475569] dark:text-slate-300">
+                      Only loopback addresses (<code className="font-mono">127.0.0.1</code> /{' '}
+                      <code className="font-mono">localhost</code>) are allowed.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleTestConnection()}
+                    disabled={engineBusyAction !== null}
+                    className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${engineBusyAction === 'probe' ? 'animate-spin' : ''}`}
+                    />
+                    Test Connection
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                  <label className="space-y-1 text-xs font-semibold text-[#334155] dark:text-slate-200">
+                    <span>Engine Mode</span>
+                    <select
+                      value={aiSettings.engineMode || 'auto'}
+                      onChange={(e) =>
+                        setAiSettings((prev) =>
+                          prev
+                            ? { ...prev, engineMode: e.target.value as LocalAiEngineMode }
+                            : prev
+                        )
+                      }
+                      className="arctic-input w-full px-3 py-2 text-xs rounded-xl"
+                    >
+                      <option value="auto">Auto (Local API first, then llama.cpp)</option>
+                      <option value="external_api">Local Qwen API only (127.0.0.1:2414)</option>
+                      <option value="llama_cpp">Managed llama.cpp only</option>
+                    </select>
+                  </label>
+
+                  <label className="space-y-1 text-xs font-semibold text-[#334155] dark:text-slate-200">
+                    <span>Local API Endpoint URL</span>
+                    <input
+                      type="text"
+                      value={aiSettings.localApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'}
+                      onChange={(e) =>
+                        setAiSettings((prev) =>
+                          prev ? { ...prev, localApiUrl: e.target.value } : prev
+                        )
+                      }
+                      placeholder="http://127.0.0.1:2414/v1/chat/completions"
+                      className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
+                    />
+                  </label>
+
+                  <label className="space-y-1 text-xs font-semibold text-[#334155] dark:text-slate-200">
+                    <span>Model Alias</span>
+                    <input
+                      type="text"
+                      value={
+                        aiSettings.localApiModel ||
+                        'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M'
+                      }
+                      onChange={(e) =>
+                        setAiSettings((prev) =>
+                          prev ? { ...prev, localApiModel: e.target.value } : prev
+                        )
+                      }
+                      placeholder="bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M"
+                      className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
+                    />
+                  </label>
+                </div>
+
+                {aiStatus?.externalApiModels && aiStatus.externalApiModels.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span className="text-[11px] font-medium text-[#475569] dark:text-slate-300">
+                      Models advertised by local server:
+                    </span>
+                    {aiStatus.externalApiModels.map((modelId) => (
+                      <button
+                        key={modelId}
+                        type="button"
+                        onClick={() =>
+                          setAiSettings((prev) =>
+                            prev ? { ...prev, localApiModel: modelId } : prev
+                          )
+                        }
+                        className="px-2 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-white dark:bg-[#111827] text-[11px] font-mono text-emerald-900 dark:text-emerald-300 hover:border-emerald-500 cursor-pointer"
+                      >
+                        {modelId}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#334155] dark:text-slate-200">
@@ -1379,7 +1541,7 @@ export function AiAssistantView({
               {generating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Running llama.cpp...
+                  Generating locally...
                 </>
               ) : (
                 <>

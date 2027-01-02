@@ -64,8 +64,19 @@ export const RECOMMENDED_MODEL_PRESETS: ModelPreset[] = [
   },
 ];
 
+export type LocalAiEngineMode = 'auto' | 'external_api' | 'llama_cpp';
+
+export const DEFAULT_LOCAL_API_URL = 'http://127.0.0.1:2414/v1/chat/completions';
+export const DEFAULT_LOCAL_API_MODEL =
+  'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M';
+
+const ALLOWED_LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+
 export interface LocalAiSettings {
   enabled: boolean;
+  engineMode: LocalAiEngineMode;
+  localApiUrl: string;
+  localApiModel: string;
   llamaServerPath: string;
   modelPath: string;
   modelSha256: string;
@@ -78,6 +89,93 @@ export interface LocalAiSettings {
   idleUnloadMinutes: number;
   minFreeRamMb: number;
   gpuLayers: number;
+}
+
+/**
+ * Validates and normalizes a loopback-only OpenAI-compatible chat completions URL.
+ * Rejects non-HTTP schemes, embedded credentials, and non-loopback hosts so shop data
+ * never leaves the local computer.
+ */
+export function normalizeLocalApiUrl(rawUrl: string): {
+  valid: boolean;
+  url: string;
+  modelsUrl: string;
+  origin: string;
+  error?: string;
+} {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) {
+    return { valid: false, url: '', modelsUrl: '', origin: '', error: 'Local API URL is empty.' };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return {
+      valid: false,
+      url: '',
+      modelsUrl: '',
+      origin: '',
+      error: 'Local API URL is not a valid URL.',
+    };
+  }
+  if (parsed.protocol !== 'http:') {
+    return {
+      valid: false,
+      url: '',
+      modelsUrl: '',
+      origin: '',
+      error: 'Local API URL must use http:// on loopback (127.0.0.1 or localhost).',
+    };
+  }
+  if (parsed.username || parsed.password) {
+    return {
+      valid: false,
+      url: '',
+      modelsUrl: '',
+      origin: '',
+      error: 'Credentials are not allowed in the local API URL.',
+    };
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (!ALLOWED_LOOPBACK_HOSTS.has(hostname)) {
+    return {
+      valid: false,
+      url: '',
+      modelsUrl: '',
+      origin: '',
+      error: 'Only local loopback hosts (127.0.0.1 or localhost) are allowed for offline AI.',
+    };
+  }
+  const cleanPort = parsed.port ? Number(parsed.port) : 80;
+  if (!Number.isInteger(cleanPort) || cleanPort < 1 || cleanPort > 65535) {
+    return {
+      valid: false,
+      url: '',
+      modelsUrl: '',
+      origin: '',
+      error: 'Local API port is invalid.',
+    };
+  }
+
+  let pathname = parsed.pathname.replace(/\/+$/, '');
+  if (!pathname || pathname === '/') {
+    pathname = '/v1/chat/completions';
+  } else if (pathname === '/v1') {
+    pathname = '/v1/chat/completions';
+  }
+  const normalizedUrl = `${parsed.protocol}//${parsed.host}${pathname}`;
+  const modelsPath = pathname.endsWith('/chat/completions')
+    ? `${pathname.slice(0, -'/chat/completions'.length)}/models`
+    : '/v1/models';
+  const modelsUrl = `${parsed.protocol}//${parsed.host}${modelsPath}`;
+
+  return {
+    valid: true,
+    url: normalizedUrl,
+    modelsUrl,
+    origin: parsed.origin,
+  };
 }
 
 export interface SystemMemoryInfo {
@@ -135,10 +233,13 @@ export function getDefaultLocalAiSettings(): LocalAiSettings {
   const mem = getSystemMemoryInfo();
   return {
     enabled: true,
+    engineMode: 'auto',
+    localApiUrl: DEFAULT_LOCAL_API_URL,
+    localApiModel: DEFAULT_LOCAL_API_MODEL,
     llamaServerPath: '',
     modelPath: '',
     modelSha256: '',
-    modelDisplayName: 'Qwen 2.5 1.5B Instruct (Q4_K_M)',
+    modelDisplayName: DEFAULT_LOCAL_API_MODEL,
     contextSize: mem.recommendedContext,
     threads: mem.recommendedThreads,
     batchSize: 256,
@@ -200,8 +301,33 @@ export function sanitizeLocalAiSettings(
     return /^[a-f0-9]{64}$/.test(trimmed) ? trimmed : fb;
   };
 
+  const allowedModes = new Set<LocalAiEngineMode>(['auto', 'external_api', 'llama_cpp']);
+  const engineMode: LocalAiEngineMode =
+    typeof input?.engineMode === 'string' && allowedModes.has(input.engineMode as LocalAiEngineMode)
+      ? (input.engineMode as LocalAiEngineMode)
+      : fallback.engineMode;
+
+  let localApiUrl = fallback.localApiUrl;
+  if (typeof input?.localApiUrl === 'string') {
+    const trimmed = input.localApiUrl.trim();
+    if (trimmed) {
+      const check = normalizeLocalApiUrl(trimmed);
+      if (check.valid) {
+        localApiUrl = check.url;
+      }
+    }
+  }
+
+  const localApiModel =
+    typeof input?.localApiModel === 'string' && input.localApiModel.trim()
+      ? input.localApiModel.trim().replace(/[\r\n\0]/g, '').slice(0, 180)
+      : fallback.localApiModel;
+
   return {
     enabled: typeof input?.enabled === 'boolean' ? input.enabled : fallback.enabled,
+    engineMode,
+    localApiUrl,
+    localApiModel,
     llamaServerPath: cleanPath(input?.llamaServerPath, fallback.llamaServerPath),
     modelPath: cleanPath(input?.modelPath, fallback.modelPath),
     modelSha256: cleanSha(input?.modelSha256, fallback.modelSha256),

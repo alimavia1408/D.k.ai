@@ -5,9 +5,13 @@ export type LocalAiEngineState =
   | 'ready_unloaded'
   | 'loading'
   | 'running'
+  | 'connected_api'
   | 'busy'
   | 'low_memory'
   | 'error';
+
+export type LocalAiEngineMode = 'auto' | 'external_api' | 'llama_cpp';
+export type LocalAiActiveBackend = 'external_api' | 'llama.cpp' | 'none';
 
 export type LocalAiTaskType =
   | 'assistant_qa'
@@ -34,6 +38,7 @@ export interface LocalAiMemoryInfo {
 
 export interface LocalAiStatus {
   state: LocalAiEngineState;
+  activeBackend?: LocalAiActiveBackend;
   ready: boolean;
   running: boolean;
   busy: boolean;
@@ -43,6 +48,12 @@ export interface LocalAiStatus {
   modelName: string;
   modelSizeMb: number;
   modelIntegrity: 'verified' | 'unverified' | 'mismatch' | 'missing';
+  externalApiConnected?: boolean;
+  externalApiUrl?: string;
+  externalApiModel?: string;
+  externalApiModels?: string[];
+  externalApiLastCheckedIso?: string;
+  externalApiError?: string;
   lastError: string;
   lastLoadMs: number;
   lastInferenceMs: number;
@@ -51,6 +62,9 @@ export interface LocalAiStatus {
   memory: LocalAiMemoryInfo;
   settingsSummary: {
     enabled: boolean;
+    engineMode?: LocalAiEngineMode;
+    localApiUrl?: string;
+    localApiModel?: string;
     contextSize: number;
     threads: number;
     batchSize: number;
@@ -74,6 +88,9 @@ export interface LocalAiStatus {
 
 export interface LocalAiSettings {
   enabled: boolean;
+  engineMode: LocalAiEngineMode;
+  localApiUrl: string;
+  localApiModel: string;
   llamaServerPath: string;
   modelPath: string;
   modelSha256: string;
@@ -177,7 +194,7 @@ export interface LocalAiGenerateResult {
   completionTokens: number;
   durationMs: number;
   tokensPerSec: number;
-  engine: 'llama.cpp';
+  engine: 'llama.cpp' | 'local_openai_api';
   readOnly: boolean;
   suggestedActions: ProposedAiAction[];
   status: LocalAiStatus;
@@ -210,10 +227,27 @@ async function parseJsonOrThrow<T>(res: Response): Promise<T> {
   return data;
 }
 
-export async function fetchLocalAiStatus(token: string): Promise<LocalAiStatus> {
-  const res = await fetch('/api/ai/status', { headers: authHeaders(token) });
+export async function fetchLocalAiStatus(
+  token: string,
+  forceRefresh = false
+): Promise<LocalAiStatus> {
+  const url = forceRefresh ? '/api/ai/status?refresh=1' : '/api/ai/status';
+  const res = await fetch(url, { headers: authHeaders(token) });
   const data = await parseJsonOrThrow<{ status: LocalAiStatus }>(res);
   return data.status;
+}
+
+export async function testLocalAiConnection(token: string): Promise<{
+  ok: boolean;
+  probe: { connected: boolean; models: string[]; error: string };
+  status: LocalAiStatus;
+}> {
+  const res = await fetch('/api/ai/test-connection', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  });
+  return parseJsonOrThrow(res);
 }
 
 export async function fetchLocalAiConfig(token: string): Promise<{

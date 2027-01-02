@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
@@ -7,8 +8,11 @@ import {
   buildLlamaServerArgs,
   checkRamSafetyForModel,
   computeFileSha256,
+  DEFAULT_LOCAL_API_MODEL,
+  DEFAULT_LOCAL_API_URL,
   getDefaultLocalAiSettings,
   isValidLlamaServerExecutable,
+  normalizeLocalApiUrl,
   sanitizeLocalAiSettings,
   validateGgufFile,
   type SystemMemoryInfo,
@@ -264,6 +268,110 @@ describe('LlamaEngineManager honest errors (zero fake replies)', () => {
       );
       await mgr.unload();
     } finally {
+      store.close();
+    }
+  });
+});
+
+describe('Local OpenAI-compatible Qwen API integration', () => {
+  it('defaults to 127.0.0.1:2414 and Bartowski Qwen2.5.1-Coder-1.5B Q4_K_M alias', () => {
+    const def = getDefaultLocalAiSettings();
+    assert.equal(def.engineMode, 'auto');
+    assert.equal(def.localApiUrl, 'http://127.0.0.1:2414/v1/chat/completions');
+    assert.equal(def.localApiModel, 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M');
+    assert.equal(DEFAULT_LOCAL_API_URL, def.localApiUrl);
+    assert.equal(DEFAULT_LOCAL_API_MODEL, def.localApiModel);
+  });
+
+  it('enforces strict loopback-only URL validation and normalizes base URLs', () => {
+    const normBase = normalizeLocalApiUrl('http://127.0.0.1:2414');
+    assert.equal(normBase.valid, true);
+    assert.equal(normBase.url, 'http://127.0.0.1:2414/v1/chat/completions');
+    assert.equal(normBase.modelsUrl, 'http://127.0.0.1:2414/v1/models');
+
+    const normV1 = normalizeLocalApiUrl('http://localhost:2414/v1/');
+    assert.equal(normV1.valid, true);
+    assert.equal(normV1.url, 'http://localhost:2414/v1/chat/completions');
+    assert.equal(normV1.modelsUrl, 'http://localhost:2414/v1/models');
+
+    assert.equal(normalizeLocalApiUrl('https://127.0.0.1:2414/v1/chat/completions').valid, false);
+    assert.equal(normalizeLocalApiUrl('http://api.openai.com/v1/chat/completions').valid, false);
+    assert.equal(normalizeLocalApiUrl('http://192.168.1.25:2414/v1/chat/completions').valid, false);
+    assert.equal(normalizeLocalApiUrl('http://user:pass@127.0.0.1:2414/v1/chat/completions').valid, false);
+  });
+
+  it('auto-detects local Qwen API without llama-server.exe and sends real chat requests', async () => {
+    const dir = makeTempDir();
+    const store = new DukaanSqliteStore(path.join(dir, 'qwen-api.sqlite'));
+    let receivedPayload: Record<string, unknown> | null = null;
+
+    const mockServer = http.createServer(async (req, res) => {
+      if (req.url === '/v1/models' && req.method === 'GET') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ data: [{ id: DEFAULT_LOCAL_API_MODEL }] }));
+        return;
+      }
+      if (req.url === '/v1/chat/completions' && req.method === 'POST') {
+        const chunks: Buffer[] = [];
+        for await (const chunk of req) chunks.push(chunk as Buffer);
+        receivedPayload = JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>;
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            model: DEFAULT_LOCAL_API_MODEL,
+            choices: [{ message: { content: 'Reorder Basmati Rice 5kg soon.' } }],
+            usage: { prompt_tokens: 42, completion_tokens: 8 },
+          })
+        );
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+
+    await new Promise<void>((resolve) => mockServer.listen(0, '127.0.0.1', resolve));
+    const addr = mockServer.address();
+    const port = addr && typeof addr === 'object' ? addr.port : 0;
+
+    try {
+      const mgr = new LlamaEngineManager({
+        store,
+        extraBinDirs: [path.join(dir, 'no-llama-bin')],
+        extraModelDirs: [path.join(dir, 'no-models')],
+      });
+      mgr.updateSettings({
+        engineMode: 'auto',
+        localApiUrl: `http://127.0.0.1:${port}/v1/chat/completions`,
+        localApiModel: DEFAULT_LOCAL_API_MODEL,
+        llamaServerPath: path.join(dir, 'missing', 'llama-server.exe'),
+      });
+
+      const status = await mgr.getStatusAsync(false, true);
+      assert.equal(status.state, 'connected_api');
+      assert.equal(status.activeBackend, 'external_api');
+      assert.equal(status.ready, true);
+      assert.equal(status.externalApiConnected, true);
+      assert.deepEqual(status.externalApiModels, [DEFAULT_LOCAL_API_MODEL]);
+
+      // Should NOT require llama-server.exe
+      await mgr.ensureLoaded();
+
+      const reply = await mgr.generateChat([{ role: 'user', content: 'Which item is low?' }]);
+      assert.equal(reply.engine, 'local_openai_api');
+      assert.equal(reply.model, DEFAULT_LOCAL_API_MODEL);
+      assert.equal(reply.text, 'Reorder Basmati Rice 5kg soon.');
+      assert.equal(reply.promptTokens, 42);
+      assert.equal(reply.completionTokens, 8);
+      assert.ok(receivedPayload);
+      assert.equal((receivedPayload as Record<string, unknown>).model, DEFAULT_LOCAL_API_MODEL);
+      assert.equal((receivedPayload as Record<string, unknown>).stream, false);
+
+      // External host override must be rejected
+      assert.throws(() => mgr.updateSettings({ localApiUrl: 'http://example.com/v1/chat/completions' }));
+
+      await mgr.unload();
+    } finally {
+      await new Promise<void>((resolve) => mockServer.close(() => resolve()));
       store.close();
     }
   });

@@ -1605,7 +1605,19 @@ export async function handleLocalApiRequest(
 
     if (urlPath === '/api/ai/status' && method === 'GET') {
       const includePaths = isOwnerUser(auth.user);
-      sendJson(res, 200, { status: aiEngine.getStatus(includePaths) });
+      const forceProbe = /[?&]refresh=1(?:&|$)/.test(req.url || '');
+      sendJson(res, 200, { status: await aiEngine.getStatusAsync(includePaths, forceProbe) });
+      return true;
+    }
+
+    if (urlPath === '/api/ai/test-connection' && method === 'POST') {
+      if (!canUseAi) {
+        sendJson(res, 403, { error: 'You do not have permission to check the local AI server.' });
+        return true;
+      }
+      const probe = await aiEngine.probeExternalApi(true);
+      const status = aiEngine.getStatus(isOwnerUser(auth.user));
+      sendJson(res, 200, { ok: probe.connected, probe, status });
       return true;
     }
 
@@ -1616,7 +1628,7 @@ export async function handleLocalApiRequest(
       }
       sendJson(res, 200, {
         settings: aiEngine.getSettings(),
-        status: aiEngine.getStatus(true),
+        status: await aiEngine.getStatusAsync(true, true),
         presets: aiEngine.getPresets(),
         discoveredModels: aiEngine.getDiscoveredModels(),
       });
@@ -1632,6 +1644,14 @@ export async function handleLocalApiRequest(
         const body = await readJsonBody(req);
         const updated = aiEngine.updateSettings({
           enabled: typeof body.enabled === 'boolean' ? body.enabled : undefined,
+          engineMode:
+            body.engineMode === 'auto' ||
+            body.engineMode === 'external_api' ||
+            body.engineMode === 'llama_cpp'
+              ? body.engineMode
+              : undefined,
+          localApiUrl: typeof body.localApiUrl === 'string' ? body.localApiUrl : undefined,
+          localApiModel: typeof body.localApiModel === 'string' ? body.localApiModel : undefined,
           llamaServerPath:
             typeof body.llamaServerPath === 'string' ? body.llamaServerPath : undefined,
           modelPath: typeof body.modelPath === 'string' ? body.modelPath : undefined,
@@ -1657,9 +1677,9 @@ export async function handleLocalApiRequest(
           action: 'ai_config_updated',
           targetType: 'ai',
           severity: 'info',
-          summary: `Updated local AI settings (ctx ${updated.contextSize}, threads ${updated.threads}, idle unload ${updated.idleUnloadMinutes}m).`,
+          summary: `Updated local AI settings (mode ${updated.engineMode}, ctx ${updated.contextSize}, threads ${updated.threads}).`,
         });
-        sendJson(res, 200, { settings: updated, status: aiEngine.getStatus(true) });
+        sendJson(res, 200, { settings: updated, status: await aiEngine.getStatusAsync(true, true) });
       } catch (err) {
         sendJson(res, 400, {
           error: err instanceof Error ? err.message : 'Invalid local AI settings.',
@@ -1838,7 +1858,7 @@ export async function handleLocalApiRequest(
           action: 'ai_query_executed',
           targetType: 'ai',
           severity: 'info',
-          summary: `Local llama.cpp task "${task}" (${language}) completed in ${completion.durationMs}ms.`,
+          summary: `Local ${completion.engine} task "${task}" (${language}) completed in ${completion.durationMs}ms.`,
         });
 
         sendJson(res, 200, {

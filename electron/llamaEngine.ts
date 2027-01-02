@@ -9,9 +9,11 @@ import {
   discoverLocalModels,
   getDefaultLocalAiSettings,
   getSystemMemoryInfo,
+  normalizeLocalApiUrl,
   RECOMMENDED_MODEL_PRESETS,
   sanitizeLocalAiSettings,
   validateGgufFile,
+  type LocalAiEngineMode,
   type LocalAiSettings,
   type SystemMemoryInfo,
 } from './localAiConfig';
@@ -24,12 +26,16 @@ export type LocalAiEngineState =
   | 'ready_unloaded'
   | 'loading'
   | 'running'
+  | 'connected_api'
   | 'busy'
   | 'low_memory'
   | 'error';
 
+export type LocalAiActiveBackend = 'external_api' | 'llama.cpp' | 'none';
+
 export interface LocalAiStatusSnapshot {
   state: LocalAiEngineState;
+  activeBackend: LocalAiActiveBackend;
   ready: boolean;
   running: boolean;
   busy: boolean;
@@ -39,6 +45,12 @@ export interface LocalAiStatusSnapshot {
   modelName: string;
   modelSizeMb: number;
   modelIntegrity: 'verified' | 'unverified' | 'mismatch' | 'missing';
+  externalApiConnected: boolean;
+  externalApiUrl: string;
+  externalApiModel: string;
+  externalApiModels: string[];
+  externalApiLastCheckedIso: string;
+  externalApiError: string;
   lastError: string;
   lastLoadMs: number;
   lastInferenceMs: number;
@@ -47,6 +59,9 @@ export interface LocalAiStatusSnapshot {
   memory: SystemMemoryInfo;
   settingsSummary: {
     enabled: boolean;
+    engineMode: LocalAiEngineMode;
+    localApiUrl: string;
+    localApiModel: string;
     contextSize: number;
     threads: number;
     batchSize: number;
@@ -65,7 +80,7 @@ export interface LocalAiCompletionResult {
   completionTokens: number;
   durationMs: number;
   tokensPerSec: number;
-  engine: 'llama.cpp';
+  engine: 'llama.cpp' | 'local_openai_api';
 }
 
 export class LocalAiEngineError extends Error {
@@ -134,6 +149,12 @@ export class LlamaEngineManager {
   private activeAbort: AbortController | null = null;
   private loadPromise: Promise<void> | null = null;
   private stderrTail = '';
+  private activeBackend: LocalAiActiveBackend = 'none';
+  private externalApiConnected = false;
+  private externalApiModels: string[] = [];
+  private externalApiLastCheckedMs = 0;
+  private externalApiLastCheckedIso = '';
+  private externalApiError = '';
 
   constructor(options: {
     store: DukaanSqliteStore;
@@ -152,9 +173,31 @@ export class LlamaEngineManager {
 
   updateSettings(partial: Partial<LocalAiSettings>): LocalAiSettings {
     const current = this.getSettings();
+    if (typeof partial.localApiUrl === 'string' && partial.localApiUrl.trim()) {
+      const check = normalizeLocalApiUrl(partial.localApiUrl);
+      if (!check.valid) {
+        throw new LocalAiEngineError(
+          'ENGINE_FAILED',
+          check.error || 'Invalid local API endpoint URL.',
+          400
+        );
+      }
+    }
     const next = sanitizeLocalAiSettings(partial, current);
     this.store.setMeta(META_SETTINGS_KEY, next);
     this.lastError = '';
+    if (
+      current.localApiUrl !== next.localApiUrl ||
+      current.localApiModel !== next.localApiModel ||
+      current.engineMode !== next.engineMode
+    ) {
+      this.externalApiLastCheckedMs = 0;
+      this.externalApiError = '';
+      if (current.localApiUrl !== next.localApiUrl) {
+        this.externalApiConnected = false;
+        this.externalApiModels = [];
+      }
+    }
     // If core engine/model/context/threads changed while running, unload cleanly so next run reloads fresh
     const needsReload =
       current.llamaServerPath !== next.llamaServerPath ||
@@ -163,6 +206,7 @@ export class LlamaEngineManager {
       current.threads !== next.threads ||
       current.batchSize !== next.batchSize ||
       current.gpuLayers !== next.gpuLayers ||
+      next.engineMode === 'external_api' ||
       !next.enabled;
     if (needsReload && this.proc) {
       void this.unload('Settings updated — unloaded local model to apply changes cleanly.');
@@ -182,6 +226,114 @@ export class LlamaEngineManager {
     return discoverLlamaServerBinary(settings.llamaServerPath, this.extraBinDirs);
   }
 
+  /**
+   * Non-blocking loopback probe for the existing OpenAI-compatible local Qwen API.
+   * Uses a short timeout and brief cache so POS billing is never slowed down.
+   */
+  async probeExternalApi(force = false): Promise<{
+    connected: boolean;
+    models: string[];
+    error: string;
+  }> {
+    const settings = this.getSettings();
+    if (!settings.enabled || settings.engineMode === 'llama_cpp') {
+      return {
+        connected: false,
+        models: [],
+        error: '',
+      };
+    }
+
+    const now = Date.now();
+    if (!force && this.externalApiLastCheckedMs > 0 && now - this.externalApiLastCheckedMs < 5000) {
+      return {
+        connected: this.externalApiConnected,
+        models: this.externalApiModels,
+        error: this.externalApiError,
+      };
+    }
+
+    const parsed = normalizeLocalApiUrl(settings.localApiUrl);
+    if (!parsed.valid) {
+      this.externalApiConnected = false;
+      this.externalApiModels = [];
+      this.externalApiError = parsed.error || 'Invalid local API URL.';
+      this.externalApiLastCheckedMs = now;
+      this.externalApiLastCheckedIso = new Date(now).toISOString();
+      return { connected: false, models: [], error: this.externalApiError };
+    }
+
+    try {
+      const resp = await fetch(parsed.modelsUrl, {
+        method: 'GET',
+        signal: AbortSignal.timeout(1200),
+      });
+      if (resp.ok) {
+        const body = (await resp.json().catch(() => ({}))) as {
+          data?: Array<{ id?: string }>;
+          models?: Array<{ id?: string; name?: string }>;
+        };
+        const ids: string[] = [];
+        if (Array.isArray(body.data)) {
+          for (const item of body.data) {
+            if (typeof item?.id === 'string' && item.id.trim()) ids.push(item.id.trim());
+          }
+        } else if (Array.isArray(body.models)) {
+          for (const item of body.models) {
+            const label = typeof item?.id === 'string' ? item.id : item?.name;
+            if (typeof label === 'string' && label.trim()) ids.push(label.trim());
+          }
+        }
+        this.externalApiConnected = true;
+        this.externalApiModels = ids;
+        this.externalApiError = '';
+        this.externalApiLastCheckedMs = now;
+        this.externalApiLastCheckedIso = new Date(now).toISOString();
+        return { connected: true, models: ids, error: '' };
+      }
+
+      // Some lightweight OpenAI-compatible servers expose /health instead of /v1/models
+      if (resp.status === 404 || resp.status === 405 || resp.status === 501) {
+        const healthResp = await fetch(`${parsed.origin}/health`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(1000),
+        });
+        if (healthResp.ok) {
+          this.externalApiConnected = true;
+          this.externalApiModels = [];
+          this.externalApiError = '';
+          this.externalApiLastCheckedMs = now;
+          this.externalApiLastCheckedIso = new Date(now).toISOString();
+          return { connected: true, models: [], error: '' };
+        }
+      }
+
+      this.externalApiConnected = false;
+      this.externalApiModels = [];
+      this.externalApiError = `Local Qwen API responded with HTTP ${resp.status}.`;
+    } catch (err) {
+      this.externalApiConnected = false;
+      this.externalApiModels = [];
+      const raw = err instanceof Error ? err.message : '';
+      this.externalApiError =
+        raw && !/fetch failed/i.test(raw)
+          ? `Local Qwen API unreachable at ${parsed.origin} (${raw}).`
+          : `Local Qwen API is not running at ${parsed.origin}.`;
+    }
+    this.externalApiLastCheckedMs = now;
+    this.externalApiLastCheckedIso = new Date(now).toISOString();
+    return {
+      connected: this.externalApiConnected,
+      models: this.externalApiModels,
+      error: this.externalApiError,
+    };
+  }
+
+  async getStatusAsync(includePaths = false, forceProbe = false) {
+    await this.probeExternalApi(forceProbe);
+    return this.getStatus(includePaths);
+  }
+
   getStatus(includePaths = false): LocalAiStatusSnapshot & {
     llamaServerPath?: string;
     modelPath?: string;
@@ -195,46 +347,87 @@ export class LlamaEngineManager {
     const modelCheck = settings.modelPath
       ? validateGgufFile(settings.modelPath)
       : { valid: false };
+    const localLlamaReady = Boolean(enginePath && modelCheck.valid && settings.enabled);
+    const useExternalApi =
+      settings.enabled &&
+      settings.engineMode !== 'llama_cpp' &&
+      this.externalApiConnected;
 
     let effectiveState: LocalAiEngineState = this.state;
-    if (this.proc && this.activeAbort) {
+    let activeBackend: LocalAiActiveBackend = 'none';
+
+    if (this.activeAbort) {
       effectiveState = 'busy';
-    } else if (this.proc && this.state === 'running') {
-      effectiveState = 'running';
-    } else if (this.loadPromise) {
-      effectiveState = 'loading';
+      activeBackend = this.activeBackend !== 'none' ? this.activeBackend : useExternalApi ? 'external_api' : 'llama.cpp';
     } else if (!settings.enabled) {
       effectiveState = 'unconfigured';
+    } else if (useExternalApi) {
+      effectiveState = 'connected_api';
+      activeBackend = 'external_api';
+    } else if (this.proc && this.state === 'running' && settings.engineMode !== 'external_api') {
+      effectiveState = 'running';
+      activeBackend = 'llama.cpp';
+    } else if (this.loadPromise && settings.engineMode !== 'external_api') {
+      effectiveState = 'loading';
+      activeBackend = 'llama.cpp';
+    } else if (settings.engineMode === 'external_api') {
+      effectiveState = 'engine_missing';
+      activeBackend = 'none';
     } else if (!enginePath) {
       effectiveState = 'engine_missing';
     } else if (!modelCheck.valid) {
       effectiveState = 'model_missing';
     } else if (this.state === 'error' && this.lastError) {
       effectiveState = 'error';
+      activeBackend = 'llama.cpp';
     } else if (!checkRamSafetyForModel(mem, settings, modelCheck.sizeBytes).ok) {
       effectiveState = 'low_memory';
+      activeBackend = 'llama.cpp';
     } else {
       effectiveState = 'ready_unloaded';
+      activeBackend = 'llama.cpp';
     }
 
     const base: LocalAiStatusSnapshot = {
       state: effectiveState,
-      ready: Boolean(enginePath && modelCheck.valid && settings.enabled),
-      running: Boolean(this.proc && (this.state === 'running' || this.state === 'busy')),
+      activeBackend,
+      ready: useExternalApi || (settings.engineMode !== 'external_api' && localLlamaReady),
+      running: Boolean(
+        useExternalApi ||
+          (settings.engineMode !== 'external_api' &&
+            this.proc &&
+            (this.state === 'running' || this.state === 'busy'))
+      ),
       busy: Boolean(this.activeAbort),
-      engineAvailable: Boolean(enginePath),
-      engineName: enginePath ? path.basename(enginePath) : 'llama-server not found',
-      modelValid: modelCheck.valid,
-      modelName: modelCheck.valid
-        ? modelCheck.fileName || settings.modelDisplayName
-        : settings.modelDisplayName,
-      modelSizeMb: modelCheck.sizeMb ?? 0,
-      modelIntegrity: !modelCheck.valid
-        ? 'missing'
-        : settings.modelSha256
-          ? 'verified'
-          : 'unverified',
-      lastError: this.lastError,
+      engineAvailable: Boolean(useExternalApi || (settings.engineMode !== 'external_api' && enginePath)),
+      engineName: useExternalApi
+        ? 'Local Qwen API (OpenAI-compatible)'
+        : settings.engineMode === 'external_api'
+          ? 'Local Qwen API offline'
+          : enginePath
+            ? path.basename(enginePath)
+            : 'No local AI server detected',
+      modelValid: Boolean(useExternalApi || modelCheck.valid),
+      modelName: useExternalApi
+        ? settings.localApiModel
+        : modelCheck.valid
+          ? modelCheck.fileName || settings.modelDisplayName
+          : settings.modelDisplayName,
+      modelSizeMb: useExternalApi ? 0 : modelCheck.sizeMb ?? 0,
+      modelIntegrity: useExternalApi
+        ? 'unverified'
+        : !modelCheck.valid
+          ? 'missing'
+          : settings.modelSha256
+            ? 'verified'
+            : 'unverified',
+      externalApiConnected: this.externalApiConnected,
+      externalApiUrl: settings.localApiUrl,
+      externalApiModel: settings.localApiModel,
+      externalApiModels: this.externalApiModels,
+      externalApiLastCheckedIso: this.externalApiLastCheckedIso,
+      externalApiError: this.externalApiError,
+      lastError: useExternalApi ? '' : this.lastError || this.externalApiError,
       lastLoadMs: this.lastLoadMs,
       lastInferenceMs: this.lastInferenceMs,
       lastTokensPerSec: this.lastTokensPerSec,
@@ -242,6 +435,9 @@ export class LlamaEngineManager {
       memory: mem,
       settingsSummary: {
         enabled: settings.enabled,
+        engineMode: settings.engineMode,
+        localApiUrl: settings.localApiUrl,
+        localApiModel: settings.localApiModel,
         contextSize: settings.contextSize,
         threads: settings.threads,
         batchSize: settings.batchSize,
@@ -325,6 +521,30 @@ export class LlamaEngineManager {
   }
 
   async ensureLoaded(): Promise<void> {
+    const settings = this.getSettings();
+    if (!settings.enabled) {
+      throw new LocalAiEngineError(
+        'DISABLED',
+        'Local AI is turned off in settings. POS billing and exact local analytics still work.',
+        503
+      );
+    }
+    if (settings.engineMode !== 'llama_cpp') {
+      const probe = await this.probeExternalApi(true);
+      if (probe.connected) {
+        this.activeBackend = 'external_api';
+        this.state = 'connected_api';
+        this.lastError = '';
+        return;
+      }
+      if (settings.engineMode === 'external_api') {
+        this.state = 'engine_missing';
+        this.lastError =
+          probe.error ||
+          `Local Qwen API is not running at ${settings.localApiUrl}. Start it or switch Engine Mode to Auto / llama.cpp.`;
+        throw new LocalAiEngineError('ENGINE_MISSING', this.lastError, 503);
+      }
+    }
     if (this.proc && (this.state === 'running' || this.state === 'busy')) {
       this.resetIdleTimer();
       return;
@@ -528,15 +748,129 @@ export class LlamaEngineManager {
     if (!this.activeAbort) return false;
     this.activeAbort.abort();
     this.activeAbort = null;
-    if (this.proc) {
+    if (this.activeBackend === 'external_api') {
+      this.state = this.externalApiConnected ? 'connected_api' : 'engine_missing';
+    } else if (this.proc) {
       this.state = 'running';
       this.resetIdleTimer();
+    } else {
+      this.state = 'ready_unloaded';
     }
     return true;
   }
 
+  private async generateViaExternalApi(
+    settings: LocalAiSettings,
+    messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+  ): Promise<LocalAiCompletionResult> {
+    const parsed = normalizeLocalApiUrl(settings.localApiUrl);
+    if (!parsed.valid) {
+      throw new LocalAiEngineError(
+        'ENGINE_FAILED',
+        parsed.error || 'Invalid local Qwen API URL.',
+        400
+      );
+    }
+
+    const controller = new AbortController();
+    this.activeAbort = controller;
+    this.activeBackend = 'external_api';
+    this.state = 'busy';
+    const timeoutId = setTimeout(() => controller.abort(), 90_000);
+    const startMs = Date.now();
+
+    try {
+      const resp = await fetch(parsed.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: settings.localApiModel,
+          messages,
+          max_tokens: settings.maxTokens,
+          temperature: settings.temperature,
+          stream: false,
+        }),
+      });
+
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => '');
+        throw new LocalAiEngineError(
+          'ENGINE_FAILED',
+          `Local Qwen API returned HTTP ${resp.status}. ${errBody.slice(0, 180)}`.trim(),
+          503
+        );
+      }
+
+      const data = (await resp.json()) as {
+        model?: string;
+        choices?: Array<{ message?: { content?: string } }>;
+        usage?: { prompt_tokens?: number; completion_tokens?: number };
+      };
+      const text = String(data?.choices?.[0]?.message?.content || '').trim();
+      if (!text) {
+        throw new LocalAiEngineError(
+          'ENGINE_FAILED',
+          'Local Qwen API returned an empty response. Check the loaded model alias and server logs.',
+          503
+        );
+      }
+
+      const durationMs = Math.max(1, Date.now() - startMs);
+      const completionTokens = Number(data?.usage?.completion_tokens || 0);
+      const promptTokens = Number(data?.usage?.prompt_tokens || 0);
+      const tokensPerSec =
+        completionTokens > 0
+          ? Number((completionTokens / (durationMs / 1000)).toFixed(1))
+          : 0;
+
+      this.externalApiConnected = true;
+      this.externalApiError = '';
+      this.externalApiLastCheckedMs = Date.now();
+      this.externalApiLastCheckedIso = new Date().toISOString();
+      this.lastInferenceMs = durationMs;
+      this.lastTokensPerSec = tokensPerSec;
+      this.lastError = '';
+      this.state = 'connected_api';
+
+      return {
+        text,
+        model: data?.model || settings.localApiModel,
+        promptTokens,
+        completionTokens,
+        durationMs,
+        tokensPerSec,
+        engine: 'local_openai_api',
+      };
+    } catch (err) {
+      if (err instanceof LocalAiEngineError) throw err;
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new LocalAiEngineError('ABORTED', 'AI generation was cancelled.', 499);
+      }
+      this.externalApiConnected = false;
+      this.externalApiLastCheckedMs = Date.now();
+      this.externalApiLastCheckedIso = new Date().toISOString();
+      this.externalApiError =
+        err instanceof Error
+          ? `Local Qwen API request failed: ${err.message}`
+          : 'Local Qwen API request failed unexpectedly.';
+      this.lastError = this.externalApiError;
+      this.state = 'error';
+      throw new LocalAiEngineError('ENGINE_FAILED', this.lastError, 503);
+    } finally {
+      clearTimeout(timeoutId);
+      if (this.activeAbort === controller) {
+        this.activeAbort = null;
+      }
+      if (this.state === 'busy') {
+        this.state = this.externalApiConnected ? 'connected_api' : 'engine_missing';
+      }
+    }
+  }
+
   /**
-   * Executes real chat completion against the local loopback `llama-server` instance.
+   * Executes real chat completion against either the existing local OpenAI-compatible
+   * Qwen API (`127.0.0.1:2414`) or the managed loopback `llama-server` instance.
    * Enforces single concurrency so CPU & RAM stay responsive for POS billing.
    */
   async generateChat(
@@ -550,6 +884,39 @@ export class LlamaEngineManager {
       );
     }
 
+    const settings = this.getSettings();
+    if (!settings.enabled) {
+      throw new LocalAiEngineError(
+        'DISABLED',
+        'Local AI is turned off in settings. POS billing and exact local analytics still work.',
+        503
+      );
+    }
+
+    // Prefer the existing local OpenAI-compatible Qwen API in auto or external_api mode
+    if (settings.engineMode !== 'llama_cpp') {
+      const probe = await this.probeExternalApi(true);
+      if (probe.connected) {
+        return this.generateViaExternalApi(settings, messages);
+      }
+      if (settings.engineMode === 'external_api') {
+        this.state = 'engine_missing';
+        this.lastError =
+          probe.error ||
+          `Local Qwen API is not running at ${settings.localApiUrl}. Start the local server and try again.`;
+        throw new LocalAiEngineError('ENGINE_MISSING', this.lastError, 503);
+      }
+      // In auto mode, fall back cleanly to managed llama.cpp only if configured
+      const enginePath = this.getResolvedEnginePath(settings);
+      const modelCheck = settings.modelPath ? validateGgufFile(settings.modelPath) : { valid: false };
+      if (!enginePath || !modelCheck.valid) {
+        this.state = 'engine_missing';
+        this.lastError = `No local AI engine available. Start your local Qwen API at ${settings.localApiUrl} (${settings.localApiModel}) or configure llama-server.exe with a .gguf model.`;
+        throw new LocalAiEngineError('ENGINE_MISSING', this.lastError, 503);
+      }
+    }
+
+    this.activeBackend = 'llama.cpp';
     await this.ensureLoaded();
     if (!this.proc || !this.port) {
       throw new LocalAiEngineError(
@@ -559,7 +926,6 @@ export class LlamaEngineManager {
       );
     }
 
-    const settings = this.getSettings();
     const controller = new AbortController();
     this.activeAbort = controller;
     this.state = 'busy';
