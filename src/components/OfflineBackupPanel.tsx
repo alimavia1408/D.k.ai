@@ -101,13 +101,13 @@ export function OfflineBackupPanel({
 
   return (
     <div className="arctic-card rounded-2xl p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] dark:border-slate-700/80 pb-3">
         <div>
-          <h2 className="font-display text-sm font-semibold text-[#0F172A] flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-[#2563EB]" />
+          <h2 className="font-display text-sm font-semibold text-[#0F172A] dark:text-slate-100 flex items-center gap-2">
+            <HardDrive className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
             Hybrid Offline Mode, Sync &amp; Backup
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
             Continue POS billing and barcode scanning without internet. Sales queue safely in this device&apos;s local database and auto-sync when reconnected.
             {demoMode ? ' Works in Demo Mode too.' : ''}
           </p>
@@ -128,37 +128,37 @@ export function OfflineBackupPanel({
 
       {/* Live local cache stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3">
-          <p className="text-[11px] text-[#64748B]">Mode</p>
+        <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 px-3.5 py-3">
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400">Mode</p>
           <p
             className={`text-xs font-bold mt-1 ${
-              summary.isOnline ? 'text-emerald-700' : 'text-amber-700'
+              summary.isOnline ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
             }`}
           >
             {summary.isOnline ? 'Online · Hybrid' : 'Offline Mode'}
           </p>
         </div>
-        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3">
-          <p className="text-[11px] text-[#64748B]">Cached Products</p>
-          <p className="font-mono text-base font-bold text-[#0F172A] tabular-nums mt-0.5">
+        <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 px-3.5 py-3">
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400">Cached Products</p>
+          <p className="font-mono text-base font-bold text-[#0F172A] dark:text-slate-100 tabular-nums mt-0.5">
             {cachedProductsCount}
           </p>
         </div>
-        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3">
-          <p className="text-[11px] text-[#64748B]">Unsynced Queue</p>
+        <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 px-3.5 py-3">
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400">Unsynced Queue</p>
           <p
             className={`font-mono text-base font-bold tabular-nums mt-0.5 ${
-              summary.unsyncedCount > 0 ? 'text-amber-700' : 'text-emerald-700'
+              summary.unsyncedCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
             }`}
           >
             {summary.unsyncedCount}
           </p>
         </div>
-        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3">
-          <p className="text-[11px] text-[#64748B]">Conflicts</p>
+        <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 px-3.5 py-3">
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400">Conflicts</p>
           <p
             className={`font-mono text-base font-bold tabular-nums mt-0.5 ${
-              summary.conflictCount + summary.errorCount > 0 ? 'text-rose-700' : 'text-[#0F172A]'
+              summary.conflictCount + summary.errorCount > 0 ? 'text-rose-700 dark:text-rose-300' : 'text-[#0F172A] dark:text-slate-100'
             }`}
           >
             {summary.conflictCount + summary.errorCount}
@@ -171,9 +171,9 @@ export function OfflineBackupPanel({
         <div className="sm:col-span-8">
           <label
             htmlFor="terminal-device-name"
-            className="block text-xs font-medium text-[#475569] mb-1.5 flex items-center gap-1.5"
+            className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5 flex items-center gap-1.5"
           >
-            <Laptop className="w-3.5 h-3.5 text-[#64748B]" />
+            <Laptop className="w-3.5 h-3.5 text-[#64748B] dark:text-slate-400" />
             This Computer / Terminal Name (ID: <span className="font-mono">{deviceId.slice(-4)}</span>)
           </label>
           <input
@@ -200,7 +200,7 @@ export function OfflineBackupPanel({
 
       {/* Toggles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer">
+        <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 cursor-pointer">
           <input
             type="checkbox"
             checked={autoSyncEnabled}
@@ -208,14 +208,14 @@ export function OfflineBackupPanel({
             className="mt-0.5 accent-[#2563EB]"
           />
           <div>
-            <p className="text-xs font-semibold text-[#0F172A]">Auto-sync when internet returns</p>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">Auto-sync when internet returns</p>
+            <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
               Automatically replays pending offline sales and prevents duplicate invoices.
             </p>
           </div>
         </label>
 
-        <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer">
+        <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 cursor-pointer">
           <input
             type="checkbox"
             checked={simulatedOffline}
@@ -223,11 +223,11 @@ export function OfflineBackupPanel({
             className="mt-0.5 accent-amber-600"
           />
           <div>
-            <p className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100 flex items-center gap-1.5">
               <CloudOff className="w-3.5 h-3.5 text-amber-600" />
               Work offline manually
             </p>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
               Save POS bills locally until you switch back online to sync.
             </p>
           </div>
@@ -293,22 +293,22 @@ export function OfflineBackupPanel({
         )}
       </div>
 
-      <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-[#1E3A8A]">
-        <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+      <div className="rounded-xl bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/35 px-3.5 py-2.5 flex items-start gap-2 text-[11px] text-[#1E3A8A] dark:text-blue-200">
+        <ShieldCheck className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0 mt-0.5" />
         <span>
           Restoring a backup validates its integrity checksum and <strong>merges safely</strong> so unsynchronized local sales on this terminal are never overwritten or deleted.
         </span>
       </div>
 
       {backupNotice && (
-        <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+        <p className="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
           <Check className="w-4 h-4 shrink-0" />
           {backupNotice}
         </p>
       )}
 
       {backupError && (
-        <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+        <p className="text-xs text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-3.5 py-2.5">
           {backupError}
         </p>
       )}
@@ -319,13 +319,13 @@ export function OfflineBackupPanel({
           onClick={() => setShowIOSGuide(false)}
         >
           <div
-            className="w-full max-w-sm bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xl space-y-3"
+            className="w-full max-w-sm bg-white dark:bg-[#111827] rounded-2xl border border-[#E2E8F0] dark:border-slate-700/80 p-5 shadow-xl space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-display text-base font-bold text-[#0F172A]">
+            <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
               Install DukaanAI on iOS
             </h3>
-            <p className="text-xs text-[#475569] leading-relaxed">
+            <p className="text-xs text-[#475569] dark:text-slate-300 leading-relaxed">
               1. Tap the <strong>Share</strong> button in Safari.
               <br />
               2. Scroll down and tap <strong>Add to Home Screen</strong>.

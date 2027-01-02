@@ -59,6 +59,8 @@ const listeners = new Map<string, Set<() => void>>();
 let activeSessionToken: string | null = null;
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPersistOwnerId: string | null = null;
+let persistChain: Promise<void> = Promise.resolve();
+let unloadListenerAttached = false;
 
 const COLLECTION_NAMES = [
   'products',
@@ -80,6 +82,11 @@ const COLLECTION_NAMES = [
 ] as const;
 
 export function setLocalDbSessionToken(token: string | null): void {
+  if (!token && persistTimer) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+    pendingPersistOwnerId = null;
+  }
   activeSessionToken = token;
 }
 
@@ -215,20 +222,40 @@ export async function hydrateLocalWorkspace(
   return loaded;
 }
 
+function ensureUnloadFlushListener(): void {
+  if (unloadListenerAttached || typeof window === 'undefined') return;
+  unloadListenerAttached = true;
+  window.addEventListener('beforeunload', () => {
+    if (pendingPersistOwnerId) {
+      const id = pendingPersistOwnerId;
+      void flushLocalWorkspaceNow(id);
+    }
+  });
+}
+
 export async function flushLocalWorkspaceNow(ownerId: string): Promise<void> {
   if (persistTimer) {
     clearTimeout(persistTimer);
     persistTimer = null;
   }
-  pendingPersistOwnerId = null;
-  const snapshot = serializeWorkspaceToSnapshot(ownerId);
-  await saveWorkspaceSnapshot(snapshot);
-  if (activeSessionToken) {
-    await saveWorkspaceSnapshotToServer(activeSessionToken, snapshot);
+  if (pendingPersistOwnerId === ownerId) {
+    pendingPersistOwnerId = null;
   }
+  const tokenForSave = activeSessionToken;
+  const snapshot = serializeWorkspaceToSnapshot(ownerId);
+  const run = async () => {
+    await saveWorkspaceSnapshot(snapshot);
+    if (tokenForSave) {
+      await saveWorkspaceSnapshotToServer(tokenForSave, snapshot);
+    }
+  };
+  const next = persistChain.then(run, run);
+  persistChain = next.catch(() => {});
+  return next;
 }
 
 function schedulePersist(ownerId: string): void {
+  ensureUnloadFlushListener();
   pendingPersistOwnerId = ownerId;
   if (persistTimer) return;
   persistTimer = setTimeout(() => {

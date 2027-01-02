@@ -126,11 +126,11 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">Financial ledger</p>
-          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+          <p className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">Financial ledger</p>
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100">
             {mode === 'sale' ? 'Sales' : 'Expenses'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
             {mode === 'sale'
               ? 'Includes all POS checkouts plus manual sales recorded in PKR.'
               : 'Record stock purchases, rent, utilities, salaries, and delivery costs.'}
@@ -149,7 +149,7 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
 
       {/* Add form */}
       <form onSubmit={handleSubmit} className="arctic-card rounded-2xl p-6 space-y-4">
-        <h2 className="font-display text-base font-semibold text-[#0F172A]">
+        <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
           {mode === 'sale' ? 'Add manual sale' : 'Record new expense'}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -222,7 +222,7 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
           </button>
         </div>
         {error && (
-          <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2">
+          <p className="text-sm text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2">
             {error}
           </p>
         )}
@@ -230,10 +230,10 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
 
       {/* Filters & Total */}
       <div className="arctic-card rounded-2xl overflow-hidden">
-        <div className="p-4 border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="p-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
@@ -250,7 +250,7 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
                 aria-label="From date"
                 className="arctic-input flex-1 min-w-0 sm:flex-none px-2.5 py-2 text-xs font-mono rounded-xl"
               />
-              <span className="text-xs text-[#64748B] shrink-0">to</span>
+              <span className="text-xs text-[#64748B] dark:text-slate-400 shrink-0">to</span>
               <input
                 type="date"
                 value={toDate}
@@ -261,12 +261,12 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
             </div>
           </div>
           <div className="text-sm font-semibold">
-            <span className="text-[#64748B] text-xs font-normal mr-2">
+            <span className="text-[#64748B] dark:text-slate-400 text-xs font-normal mr-2">
               Filtered total ({filtered.length}):
             </span>
             <span
               className={`font-mono tabular-nums ${
-                mode === 'sale' ? 'text-[#2563EB]' : 'text-rose-700'
+                mode === 'sale' ? 'text-[#2563EB] dark:text-blue-400' : 'text-rose-700 dark:text-rose-300'
               }`}
             >
               {formatPkr(totalPkr)}
@@ -275,7 +275,7 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
         </div>
 
         {actionError && (
-          <div className="mx-4 mt-4 flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-800">
+          <div className="mx-4 mt-4 flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl text-sm bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300">
             <span>{actionError}</span>
             <button
               type="button"
@@ -288,20 +288,20 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
         )}
 
         {fromDate && toDate && fromDate > toDate && (
-          <div className="mx-4 mt-4 px-4 py-2.5 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-800">
+          <div className="mx-4 mt-4 px-4 py-2.5 rounded-xl text-xs bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-800 dark:text-amber-300">
             Start date is after end date. Swap the dates to view matching entries.
           </div>
         )}
 
         {filtered.length === 0 ? (
-          <div className="py-12 px-6 text-center text-sm text-[#64748B]">
+          <div className="py-12 px-6 text-center text-sm text-[#64748B] dark:text-slate-400">
             No {mode} entries match the current filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[660px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#475569] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 text-xs font-semibold text-[#475569] dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0F172A]">
                   <th className="py-3 px-5">Date</th>
                   <th className="py-3 px-4">Description</th>
                   <th className="py-3 px-4">Category</th>
@@ -310,25 +310,25 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
                   <th className="py-3 px-5 text-right w-16">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-sm">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-sm">
                 {filtered.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="py-3 px-5 font-mono text-xs text-[#64748B] whitespace-nowrap tabular-nums">
+                  <tr key={tx.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors">
+                    <td className="py-3 px-5 font-mono text-xs text-[#64748B] dark:text-slate-400 whitespace-nowrap tabular-nums">
                       {tx.date}
                     </td>
                     <td className="py-3 px-4">
-                      <p className="font-medium text-[#0F172A]">{tx.title}</p>
-                      {tx.notes && <p className="text-xs text-[#64748B] mt-0.5">{tx.notes}</p>}
+                      <p className="font-medium text-[#0F172A] dark:text-slate-100">{tx.title}</p>
+                      {tx.notes && <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">{tx.notes}</p>}
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#475569] whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-[#475569] dark:text-slate-300 whitespace-nowrap">
                       {tx.category}
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#64748B] whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-[#64748B] dark:text-slate-400 whitespace-nowrap">
                       {PAYMENT_METHOD_LABELS[tx.paymentMethod]}
                     </td>
                     <td
                       className={`py-3 px-4 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
-                        mode === 'sale' ? 'text-[#2563EB]' : 'text-rose-700'
+                        mode === 'sale' ? 'text-[#2563EB] dark:text-blue-400' : 'text-rose-700 dark:text-rose-300'
                       }`}
                     >
                       {formatPkr(tx.amountPkr)}
@@ -338,7 +338,7 @@ export function LedgerView({ mode, transactions, onAdd, onDelete }: LedgerViewPr
                         type="button"
                         onClick={() => void handleDelete(tx.id)}
                         aria-label={`Delete ${tx.title}`}
-                        className="p-2 text-[#64748B] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                        className="p-2 text-[#64748B] dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/20 rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

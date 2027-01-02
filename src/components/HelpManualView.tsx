@@ -48,7 +48,7 @@ function ManualDiagram({ id, isUrdu }: { id: ManualDiagramId; isUrdu: boolean })
   return (
     <div
       dir={isUrdu ? 'rtl' : 'ltr'}
-      className="my-4 p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]"
+      className="my-4 p-4 rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80"
     >
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {items.map((label, idx) => {
@@ -59,12 +59,12 @@ function ManualDiagram({ id, isUrdu }: { id: ManualDiagramId; isUrdu: boolean })
                 className={`flex-1 rounded-xl border px-3 py-2.5 text-center ${
                   isLast
                     ? 'bg-[#2563EB] border-[#2563EB] text-white shadow-sm'
-                    : 'bg-white border-[#BFDBFE] text-[#0F172A]'
+                    : 'bg-white dark:bg-[#111827] border-[#BFDBFE] dark:border-blue-500/35 text-[#0F172A] dark:text-slate-100'
                 }`}
               >
                 <span
                   className={`inline-block text-[10px] font-mono font-bold mb-0.5 ${
-                    isLast ? 'text-sky-100' : 'text-[#2563EB]'
+                    isLast ? 'text-sky-100' : 'text-[#2563EB] dark:text-blue-400'
                   }`}
                 >
                   0{idx + 1}
@@ -78,7 +78,7 @@ function ManualDiagram({ id, isUrdu }: { id: ManualDiagramId; isUrdu: boolean })
                 </p>
               </div>
               {idx < items.length - 1 && (
-                <span className="hidden sm:inline-flex text-[#2563EB] shrink-0">
+                <span className="hidden sm:inline-flex text-[#2563EB] dark:text-blue-400 shrink-0">
                   {isUrdu ? (
                     <ArrowLeft className="w-3.5 h-3.5" />
                   ) : (
@@ -163,14 +163,14 @@ export function HelpManualView() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#2563EB] flex items-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#2563EB] dark:text-blue-400 flex items-center gap-1.5">
             <BookOpen className="w-3.5 h-3.5" />
             <span>{t('nav.help')}</span>
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-slate-100 tracking-tight mt-1">
             {t('help.title')}
           </h1>
-          <p className="text-sm text-[#64748B] mt-1 max-w-2xl">{t('help.subtitle')}</p>
+          <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1 max-w-2xl">{t('help.subtitle')}</p>
         </div>
 
         {/* Separate PDF downloads */}
@@ -182,7 +182,7 @@ export function HelpManualView() {
             data-testid="download-en-manual-pdf"
             className="arctic-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl disabled:opacity-60"
           >
-            <Download className="w-3.5 h-3.5 text-[#2563EB]" />
+            <Download className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
             <span>
               {downloadingPdf === 'en' ? 'Generating…' : 'English Manual (PDF)'}
             </span>
@@ -206,7 +206,7 @@ export function HelpManualView() {
         <div
           data-no-translate
           dir={pdfMessage.includes('اردو') ? 'rtl' : 'ltr'}
-          className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2.5 text-xs font-medium text-emerald-900 flex items-center gap-2"
+          className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 px-4 py-2.5 text-xs font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span className={pdfMessage.includes('اردو') ? 'font-urdu text-sm' : ''}>
@@ -218,7 +218,7 @@ export function HelpManualView() {
       {/* Two Separate Manual Tabs + Search */}
       <div className="arctic-card rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
-          className="inline-flex items-center p-1 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] gap-1 self-start"
+          className="inline-flex items-center p-1 rounded-xl bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 gap-1 self-start"
           data-no-translate
         >
           <button
@@ -230,11 +230,11 @@ export function HelpManualView() {
             data-testid="tab-english-manual"
             className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedManual === 'en'
-                ? 'bg-white text-[#0F172A] shadow-sm border border-[#CBD5E1]/70'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm border border-[#CBD5E1]/70'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 text-[#2563EB]" />
+            <FileText className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
             <span>English User Manual (20)</span>
           </button>
           <button
@@ -246,8 +246,8 @@ export function HelpManualView() {
             data-testid="tab-urdu-manual"
             className={`px-3.5 py-2 text-xs font-urdu font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
               selectedManual === 'ur'
-                ? 'bg-white text-[#0F172A] shadow-sm border border-[#CBD5E1]/70'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm border border-[#CBD5E1]/70'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             <FileText className="w-3.5 h-3.5 text-emerald-600" />
@@ -256,7 +256,7 @@ export function HelpManualView() {
         </div>
 
         <div className="relative w-full sm:w-72" data-no-translate>
-          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             dir={isManualUrdu ? 'rtl' : 'ltr'}
@@ -287,12 +287,12 @@ export function HelpManualView() {
       >
         {/* Table of Contents */}
         <aside className="lg:col-span-4 arctic-card rounded-2xl p-4 lg:sticky lg:top-20">
-          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E8F0]">
-            <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-              <List className="w-4 h-4 text-[#2563EB] shrink-0" />
+          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2E8F0] dark:border-slate-700/80">
+            <h2 className="text-sm font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2">
+              <List className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
               <span>{isManualUrdu ? 'فہرستِ مضامین' : 'Table of Contents'}</span>
             </h2>
-            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#2563EB]">
+            <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-[#EFF6FF] dark:bg-blue-500/15 text-[#2563EB] dark:text-blue-400">
               {filteredChapters.length}/20
             </span>
           </div>
@@ -302,8 +302,8 @@ export function HelpManualView() {
             onClick={() => setActiveChapterId(null)}
             className={`w-full text-start px-3 py-2 rounded-xl text-xs font-semibold mb-1.5 transition-colors cursor-pointer ${
               !focusedChapter
-                ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]'
-                : 'text-[#475569] hover:bg-[#F8FAFC]'
+                ? 'bg-[#EFF6FF] dark:bg-blue-500/15 text-[#1D4ED8] dark:text-blue-400 border border-[#BFDBFE] dark:border-blue-500/35'
+                : 'text-[#475569] dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-slate-800'
             }`}
           >
             {isManualUrdu ? 'تمام 20 ابواب دیکھیں' : 'View All 20 Chapters'}
@@ -320,12 +320,12 @@ export function HelpManualView() {
                   className={`w-full text-start px-3 py-2 rounded-xl text-xs transition-colors flex items-start gap-2 cursor-pointer ${
                     active
                       ? 'bg-[#2563EB] text-white font-semibold'
-                      : 'text-[#334155] hover:bg-[#F8FAFC]'
+                      : 'text-[#334155] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-800'
                   }`}
                 >
                   <span
                     className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5 ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#475569]'
+                      active ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] dark:bg-slate-800/80 text-[#475569] dark:text-slate-300'
                     }`}
                   >
                     {String(ch.number).padStart(2, '0')}
@@ -366,7 +366,7 @@ export function HelpManualView() {
           </div>
 
           {filteredChapters.length === 0 ? (
-            <div className="arctic-card rounded-2xl p-8 text-center text-sm text-[#64748B]">
+            <div className="arctic-card rounded-2xl p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
               {isManualUrdu
                 ? 'آپ کی تلاش کے مطابق کوئی باب نہیں ملا۔'
                 : 'No chapters matched your search.'}
@@ -378,20 +378,20 @@ export function HelpManualView() {
                 id={`manual-ch-${ch.id}`}
                 className="arctic-card rounded-2xl p-5 sm:p-6 space-y-3"
               >
-                <div className="flex items-start gap-3 pb-3 border-b border-[#E2E8F0]">
-                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] shrink-0">
+                <div className="flex items-start gap-3 pb-3 border-b border-[#E2E8F0] dark:border-slate-700/80">
+                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/35 text-[#1D4ED8] dark:text-blue-400 shrink-0">
                     {String(ch.number).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
                     <h3
-                      className={`font-bold text-[#0F172A] ${
+                      className={`font-bold text-[#0F172A] dark:text-slate-100 ${
                         isManualUrdu ? 'text-xl leading-snug' : 'font-display text-lg'
                       }`}
                     >
                       {ch.title}
                     </h3>
                     <p
-                      className={`text-[#64748B] mt-1 ${
+                      className={`text-[#64748B] dark:text-slate-400 mt-1 ${
                         isManualUrdu ? 'text-sm leading-loose' : 'text-sm leading-relaxed'
                       }`}
                     >
@@ -406,11 +406,11 @@ export function HelpManualView() {
                   {ch.steps.map((step, idx) => (
                     <li
                       key={idx}
-                      className={`flex items-start gap-2.5 text-[#1E293B] ${
+                      className={`flex items-start gap-2.5 text-[#1E293B] dark:text-slate-100 ${
                         isManualUrdu ? 'text-[15px] leading-loose' : 'text-sm leading-relaxed'
                       }`}
                     >
-                      <span className="font-mono text-[11px] font-bold w-5 h-5 rounded-full bg-[#F1F5F9] border border-[#CBD5E1] text-[#334155] flex items-center justify-center shrink-0 mt-1">
+                      <span className="font-mono text-[11px] font-bold w-5 h-5 rounded-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#CBD5E1] dark:border-slate-700 text-[#334155] dark:text-slate-200 flex items-center justify-center shrink-0 mt-1">
                         {idx + 1}
                       </span>
                       <span className="min-w-0">{step}</span>
@@ -419,7 +419,7 @@ export function HelpManualView() {
                 </ol>
 
                 {ch.table && (
-                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] mt-3">
+                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-slate-700/80 mt-3">
                     <table className="w-full text-start border-collapse">
                       <thead>
                         <tr className="bg-[#0F172A] text-white text-xs">
@@ -434,13 +434,13 @@ export function HelpManualView() {
                         {ch.table.rows.map((row, rIdx) => (
                           <tr
                             key={rIdx}
-                            className={rIdx % 2 === 0 ? 'bg-[#F8FAFC]' : 'bg-white'}
+                            className={rIdx % 2 === 0 ? 'bg-[#F8FAFC] dark:bg-[#0F172A]' : 'bg-white dark:bg-[#111827]'}
                           >
                             {row.map((cell, cIdx) => (
                               <td
                                 key={cIdx}
-                                className={`px-3 py-2 border-t border-[#E2E8F0] text-xs text-[#1E293B] ${
-                                  cIdx === 0 ? 'font-mono font-bold text-[#1D4ED8]' : ''
+                                className={`px-3 py-2 border-t border-[#E2E8F0] dark:border-slate-700/80 text-xs text-[#1E293B] dark:text-slate-100 ${
+                                  cIdx === 0 ? 'font-mono font-bold text-[#1D4ED8] dark:text-blue-400' : ''
                                 }`}
                               >
                                 {cell}
@@ -454,11 +454,11 @@ export function HelpManualView() {
                 )}
 
                 {ch.notes && ch.notes.length > 0 && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 space-y-1.5">
+                  <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 p-3.5 space-y-1.5">
                     {ch.notes.map((n, i) => (
                       <p
                         key={i}
-                        className={`text-emerald-900 flex items-start gap-2 ${
+                        className={`text-emerald-900 dark:text-emerald-200 flex items-start gap-2 ${
                           isManualUrdu ? 'text-sm leading-loose' : 'text-xs leading-relaxed'
                         }`}
                       >
@@ -470,7 +470,7 @@ export function HelpManualView() {
                 )}
 
                 {ch.warning && (
-                  <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-start gap-2 text-amber-900">
+                  <div className="rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 p-3.5 flex items-start gap-2 text-amber-900 dark:text-amber-200">
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-1" />
                     <p
                       className={`font-medium ${
@@ -500,7 +500,7 @@ export function HelpManualView() {
               <button
                 type="button"
                 onClick={() => setActiveChapterId(null)}
-                className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline cursor-pointer"
               >
                 {isManualUrdu ? 'تمام ابواب' : 'All Chapters'}
               </button>

@@ -497,11 +497,11 @@ export function SuppliersView({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">Supply chain</p>
-          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+          <p className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">Supply chain</p>
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100">
             Suppliers &amp; Purchases
           </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
             Manage vendors, record stock purchases, track manual supplier payments, and review reorder estimates.
           </p>
         </div>
@@ -512,7 +512,7 @@ export function SuppliersView({
             disabled={suppliers.length === 0}
             className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl disabled:opacity-45 whitespace-nowrap"
           >
-            <Wallet className="w-4 h-4 text-[#64748B]" />
+            <Wallet className="w-4 h-4 text-[#64748B] dark:text-slate-400" />
             Record payment
           </button>
           <button
@@ -521,7 +521,7 @@ export function SuppliersView({
             disabled={activeSuppliers.length === 0 || products.length === 0}
             className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl disabled:opacity-45 whitespace-nowrap"
           >
-            <Truck className="w-4 h-4 text-[#2563EB]" />
+            <Truck className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
             New purchase
           </button>
           <button
@@ -538,48 +538,48 @@ export function SuppliersView({
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="arctic-card rounded-2xl p-5">
-          <p className="text-xs font-medium text-[#475569]">Confirmed purchases</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Confirmed purchases</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
             {formatPkr(balances.totalConfirmedPurchasesPkr)}
           </p>
-          <p className="text-xs text-[#64748B] mt-1 tabular-nums">
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 tabular-nums">
             {purchases.filter((p) => p.status === 'confirmed').length} confirmed order(s)
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-5">
-          <p className="text-xs font-medium text-[#475569]">Total paid</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-emerald-700 tabular-nums">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Total paid</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
             {formatPkr(balances.totalPaidPkr)}
           </p>
-          <p className="text-xs text-[#64748B] mt-1 tabular-nums">
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 tabular-nums">
             {supplierPayments.length} recorded payment(s)
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-5">
-          <p className="text-xs font-medium text-[#475569]">Outstanding balance</p>
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Outstanding balance</p>
           <p
             className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
-              balances.totalOutstandingPkr > 0 ? 'text-amber-700' : 'text-[#0F172A]'
+              balances.totalOutstandingPkr > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#0F172A] dark:text-slate-100'
             }`}
           >
             {formatPkr(balances.totalOutstandingPkr)}
           </p>
-          <p className="text-xs text-[#64748B] mt-1">Unpaid confirmed purchases</p>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1">Unpaid confirmed purchases</p>
         </div>
         <button
           type="button"
           onClick={() => setTab('reports')}
           className="text-left arctic-card-interactive rounded-2xl p-5 hover:border-amber-300"
         >
-          <p className="text-xs font-medium text-[#475569]">Low-stock alerts</p>
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Low-stock alerts</p>
           <p
             className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${
-              reorderAlerts.length > 0 ? 'text-amber-700' : 'text-[#0F172A]'
+              reorderAlerts.length > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-[#0F172A] dark:text-slate-100'
             }`}
           >
             {reorderAlerts.length}
           </p>
-          <p className="text-xs text-[#64748B] mt-1">
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1">
             {reorderAlerts.length > 0 ? 'Review estimated reorders' : 'All stock above threshold'}
           </p>
         </button>
@@ -587,13 +587,13 @@ export function SuppliersView({
 
       {/* Feedback */}
       {actionSuccess && (
-        <div className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-800">
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{actionSuccess}</span>
         </div>
       )}
       {actionError && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-800">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300">
           <span>{actionError}</span>
           <button
             type="button"
@@ -606,7 +606,7 @@ export function SuppliersView({
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl w-fit">
         {(
           [
             { id: 'suppliers', label: `Suppliers (${activeSuppliers.length})` },
@@ -621,8 +621,8 @@ export function SuppliersView({
             onClick={() => setTab(item.id)}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap ${
               tab === item.id
-                ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             {item.label}
@@ -635,7 +635,7 @@ export function SuppliersView({
         <div className="space-y-4">
           <div className="arctic-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={supplierSearch}
@@ -644,12 +644,12 @@ export function SuppliersView({
                 className="arctic-input w-full pl-10 pr-4 py-2 text-sm rounded-xl"
               />
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl self-start sm:self-auto">
+            <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => setShowArchived(false)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg ${
-                  !showArchived ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm' : 'text-[#64748B]'
+                  !showArchived ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm' : 'text-[#64748B] dark:text-slate-400'
                 }`}
               >
                 Active
@@ -658,7 +658,7 @@ export function SuppliersView({
                 type="button"
                 onClick={() => setShowArchived(true)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg ${
-                  showArchived ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm' : 'text-[#64748B]'
+                  showArchived ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm' : 'text-[#64748B] dark:text-slate-400'
                 }`}
               >
                 Archived
@@ -669,19 +669,19 @@ export function SuppliersView({
           <div className="arctic-card rounded-2xl overflow-hidden">
             {filteredSuppliers.length === 0 ? (
               <div className="py-16 px-6 text-center">
-                <p className="text-base font-medium text-[#0F172A]">
+                <p className="text-base font-medium text-[#0F172A] dark:text-slate-100">
                   {suppliers.length === 0
                     ? 'No suppliers added yet'
                     : showArchived
                       ? 'No archived suppliers'
                       : 'No matching suppliers'}
                 </p>
-                <p className="text-sm text-[#64748B] mt-1.5 max-w-sm mx-auto">
+                <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1.5 max-w-sm mx-auto">
                   Add wholesalers and distributors to record stock purchases and track unpaid PKR balances.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-[#E2E8F0]">
+              <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
                 {filteredSuppliers.map((s) => {
                   const bal = balances.bySupplierId.get(s.id);
                   const linkedPos = purchases.filter((p) => p.supplierId === s.id);
@@ -690,47 +690,47 @@ export function SuppliersView({
                   const outstanding = bal?.outstandingBalancePkr ?? 0;
 
                   return (
-                    <div key={s.id} className="p-5 hover:bg-[#F8FAFC] transition-colors">
+                    <div key={s.id} className="p-5 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="font-display text-base font-semibold text-[#0F172A]">
+                            <p className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                               {s.businessName || s.name}
                             </p>
                             {s.archived && (
-                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80">
                                 Archived
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[#64748B] mt-0.5 font-mono tabular-nums">
+                          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 font-mono tabular-nums">
                             {s.name} · {s.phone || 'No phone saved'}
                           </p>
                           {s.address && (
-                            <p className="text-xs text-[#64748B] mt-0.5">{s.address}</p>
+                            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">{s.address}</p>
                           )}
-                          {s.notes && <p className="text-xs text-[#475569] mt-1">{s.notes}</p>}
+                          {s.notes && <p className="text-xs text-[#475569] dark:text-slate-300 mt-1">{s.notes}</p>}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-4">
                           <div className="flex items-center gap-4 text-right text-xs">
                             <div>
-                              <p className="text-[#64748B]">Purchased</p>
-                              <p className="font-mono font-semibold text-[#0F172A] tabular-nums">
+                              <p className="text-[#64748B] dark:text-slate-400">Purchased</p>
+                              <p className="font-mono font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
                                 {formatPkr(bal?.totalPurchasedPkr ?? 0)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-[#64748B]">Paid</p>
-                              <p className="font-mono font-semibold text-emerald-700 tabular-nums">
+                              <p className="text-[#64748B] dark:text-slate-400">Paid</p>
+                              <p className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                                 {formatPkr(bal?.totalPaidPkr ?? 0)}
                               </p>
                             </div>
                             <div>
-                              <p className="text-[#64748B]">Balance</p>
+                              <p className="text-[#64748B] dark:text-slate-400">Balance</p>
                               <p
                                 className={`font-mono font-semibold tabular-nums ${
-                                  outstanding > 0 ? 'text-amber-700' : 'text-emerald-700'
+                                  outstanding > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
                                 }`}
                               >
                                 {formatPkr(outstanding)}
@@ -762,7 +762,7 @@ export function SuppliersView({
                               type="button"
                               onClick={() => openEditSupplier(s)}
                               aria-label={`Edit ${s.name}`}
-                              className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-lg"
+                              className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80 rounded-lg"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
@@ -770,7 +770,7 @@ export function SuppliersView({
                               type="button"
                               onClick={() => void handleArchiveToggle(s)}
                               aria-label={s.archived ? `Restore ${s.name}` : `Archive ${s.name}`}
-                              className="p-2 text-[#64748B] hover:text-amber-700 hover:bg-amber-50 rounded-lg"
+                              className="p-2 text-[#64748B] dark:text-slate-400 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-500/20 rounded-lg"
                             >
                               {s.archived ? (
                                 <ArchiveRestore className="w-4 h-4" />
@@ -783,29 +783,29 @@ export function SuppliersView({
                       </div>
 
                       {isOpen && (
-                        <div className="mt-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 space-y-3 text-xs">
+                        <div className="mt-4 bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl p-4 space-y-3 text-xs">
                           {linkedPos.length === 0 && linkedPays.length === 0 ? (
-                            <p className="text-[#64748B]">
+                            <p className="text-[#64748B] dark:text-slate-400">
                               No purchase orders or payments recorded for this supplier yet.
                             </p>
                           ) : (
                             <>
                               {linkedPos.length > 0 && (
                                 <div className="space-y-1.5">
-                                  <p className="font-semibold text-[#0F172A]">Purchase history</p>
+                                  <p className="font-semibold text-[#0F172A] dark:text-slate-100">Purchase history</p>
                                   {linkedPos.map((po) => (
                                     <div
                                       key={po.id}
-                                      className="flex flex-wrap items-center justify-between gap-3 py-1 text-[#475569]"
+                                      className="flex flex-wrap items-center justify-between gap-3 py-1 text-[#475569] dark:text-slate-300"
                                     >
                                       <span>
-                                        <span className="font-mono font-medium text-[#2563EB]">
+                                        <span className="font-mono font-medium text-[#2563EB] dark:text-blue-400">
                                           {po.referenceNumber}
                                         </span>{' '}
                                         · {po.date} · {po.items.length} item(s) ·{' '}
                                         <span className="capitalize">{po.status}</span>
                                       </span>
-                                      <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
+                                      <span className="font-mono font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
                                         {formatPkr(po.totalPkr)}
                                       </span>
                                     </div>
@@ -813,20 +813,20 @@ export function SuppliersView({
                                 </div>
                               )}
                               {linkedPays.length > 0 && (
-                                <div className="space-y-1.5 pt-2 border-t border-[#E2E8F0]">
-                                  <p className="font-semibold text-[#0F172A]">Recorded payments</p>
+                                <div className="space-y-1.5 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
+                                  <p className="font-semibold text-[#0F172A] dark:text-slate-100">Recorded payments</p>
                                   {linkedPays.map((pay) => (
                                     <div
                                       key={pay.id}
-                                      className="flex flex-wrap items-center justify-between gap-3 py-1 text-[#475569]"
+                                      className="flex flex-wrap items-center justify-between gap-3 py-1 text-[#475569] dark:text-slate-300"
                                     >
                                       <span>
-                                        <span className="font-mono font-medium text-emerald-700">
+                                        <span className="font-mono font-medium text-emerald-700 dark:text-emerald-300">
                                           {pay.referenceNumber || 'Payment'}
                                         </span>{' '}
                                         · {pay.date} · {PAYMENT_METHOD_LABELS[pay.paymentMethod]}
                                       </span>
-                                      <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                                         -{formatPkr(pay.amountPkr)}
                                       </span>
                                     </div>
@@ -851,42 +851,42 @@ export function SuppliersView({
         <div className="arctic-card rounded-2xl overflow-hidden">
           {purchases.length === 0 ? (
             <div className="py-16 px-6 text-center">
-              <p className="text-base font-medium text-[#0F172A]">No purchases recorded yet</p>
-              <p className="text-sm text-[#64748B] mt-1.5 max-w-sm mx-auto">
+              <p className="text-base font-medium text-[#0F172A] dark:text-slate-100">No purchases recorded yet</p>
+              <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1.5 max-w-sm mx-auto">
                 Create a purchase order to receive stock from a supplier. Inventory only updates after confirmation.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
               {purchases.map((po) => (
-                <div key={po.id} className="p-5 hover:bg-[#F8FAFC] transition-colors space-y-3">
+                <div key={po.id} className="p-5 hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-[#2563EB]">
+                        <span className="font-mono text-sm font-bold text-[#2563EB] dark:text-blue-400">
                           {po.referenceNumber}
                         </span>
                         <span
                           className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border capitalize ${
                             po.status === 'confirmed'
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
                               : po.status === 'cancelled'
-                                ? 'bg-slate-100 text-slate-600 border-slate-200'
-                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                                ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80'
+                                : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/35'
                           }`}
                         >
                           {po.status}
                         </span>
                       </div>
-                      <p className="text-sm font-medium text-[#0F172A] mt-1">{po.supplierName}</p>
-                      <p className="text-xs text-[#64748B] mt-0.5 font-mono tabular-nums">
+                      <p className="text-sm font-medium text-[#0F172A] dark:text-slate-100 mt-1">{po.supplierName}</p>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 font-mono tabular-nums">
                         {po.date} · {po.items.reduce((s, i) => s + i.quantity, 0)} unit(s)
                       </p>
-                      {po.notes && <p className="text-xs text-[#475569] mt-1">{po.notes}</p>}
+                      {po.notes && <p className="text-xs text-[#475569] dark:text-slate-300 mt-1">{po.notes}</p>}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                      <p className="font-mono text-base font-bold text-[#0F172A] tabular-nums">
+                      <p className="font-mono text-base font-bold text-[#0F172A] dark:text-slate-100 tabular-nums">
                         {formatPkr(po.totalPkr)}
                       </p>
                       {po.status === 'draft' && (
@@ -912,7 +912,7 @@ export function SuppliersView({
                             disabled={busyPurchaseId === po.id}
                             onClick={() => void handleDeleteDraftPo(po)}
                             aria-label={`Delete draft ${po.referenceNumber}`}
-                            className="p-1.5 text-[#64748B] hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+                            className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/20 rounded-lg"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -921,14 +921,14 @@ export function SuppliersView({
                     </div>
                   </div>
 
-                  <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-2.5 text-xs space-y-1">
+                  <div className="bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl px-4 py-2.5 text-xs space-y-1">
                     {po.items.map((it, idx) => (
-                      <div key={`${po.id}-${idx}`} className="flex justify-between gap-3 text-[#475569]">
+                      <div key={`${po.id}-${idx}`} className="flex justify-between gap-3 text-[#475569] dark:text-slate-300">
                         <span className="truncate">
                           {it.productName} <span className="font-mono text-[#94A3B8]">({it.sku})</span> ·{' '}
                           {it.quantity} × {formatPkr(it.unitCostPkr)}
                         </span>
-                        <span className="font-mono font-medium text-[#0F172A] tabular-nums shrink-0">
+                        <span className="font-mono font-medium text-[#0F172A] dark:text-slate-100 tabular-nums shrink-0">
                           {formatPkr(it.totalPkr)}
                         </span>
                       </div>
@@ -944,14 +944,14 @@ export function SuppliersView({
       {/* TAB 3: SUPPLIER PAYMENTS */}
       {tab === 'payments' && (
         <div className="space-y-4">
-          <div className="px-4 py-3 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-900">
+          <div className="px-4 py-3 rounded-xl text-xs bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200">
             Payments recorded here are manual bookkeeping entries only. DukaanAI does not process bank transfers, EasyPaisa, or JazzCash payments.
           </div>
           <div className="arctic-card rounded-2xl overflow-hidden">
             {supplierPayments.length === 0 ? (
               <div className="py-16 px-6 text-center">
-                <p className="text-base font-medium text-[#0F172A]">No supplier payments recorded</p>
-                <p className="text-sm text-[#64748B] mt-1.5 max-w-sm mx-auto">
+                <p className="text-base font-medium text-[#0F172A] dark:text-slate-100">No supplier payments recorded</p>
+                <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1.5 max-w-sm mx-auto">
                   Log cash, bank, EasyPaisa, or JazzCash payments made to vendors to keep balances accurate.
                 </p>
               </div>
@@ -959,7 +959,7 @@ export function SuppliersView({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                    <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-xs font-semibold text-[#475569] dark:text-slate-300">
                       <th className="py-3 px-5">Date</th>
                       <th className="py-3 px-4">Reference</th>
                       <th className="py-3 px-4">Supplier</th>
@@ -967,25 +967,25 @@ export function SuppliersView({
                       <th className="py-3 px-5 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                  <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-sm">
                     {supplierPayments.map((pay) => (
-                      <tr key={pay.id} className="hover:bg-[#F8FAFC]">
-                        <td className="py-3 px-5 font-mono text-xs text-[#64748B] tabular-nums">
+                      <tr key={pay.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
+                        <td className="py-3 px-5 font-mono text-xs text-[#64748B] dark:text-slate-400 tabular-nums">
                           {pay.date}
                         </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[#0F172A]">
+                        <td className="py-3 px-4 font-mono text-xs text-[#0F172A] dark:text-slate-100">
                           {pay.referenceNumber || '—'}
                         </td>
-                        <td className="py-3 px-4 text-[#0F172A] font-medium">
+                        <td className="py-3 px-4 text-[#0F172A] dark:text-slate-100 font-medium">
                           {pay.supplierName}
                           {pay.notes && (
-                            <p className="text-xs font-normal text-[#64748B] mt-0.5">{pay.notes}</p>
+                            <p className="text-xs font-normal text-[#64748B] dark:text-slate-400 mt-0.5">{pay.notes}</p>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-xs text-[#475569]">
+                        <td className="py-3 px-4 text-xs text-[#475569] dark:text-slate-300">
                           {PAYMENT_METHOD_LABELS[pay.paymentMethod]}
                         </td>
-                        <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                        <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                           {formatPkr(pay.amountPkr)}
                         </td>
                       </tr>
@@ -1002,7 +1002,7 @@ export function SuppliersView({
       {tab === 'reports' && (
         <div className="space-y-5">
           <div className="arctic-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#64748B] w-full sm:w-auto">
+            <div className="flex items-center gap-2 text-xs text-[#64748B] dark:text-slate-400 w-full sm:w-auto">
               <input
                 type="date"
                 value={reportFrom}
@@ -1032,23 +1032,23 @@ export function SuppliersView({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="arctic-card rounded-2xl p-5">
-              <p className="text-xs font-medium text-[#475569]">Confirmed spending</p>
-              <p className="mt-2 font-mono text-2xl font-semibold text-[#2563EB] tabular-nums">
+              <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Confirmed spending</p>
+              <p className="mt-2 font-mono text-2xl font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
                 {formatPkr(report.totalConfirmedPkr)}
               </p>
-              <p className="text-xs text-[#64748B] mt-1 tabular-nums">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 tabular-nums">
                 {report.confirmedCount} confirmed · {report.draftCount} draft · {report.cancelledCount} cancelled
               </p>
             </div>
             <div className="arctic-card rounded-2xl p-5">
-              <p className="text-xs font-medium text-[#475569]">Total paid (all time)</p>
-              <p className="mt-2 font-mono text-2xl font-semibold text-emerald-700 tabular-nums">
+              <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Total paid (all time)</p>
+              <p className="mt-2 font-mono text-2xl font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                 {formatPkr(balances.totalPaidPkr)}
               </p>
             </div>
             <div className="arctic-card rounded-2xl p-5">
-              <p className="text-xs font-medium text-[#475569]">Unpaid balance</p>
-              <p className="mt-2 font-mono text-2xl font-semibold text-amber-700 tabular-nums">
+              <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Unpaid balance</p>
+              <p className="mt-2 font-mono text-2xl font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
                 {formatPkr(balances.totalOutstandingPkr)}
               </p>
             </div>
@@ -1056,17 +1056,17 @@ export function SuppliersView({
 
           {/* Supplier-wise spending */}
           <div className="arctic-card rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E2E8F0]">
-              <h2 className="font-display text-base font-semibold text-[#0F172A]">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80">
+              <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                 Supplier-wise spending (confirmed purchases)
               </h2>
             </div>
             {report.supplierSpend.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#64748B]">
+              <p className="py-10 text-center text-sm text-[#64748B] dark:text-slate-400">
                 No confirmed purchases in this date range.
               </p>
             ) : (
-              <div className="divide-y divide-[#E2E8F0]">
+              <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
                 {report.supplierSpend.map((row) => {
                   const pct =
                     report.totalConfirmedPkr > 0
@@ -1075,17 +1075,17 @@ export function SuppliersView({
                   return (
                     <div key={row.supplierId} className="px-5 py-3.5 space-y-1.5">
                       <div className="flex items-center justify-between gap-3 text-sm">
-                        <span className="font-medium text-[#0F172A] truncate">
+                        <span className="font-medium text-[#0F172A] dark:text-slate-100 truncate">
                           {row.supplierName}{' '}
-                          <span className="text-xs font-normal text-[#64748B]">
+                          <span className="text-xs font-normal text-[#64748B] dark:text-slate-400">
                             ({row.count} order{row.count === 1 ? '' : 's'})
                           </span>
                         </span>
-                        <span className="font-mono font-semibold text-[#2563EB] tabular-nums shrink-0">
+                        <span className="font-mono font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums shrink-0">
                           {formatPkr(row.totalPkr)} ({pct}%)
                         </span>
                       </div>
-                      <div className="h-1.5 w-full bg-[#F1F5F9] rounded-full overflow-hidden">
+                      <div className="h-1.5 w-full bg-[#F1F5F9] dark:bg-slate-800/80 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-[#2563EB] rounded-full"
                           style={{ width: `${pct}%` }}
@@ -1100,26 +1100,26 @@ export function SuppliersView({
 
           {/* Smart Low-Stock Reorder Suggestions */}
           <div className="arctic-card rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600" />
-                <h2 className="font-display text-base font-semibold text-[#0F172A]">
+                <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                   Low-stock reorder suggestions
                 </h2>
               </div>
-              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800">
+              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-800 dark:text-amber-300">
                 Estimates based on recorded stock &amp; POS sales
               </span>
             </div>
             {reorderAlerts.length === 0 ? (
-              <p className="py-10 text-center text-sm text-[#64748B]">
+              <p className="py-10 text-center text-sm text-[#64748B] dark:text-slate-400">
                 No products are currently at or below their low-stock threshold.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#475569]">
+                    <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-xs font-semibold text-[#475569] dark:text-slate-300">
                       <th className="py-3 px-5">Product</th>
                       <th className="py-3 px-4 text-right">Stock</th>
                       <th className="py-3 px-4 text-right">Sold (POS)</th>
@@ -1128,31 +1128,31 @@ export function SuppliersView({
                       <th className="py-3 px-5 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                  <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-sm">
                     {reorderAlerts.map((item) => {
                       const prod = products.find((p) => p.id === item.productId);
                       return (
-                        <tr key={item.productId} className="hover:bg-[#F8FAFC]">
+                        <tr key={item.productId} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
                           <td className="py-3 px-5">
-                            <p className="font-medium text-[#0F172A]">{item.name}</p>
-                            <p className="text-[11px] font-mono text-[#64748B]">
+                            <p className="font-medium text-[#0F172A] dark:text-slate-100">{item.name}</p>
+                            <p className="text-[11px] font-mono text-[#64748B] dark:text-slate-400">
                               {item.sku} · Alert ≤ {item.lowStockThreshold}
                             </p>
                           </td>
                           <td
                             className={`py-3 px-4 text-right font-mono font-semibold tabular-nums ${
-                              item.currentStock <= 0 ? 'text-rose-700' : 'text-amber-700'
+                              item.currentStock <= 0 ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'
                             }`}
                           >
                             {item.currentStock}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-[#64748B] tabular-nums">
+                          <td className="py-3 px-4 text-right font-mono text-[#64748B] dark:text-slate-400 tabular-nums">
                             {item.unitsSoldRecently}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-semibold text-[#2563EB] tabular-nums">
+                          <td className="py-3 px-4 text-right font-mono font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
                             ~{item.estimatedReorderQty}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono text-[#475569] tabular-nums">
+                          <td className="py-3 px-4 text-right font-mono text-[#475569] dark:text-slate-300 tabular-nums">
                             {item.estimatedOrderCostPkr !== null
                               ? formatPkr(item.estimatedOrderCostPkr)
                               : 'Cost missing'}
@@ -1194,16 +1194,16 @@ export function SuppliersView({
           <form
             onSubmit={handleSaveSupplier}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md arctic-card bg-[#FFFFFF] rounded-2xl p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md arctic-card bg-[#FFFFFF] dark:bg-[#111827] rounded-2xl p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="font-display text-lg font-semibold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-700/80 pb-3">
+              <h2 className="font-display text-lg font-semibold text-[#0F172A] dark:text-slate-100">
                 {editingSupplier ? 'Edit Supplier' : 'Add Supplier'}
               </h2>
               <button
                 type="button"
                 onClick={() => setSupplierModalOpen(false)}
-                className="p-2 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
                 aria-label="Close supplier modal"
               >
                 <X className="w-4 h-4" />
@@ -1211,7 +1211,7 @@ export function SuppliersView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Contact name *</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Contact name *</label>
               <input
                 type="text"
                 required
@@ -1224,7 +1224,7 @@ export function SuppliersView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Business name</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Business name</label>
               <input
                 type="text"
                 maxLength={LIMITS.businessNameMax}
@@ -1236,7 +1236,7 @@ export function SuppliersView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Phone / WhatsApp</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Phone / WhatsApp</label>
               <input
                 type="text"
                 maxLength={LIMITS.phoneMax}
@@ -1248,7 +1248,7 @@ export function SuppliersView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">
                 Address <span className="text-[#94A3B8]">(optional)</span>
               </label>
               <input
@@ -1262,7 +1262,7 @@ export function SuppliersView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Notes</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Notes</label>
               <textarea
                 rows={2}
                 maxLength={LIMITS.notesMax}
@@ -1274,7 +1274,7 @@ export function SuppliersView({
             </div>
 
             {supplierFormError && (
-              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
+              <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-3.5 py-2">
                 {supplierFormError}
               </p>
             )}
@@ -1308,14 +1308,14 @@ export function SuppliersView({
           <form
             onSubmit={handleSavePurchase}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[90vh] flex flex-col arctic-card bg-[#FFFFFF] rounded-2xl overflow-hidden shadow-2xl"
+            className="w-full max-w-2xl max-h-[90vh] flex flex-col arctic-card bg-[#FFFFFF] dark:bg-[#111827] rounded-2xl overflow-hidden shadow-2xl"
           >
-            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-[#0F172A]">New Purchase Order</h2>
+            <div className="px-6 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-between">
+              <h2 className="font-display text-lg font-semibold text-[#0F172A] dark:text-slate-100">New Purchase Order</h2>
               <button
                 type="button"
                 onClick={() => !savingPurchase && setPurchaseModalOpen(false)}
-                className="p-2 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
                 aria-label="Close purchase modal"
               >
                 <X className="w-4 h-4" />
@@ -1325,7 +1325,7 @@ export function SuppliersView({
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#475569] mb-1">Supplier *</label>
+                  <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Supplier *</label>
                   <select
                     required
                     value={poSupplierId}
@@ -1340,7 +1340,7 @@ export function SuppliersView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">Date *</label>
+                  <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Date *</label>
                   <input
                     type="date"
                     required
@@ -1353,7 +1353,7 @@ export function SuppliersView({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">
+                  <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">
                     Reference number *
                   </label>
                   <input
@@ -1366,7 +1366,7 @@ export function SuppliersView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">
+                  <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">
                     Save as
                   </label>
                   <select
@@ -1382,11 +1382,11 @@ export function SuppliersView({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#0F172A]">Products *</label>
+                  <label className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">Products *</label>
                   <button
                     type="button"
                     onClick={addPoLine}
-                    className="text-xs font-medium text-[#2563EB] hover:underline"
+                    className="text-xs font-medium text-[#2563EB] dark:text-blue-400 hover:underline"
                   >
                     + Add product line
                   </button>
@@ -1396,7 +1396,7 @@ export function SuppliersView({
                   {poItems.map((line, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-12 gap-2 items-center bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-2.5"
+                      className="grid grid-cols-12 gap-2 items-center bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl p-2.5"
                     >
                       <select
                         value={line.productId}
@@ -1451,14 +1451,14 @@ export function SuppliersView({
                         className="arctic-input col-span-6 sm:col-span-3 px-2.5 py-2 text-xs font-mono rounded-lg"
                       />
                       <div className="col-span-2 flex items-center justify-end gap-1">
-                        <span className="hidden sm:inline text-[11px] font-mono text-[#475569] tabular-nums">
+                        <span className="hidden sm:inline text-[11px] font-mono text-[#475569] dark:text-slate-300 tabular-nums">
                           {Math.round((Number(line.quantity) || 0) * (Number(line.unitCost) || 0))}
                         </span>
                         <button
                           type="button"
                           onClick={() => setPoItems((prev) => prev.filter((_, i) => i !== idx))}
                           aria-label="Remove product line"
-                          className="p-1.5 text-[#64748B] hover:text-rose-600 rounded-lg"
+                          className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-rose-600 rounded-lg"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1469,7 +1469,7 @@ export function SuppliersView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Notes</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Notes</label>
                 <input
                   type="text"
                   maxLength={LIMITS.notesMax}
@@ -1481,16 +1481,16 @@ export function SuppliersView({
               </div>
 
               {purchaseFormError && (
-                <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
+                <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-3.5 py-2">
                   {purchaseFormError}
                 </p>
               )}
             </div>
 
-            <div className="px-6 py-4 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-6 py-4 border-t border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs text-[#64748B]">Automatic purchase total</p>
-                <p className="font-mono text-lg font-bold text-[#2563EB] tabular-nums">
+                <p className="text-xs text-[#64748B] dark:text-slate-400">Automatic purchase total</p>
+                <p className="font-mono text-lg font-bold text-[#2563EB] dark:text-blue-400 tabular-nums">
                   {formatPkr(computedPoTotal)}
                 </p>
               </div>
@@ -1529,28 +1529,28 @@ export function SuppliersView({
           <form
             onSubmit={handleSavePayment}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md arctic-card bg-[#FFFFFF] rounded-2xl p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md arctic-card bg-[#FFFFFF] dark:bg-[#111827] rounded-2xl p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <h2 className="font-display text-lg font-semibold text-[#0F172A]">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-700/80 pb-3">
+              <h2 className="font-display text-lg font-semibold text-[#0F172A] dark:text-slate-100">
                 Record Supplier Payment
               </h2>
               <button
                 type="button"
                 onClick={() => setPaymentModalOpen(false)}
-                className="p-2 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
                 aria-label="Close payment modal"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 rounded-lg px-3 py-2">
               Manual record only. No bank or wallet transfer will be initiated.
             </p>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Supplier *</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Supplier *</label>
               <select
                 required
                 value={paySupplierId}
@@ -1570,7 +1570,7 @@ export function SuppliersView({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Amount (PKR) *</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Amount (PKR) *</label>
                 <input
                   type="number"
                   required
@@ -1582,7 +1582,7 @@ export function SuppliersView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Date *</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Date *</label>
                 <input
                   type="date"
                   required
@@ -1595,7 +1595,7 @@ export function SuppliersView({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Method</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Method</label>
                 <select
                   value={payMethod}
                   onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
@@ -1609,7 +1609,7 @@ export function SuppliersView({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Reference</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Reference</label>
                 <input
                   type="text"
                   maxLength={LIMITS.referenceNumberMax}
@@ -1621,7 +1621,7 @@ export function SuppliersView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">Notes</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Notes</label>
               <input
                 type="text"
                 maxLength={LIMITS.notesMax}
@@ -1633,7 +1633,7 @@ export function SuppliersView({
             </div>
 
             {paymentFormError && (
-              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2">
+              <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-3.5 py-2">
                 {paymentFormError}
               </p>
             )}

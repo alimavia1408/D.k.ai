@@ -64,13 +64,21 @@ export async function startEmbeddedServer(options: {
 
     // Local-only API routes backed by encrypted SQLite + Argon2id + audit logs + local llama.cpp
     if (urlPath.startsWith('/api/')) {
-      const handled = await handleLocalApiRequest(req, res, urlPath, {
-        store: options.store,
-        isDesktop: true,
-        appVersion: options.appVersion ?? '1.0.0',
-        aiEngine: options.aiEngine,
-      });
-      if (handled) return;
+      try {
+        const handled = await handleLocalApiRequest(req, res, urlPath, {
+          store: options.store,
+          isDesktop: true,
+          appVersion: options.appVersion ?? '1.0.0',
+          aiEngine: options.aiEngine,
+        });
+        if (handled) return;
+      } catch {
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'Local server error.' }));
+        }
+        return;
+      }
     }
 
     // Serve bundled static assets strictly confined within distRoot
@@ -102,12 +110,23 @@ export async function startEmbeddedServer(options: {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const relativeNorm = path.relative(distRoot, filePath).replace(/\\/g, '/');
+    const isHashedAsset = relativeNorm.startsWith('assets/');
+    const isUnversionedShell =
+      ext === '.html' || ext === '.webmanifest' || relativeNorm === 'sw.js' || relativeNorm === 'theme-init.js';
     const headers: Record<string, string> = {
       'Content-Type': contentType,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'no-referrer',
-      'Cache-Control': ext === '.html' ? 'no-store' : 'public, max-age=31536000, immutable',
+      'Cache-Control':
+        ext === '.html'
+          ? 'no-store'
+          : isHashedAsset
+            ? 'public, max-age=31536000, immutable'
+            : isUnversionedShell
+              ? 'no-cache'
+              : 'public, max-age=86400',
     };
     if (ext === '.html') {
       headers['Content-Security-Policy'] = OFFLINE_CSP_HEADER;

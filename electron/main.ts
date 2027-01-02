@@ -33,13 +33,23 @@ let llamaEngine: LlamaEngineManager | null = null;
 let embeddedServer: EmbeddedServerHandle | null = null;
 let autoBackupTimer: ReturnType<typeof setInterval> | null = null;
 let appOrigin = '';
+let isQuitting = false;
 
 const MAX_BACKUP_FILE_BYTES = 64 * 1024 * 1024; // 64 MB safety cap
 const ALLOWED_BACKUP_EXTS = new Set(['.dkbak', '.json']);
 
+function isSameOrigin(targetUrl: string, expectedOrigin: string): boolean {
+  if (!expectedOrigin || !targetUrl) return false;
+  try {
+    return new URL(targetUrl).origin === expectedOrigin;
+  } catch {
+    return false;
+  }
+}
+
 function assertTrustedSender(event: IpcMainInvokeEvent): void {
   const frameUrl = event.senderFrame?.url || '';
-  if (!appOrigin || !frameUrl.startsWith(appOrigin)) {
+  if (!isSameOrigin(frameUrl, appOrigin)) {
     throw new Error('Unauthorized IPC sender origin.');
   }
 }
@@ -570,7 +580,7 @@ async function createMainWindow(): Promise<void> {
   // Allow ONLY camera (barcode/QR scanner) & sanitized clipboard write on the loopback app origin
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
     const reqUrl = webContents.getURL() || '';
-    const isOwnOrigin = appOrigin && reqUrl.startsWith(appOrigin);
+    const isOwnOrigin = isSameOrigin(reqUrl, appOrigin);
     if (isOwnOrigin && (permission === 'media' || permission === 'clipboard-sanitized-write')) {
       callback(true);
       return;
@@ -582,7 +592,7 @@ async function createMainWindow(): Promise<void> {
   session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
     const url = details.url;
     if (
-      url.startsWith(appOrigin) ||
+      isSameOrigin(url, appOrigin) ||
       url.startsWith('data:') ||
       url.startsWith('blob:') ||
       url.startsWith('devtools:')
@@ -598,7 +608,7 @@ async function createMainWindow(): Promise<void> {
 
   // Prevent navigation away from the local DukaanAI app origin
   mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
-    if (appOrigin && targetUrl.startsWith(appOrigin)) return;
+    if (isSameOrigin(targetUrl, appOrigin)) return;
     event.preventDefault();
   });
 
@@ -693,25 +703,34 @@ if (!gotSingleInstanceLock) {
     });
   });
 
-  app.on('before-quit', async () => {
-    if (autoBackupTimer) {
-      clearInterval(autoBackupTimer);
-      autoBackupTimer = null;
-    }
-    if (llamaEngine) {
-      const eng = llamaEngine;
-      llamaEngine = null;
-      await eng.unload('Application exiting.');
-    }
-    if (sqliteStore) {
-      sqliteStore.close();
-      sqliteStore = null;
-    }
-    if (embeddedServer) {
-      const srv = embeddedServer;
-      embeddedServer = null;
-      await srv.close();
-    }
+  app.on('before-quit', (event) => {
+    if (isQuitting) return;
+    event.preventDefault();
+    isQuitting = true;
+    void (async () => {
+      try {
+        if (autoBackupTimer) {
+          clearInterval(autoBackupTimer);
+          autoBackupTimer = null;
+        }
+        if (llamaEngine) {
+          const eng = llamaEngine;
+          llamaEngine = null;
+          await eng.unload('Application exiting.');
+        }
+        if (sqliteStore) {
+          sqliteStore.close();
+          sqliteStore = null;
+        }
+        if (embeddedServer) {
+          const srv = embeddedServer;
+          embeddedServer = null;
+          await srv.close();
+        }
+      } finally {
+        app.quit();
+      }
+    })();
   });
 
   app.on('window-all-closed', () => {

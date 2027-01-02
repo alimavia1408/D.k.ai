@@ -122,38 +122,38 @@ export function InventoryView({
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">Stock control</p>
-        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+        <p className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">Stock control</p>
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100">
           Inventory
         </h1>
-        <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+        <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
           Monitor live stock levels, restock items, and inspect the immutable movement history.
         </p>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] transition-all">
-          <p className="text-xs font-medium text-[#475569]">Units in stock</p>
-          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-[#0F172A] tabular-nums">
+        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] dark:hover:border-slate-600 transition-all">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Units in stock</p>
+          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
             {summary.totalUnits.toLocaleString('en-PK')}
           </p>
         </div>
-        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] transition-all">
-          <p className="text-xs font-medium text-[#475569]">Stock value (cost)</p>
-          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-[#2563EB] tabular-nums truncate">
+        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] dark:hover:border-slate-600 transition-all">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Stock value (cost)</p>
+          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums truncate">
             {formatPkr(summary.totalValue)}
           </p>
         </div>
-        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] transition-all">
-          <p className="text-xs font-medium text-[#475569]">Low-stock alerts</p>
-          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-amber-700 tabular-nums">
+        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] dark:hover:border-slate-600 transition-all">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Low-stock alerts</p>
+          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
             {summary.lowCount}
           </p>
         </div>
-        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] transition-all">
-          <p className="text-xs font-medium text-[#475569]">Out of stock</p>
-          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-rose-700 tabular-nums">
+        <div className="arctic-card rounded-2xl p-5 hover:border-[#CBD5E1] dark:hover:border-slate-600 transition-all">
+          <p className="text-xs font-medium text-[#475569] dark:text-slate-300">Out of stock</p>
+          <p className="mt-2 font-mono text-xl sm:text-2xl font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
             {summary.outCount}
           </p>
         </div>
@@ -161,7 +161,7 @@ export function InventoryView({
 
       {/* Filter Bar */}
       <div className="arctic-card rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl self-start">
+        <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl self-start">
           {(
             [
               ['all', 'All items'],
@@ -175,8 +175,8 @@ export function InventoryView({
               onClick={() => setFilterMode(key)}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-all whitespace-nowrap ${
                 filterMode === key
-                  ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               {label}
@@ -184,7 +184,7 @@ export function InventoryView({
           ))}
         </div>
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -197,21 +197,21 @@ export function InventoryView({
 
       {/* Stock levels table */}
       <div className="arctic-card rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
-          <h2 className="font-display text-base font-semibold text-[#0F172A]">Available stock</h2>
-          <span className="text-xs text-[#64748B]">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-between">
+          <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">Available stock</h2>
+          <span className="text-xs text-[#64748B] dark:text-slate-400">
             Negative stock: {profile?.allowNegativeStock ? 'Allowed' : 'Blocked'}
           </span>
         </div>
         {filteredProducts.length === 0 ? (
-          <div className="py-12 px-6 text-center text-sm text-[#64748B]">
+          <div className="py-12 px-6 text-center text-sm text-[#64748B] dark:text-slate-400">
             No products match this filter.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#475569] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 text-xs font-semibold text-[#475569] dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0F172A]">
                   <th className="py-3 px-5">Product</th>
                   <th className="py-3 px-4">SKU</th>
                   <th className="py-3 px-4 text-right">Available</th>
@@ -220,31 +220,31 @@ export function InventoryView({
                   <th className="py-3 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-sm">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-sm">
                 {filteredProducts.map((p) => {
                   const isOut = p.quantity <= 0;
                   const isLow = !isOut && p.quantity <= p.lowStockThreshold;
                   return (
-                    <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="py-3.5 px-5 font-medium text-[#0F172A]">{p.name}</td>
-                      <td className="py-3.5 px-4 font-mono text-xs text-[#64748B]">{p.sku}</td>
-                      <td className="py-3.5 px-4 text-right font-mono font-semibold text-[#0F172A] tabular-nums">
+                    <tr key={p.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors">
+                      <td className="py-3.5 px-5 font-medium text-[#0F172A] dark:text-slate-100">{p.name}</td>
+                      <td className="py-3.5 px-4 font-mono text-xs text-[#64748B] dark:text-slate-400">{p.sku}</td>
+                      <td className="py-3.5 px-4 text-right font-mono font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
                         {p.quantity}
                       </td>
-                      <td className="py-3.5 px-4 text-right font-mono text-xs text-[#64748B] tabular-nums">
+                      <td className="py-3.5 px-4 text-right font-mono text-xs text-[#64748B] dark:text-slate-400 tabular-nums">
                         {p.lowStockThreshold}
                       </td>
                       <td className="py-3.5 px-4 text-xs font-medium whitespace-nowrap">
                         {isOut ? (
-                          <span className="inline-flex items-center gap-1 text-rose-700">
+                          <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-300">
                             <AlertTriangle className="w-3.5 h-3.5" /> Out of stock
                           </span>
                         ) : isLow ? (
-                          <span className="inline-flex items-center gap-1 text-amber-700">
+                          <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
                             <AlertTriangle className="w-3.5 h-3.5" /> Low stock
                           </span>
                         ) : (
-                          <span className="text-emerald-700">In stock</span>
+                          <span className="text-emerald-700 dark:text-emerald-300">In stock</span>
                         )}
                       </td>
                       <td className="py-3.5 px-5 text-right whitespace-nowrap">
@@ -252,7 +252,7 @@ export function InventoryView({
                           <button
                             type="button"
                             onClick={() => openAdjust(p, 'restock')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#1D4ED8] dark:text-blue-400 bg-[#EFF6FF] dark:bg-blue-500/15 hover:bg-[#DBEAFE] border border-[#BFDBFE] dark:border-blue-500/35 rounded-lg transition-colors"
                           >
                             <PackagePlus className="w-3.5 h-3.5" />
                             Restock
@@ -278,12 +278,12 @@ export function InventoryView({
 
       {/* Movement History */}
       <div className="arctic-card rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#0F172A]">
+            <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
               Inventory movement history
             </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               Immutable audit log of sales, purchases, restocks, returns, and adjustments.
             </p>
           </div>
@@ -302,14 +302,14 @@ export function InventoryView({
         </div>
 
         {filteredMovements.length === 0 ? (
-          <div className="py-10 px-6 text-center text-sm text-[#64748B]">
+          <div className="py-10 px-6 text-center text-sm text-[#64748B] dark:text-slate-400">
             No stock movements recorded yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#475569] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 text-xs font-semibold text-[#475569] dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0F172A]">
                   <th className="py-3 px-5">Product</th>
                   <th className="py-3 px-4">Type</th>
                   <th className="py-3 px-4 text-right">Change</th>
@@ -317,29 +317,29 @@ export function InventoryView({
                   <th className="py-3 px-5">Reference / Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-sm">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-sm">
                 {filteredMovements.slice(0, 60).map((m) => (
-                  <tr key={m.id} className="hover:bg-[#F8FAFC] transition-colors">
+                  <tr key={m.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors">
                     <td className="py-3 px-5">
-                      <p className="font-medium text-[#0F172A]">{m.productName}</p>
-                      <p className="font-mono text-[11px] text-[#64748B]">{m.sku}</p>
+                      <p className="font-medium text-[#0F172A] dark:text-slate-100">{m.productName}</p>
+                      <p className="font-mono text-[11px] text-[#64748B] dark:text-slate-400">{m.sku}</p>
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#475569] whitespace-nowrap">
+                    <td className="py-3 px-4 text-xs text-[#475569] dark:text-slate-300 whitespace-nowrap">
                       {CHANGE_TYPE_LABELS[m.changeType]}
                     </td>
                     <td
                       className={`py-3 px-4 text-right font-mono font-semibold whitespace-nowrap tabular-nums ${
-                        m.quantityChange >= 0 ? 'text-emerald-700' : 'text-rose-700'
+                        m.quantityChange >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
                       }`}
                     >
                       {m.quantityChange >= 0 ? '+' : ''}
                       {m.quantityChange}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-xs text-[#64748B] whitespace-nowrap tabular-nums">
+                    <td className="py-3 px-4 text-right font-mono text-xs text-[#64748B] dark:text-slate-400 whitespace-nowrap tabular-nums">
                       {m.previousQuantity} → {m.newQuantity}
                     </td>
-                    <td className="py-3 px-5 text-xs text-[#64748B]">
-                      <span className="font-mono text-[#1E293B]">{m.referenceId || '—'}</span>
+                    <td className="py-3 px-5 text-xs text-[#64748B] dark:text-slate-400">
+                      <span className="font-mono text-[#1E293B] dark:text-slate-100">{m.referenceId || '—'}</span>
                       {m.note ? ` · ${m.note}` : ''}
                     </td>
                   </tr>
@@ -361,12 +361,12 @@ export function InventoryView({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md arctic-card rounded-2xl p-6 space-y-5 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-700/80 pb-3">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#0F172A]">
+                <h2 className="font-display text-lg font-semibold text-[#0F172A] dark:text-slate-100">
                   {adjustType === 'restock' ? 'Restock Item' : 'Adjust Stock'}
                 </h2>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                   {adjustTarget.name} (Current: {adjustTarget.quantity})
                 </p>
               </div>
@@ -374,13 +374,13 @@ export function InventoryView({
                 type="button"
                 onClick={() => setAdjustTarget(null)}
                 aria-label="Close stock adjustment modal"
-                className="p-2 text-[#64748B] hover:text-[#0F172A] rounded-lg hover:bg-[#F1F5F9] transition-colors"
+                className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl">
               {(['restock', 'adjustment', 'return'] as const).map((t) => (
                 <button
                   key={t}
@@ -388,8 +388,8 @@ export function InventoryView({
                   onClick={() => setAdjustType(t)}
                   className={`py-2 text-xs font-medium rounded-lg capitalize transition-all ${
                     adjustType === t
-                      ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                      : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   {t}
@@ -398,7 +398,7 @@ export function InventoryView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 {adjustType === 'adjustment'
                   ? 'Quantity change (use negative to subtract, e.g. -2)'
                   : 'Units to add'}
@@ -413,7 +413,7 @@ export function InventoryView({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 Reason / supplier note (optional)
               </label>
               <input
@@ -427,7 +427,7 @@ export function InventoryView({
             </div>
 
             {error && (
-              <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+              <p className="text-sm text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2.5">
                 {error}
               </p>
             )}

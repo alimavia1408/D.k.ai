@@ -42,15 +42,15 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center px-4 py-12">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] flex items-center justify-center px-4 py-12">
           <div className="max-w-md w-full arctic-card rounded-2xl p-8 text-center">
-            <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto mb-4">
+            <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h1 className="font-display text-xl font-semibold text-[#0F172A] mb-2">
+            <h1 className="font-display text-xl font-semibold text-[#0F172A] dark:text-white mb-2">
               Unable to load DukaanAI
             </h1>
-            <p className="text-sm text-[#64748B] leading-relaxed mb-6">{this.state.message}</p>
+            <p className="text-sm text-[#64748B] dark:text-slate-400 leading-relaxed mb-6">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}

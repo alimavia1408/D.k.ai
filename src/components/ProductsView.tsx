@@ -281,11 +281,11 @@ export function ProductsView({
     <div className="space-y-4">
       <div className={`${labelProduct ? 'no-print ' : ''}flex flex-col sm:flex-row sm:items-end justify-between gap-3`}>
         <div>
-          <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">Catalog</p>
-          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+          <p className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">Catalog</p>
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100">
             Products
           </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
             Manage SKUs, retail barcodes, internal QR codes, and PKR margins.
           </p>
         </div>
@@ -302,37 +302,37 @@ export function ProductsView({
       {/* Desktop 4-column Catalog KPI Strip */}
       <div className={`${labelProduct ? 'no-print ' : ''}grid grid-cols-2 lg:grid-cols-4 gap-3.5`}>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Total products</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Total products</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
             {catalogStats.totalProducts}
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Units in stock</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Units in stock</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
             {catalogStats.totalUnits.toLocaleString('en-PK')}
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Low / out of stock</p>
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Low / out of stock</p>
           <p
             className={`mt-1 font-mono text-xl font-semibold tabular-nums ${
-              catalogStats.lowStock > 0 ? 'text-amber-700' : 'text-emerald-700'
+              catalogStats.lowStock > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'
             }`}
           >
             {catalogStats.lowStock}
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Inventory value (cost)</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-[#2563EB] tabular-nums whitespace-nowrap">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Inventory value (cost)</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums whitespace-nowrap">
             {formatPkr(catalogStats.costValue)}
           </p>
         </div>
       </div>
 
       {actionError && (
-        <div className="no-print flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-800">
+        <div className="no-print flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300">
           <span>{actionError}</span>
           <button
             type="button"
@@ -347,7 +347,7 @@ export function ProductsView({
       {/* Filters */}
       <div className={`${labelProduct ? 'no-print ' : ''}arctic-card rounded-2xl p-3 flex flex-col sm:flex-row gap-3`}>
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -374,10 +374,10 @@ export function ProductsView({
       <div className={`${labelProduct ? 'no-print ' : ''}arctic-card rounded-2xl overflow-hidden`}>
         {filtered.length === 0 ? (
           <div className="py-16 px-6 text-center">
-            <p className="text-base font-medium text-[#0F172A]">
+            <p className="text-base font-medium text-[#0F172A] dark:text-slate-100">
               {products.length === 0 ? 'No products in your catalog yet' : 'No matching products'}
             </p>
-            <p className="text-sm text-[#64748B] mt-1.5 max-w-md mx-auto">
+            <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1.5 max-w-md mx-auto">
               {products.length === 0
                 ? (() => {
                     const examples: Record<BusinessType, string> = {
@@ -408,7 +408,7 @@ export function ProductsView({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-xs font-semibold text-[#475569] bg-[#F8FAFC]">
+                <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 text-xs font-semibold text-[#475569] dark:text-slate-300 bg-[#F8FAFC] dark:bg-[#0F172A]">
                   <th className="py-2.5 px-4">Product</th>
                   <th className="py-2.5 px-4">SKU / Barcode</th>
                   <th className="py-2.5 px-4 text-right">Cost</th>
@@ -417,12 +417,12 @@ export function ProductsView({
                   <th className="py-2.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-sm">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-sm">
                 {filtered.map((p) => {
                   const isLow = p.quantity <= p.lowStockThreshold;
                   const margin = p.sellingPricePkr - p.purchasePricePkr;
                   return (
-                    <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
+                    <tr key={p.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors">
                       <td className="py-2.5 px-4">
                         <div className="flex items-center gap-3 min-w-[200px]">
                           {p.imageUrl && isSafeHttpUrl(p.imageUrl) ? (
@@ -430,16 +430,16 @@ export function ProductsView({
                               src={p.imageUrl}
                               alt={p.name}
                               referrerPolicy="no-referrer"
-                              className="w-9 h-9 rounded-lg object-cover border border-[#E2E8F0] shrink-0 bg-[#F1F5F9]"
+                              className="w-9 h-9 rounded-lg object-cover border border-[#E2E8F0] dark:border-slate-700/80 shrink-0 bg-[#F1F5F9] dark:bg-slate-800/80"
                             />
                           ) : (
-                            <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center text-xs font-display font-bold text-[#2563EB] shrink-0">
+                            <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#DBEAFE] dark:border-blue-500/30 flex items-center justify-center text-xs font-display font-bold text-[#2563EB] dark:text-blue-400 shrink-0">
                               {p.name.slice(0, 2).toUpperCase()}
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-[#0F172A] truncate">{p.name}</p>
-                            <p className="text-xs text-[#64748B] truncate tabular-nums">
+                            <p className="font-medium text-[#0F172A] dark:text-slate-100 truncate">{p.name}</p>
+                            <p className="text-xs text-[#64748B] dark:text-slate-400 truncate tabular-nums">
                               {p.category} · Margin {formatPkr(margin)}
                             </p>
                             {p.description && (
@@ -450,14 +450,14 @@ export function ProductsView({
                           </div>
                         </div>
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-xs text-[#1E293B] whitespace-nowrap">
+                      <td className="py-2.5 px-4 font-mono text-xs text-[#1E293B] dark:text-slate-100 whitespace-nowrap">
                         <p>{p.sku}</p>
-                        <p className="text-[#64748B] mt-0.5">{p.barcode || 'No retail barcode'}</p>
+                        <p className="text-[#64748B] dark:text-slate-400 mt-0.5">{p.barcode || 'No retail barcode'}</p>
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono text-xs text-[#64748B] whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-4 text-right font-mono text-xs text-[#64748B] dark:text-slate-400 whitespace-nowrap tabular-nums">
                         {formatPkr(p.purchasePricePkr)}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#2563EB] whitespace-nowrap tabular-nums">
+                      <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#2563EB] dark:text-blue-400 whitespace-nowrap tabular-nums">
                         {formatPkr(p.sellingPricePkr)}
                       </td>
                       <td className="py-2.5 px-4 text-right font-mono whitespace-nowrap tabular-nums">
@@ -472,7 +472,7 @@ export function ProductsView({
                         >
                           {p.quantity}
                         </span>
-                        <span className="text-[11px] text-[#64748B] block">
+                        <span className="text-[11px] text-[#64748B] dark:text-slate-400 block">
                           min {p.lowStockThreshold}
                         </span>
                       </td>
@@ -482,7 +482,7 @@ export function ProductsView({
                             type="button"
                             onClick={() => setLabelProduct(p)}
                             title="View QR code & barcode labels"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#1D4ED8] dark:text-blue-400 bg-[#EFF6FF] dark:bg-blue-500/15 hover:bg-[#DBEAFE] border border-[#BFDBFE] dark:border-blue-500/35 rounded-lg transition-colors"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                             Labels
@@ -492,7 +492,7 @@ export function ProductsView({
                             onClick={() => openStockUpdate(p)}
                             title="Quick update stock quantity"
                             aria-label={`Update stock for ${p.name}`}
-                            className="p-2 text-[#64748B] hover:text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg transition-colors"
+                            className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#2563EB] hover:bg-[#EFF6FF] rounded-lg transition-colors"
                           >
                             <Package className="w-4 h-4" />
                           </button>
@@ -500,7 +500,7 @@ export function ProductsView({
                             type="button"
                             onClick={() => openEdit(p)}
                             aria-label={`Edit ${p.name}`}
-                            className="p-2 text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] rounded-lg transition-colors"
+                            className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80 rounded-lg transition-colors"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
@@ -509,7 +509,7 @@ export function ProductsView({
                             onClick={() => setDeleteTarget(p)}
                             disabled={deletingId === p.id}
                             aria-label={`Delete ${p.name}`}
-                            className="p-2 text-[#64748B] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                            className="p-2 text-[#64748B] dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/20 rounded-lg transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -535,12 +535,12 @@ export function ProductsView({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xl max-h-[90vh] overflow-y-auto arctic-card rounded-2xl p-6 space-y-5 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-4">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-700/80 pb-4">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#0F172A]">
+                <h2 className="font-display text-lg font-semibold text-[#0F172A] dark:text-slate-100">
                   {editing ? 'Edit Product' : 'Add New Product'}
                 </h2>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                   A unique internal QR code is generated automatically.
                 </p>
               </div>
@@ -548,7 +548,7 @@ export function ProductsView({
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close product modal"
-                className="p-2 text-[#64748B] hover:text-[#0F172A] rounded-lg hover:bg-[#F1F5F9] transition-colors"
+                className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -556,7 +556,7 @@ export function ProductsView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Product name
                 </label>
                 <input
@@ -571,7 +571,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   SKU (auto-generated if empty)
                 </label>
                 <input
@@ -585,7 +585,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Retail barcode (EAN-13 / Code-128)
                 </label>
                 <input
@@ -599,7 +599,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">Category</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">Category</label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -614,7 +614,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Low-stock threshold
                 </label>
                 <input
@@ -628,7 +628,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Purchase price (PKR)
                 </label>
                 <input
@@ -645,7 +645,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Selling price (PKR)
                 </label>
                 <input
@@ -662,7 +662,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   {editing ? 'Current quantity' : 'Opening stock quantity'}
                 </label>
                 <input
@@ -677,7 +677,7 @@ export function ProductsView({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Image URL (optional)
                 </label>
                 <input
@@ -691,7 +691,7 @@ export function ProductsView({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Product description (optional)
                 </label>
                 <textarea
@@ -706,7 +706,7 @@ export function ProductsView({
             </div>
 
             {error && (
-              <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+              <p className="text-sm text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2.5">
                 {error}
               </p>
             )}
@@ -743,10 +743,10 @@ export function ProductsView({
           >
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#0F172A]">
+                <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                   Update Stock Quantity
                 </h2>
-                <p className="text-xs text-[#64748B] mt-0.5 truncate max-w-[260px]">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 truncate max-w-[260px]">
                   {stockTarget.name}
                 </p>
               </div>
@@ -755,13 +755,13 @@ export function ProductsView({
                 disabled={stockSaving}
                 onClick={() => setStockTarget(null)}
                 aria-label="Close stock modal"
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 Available stock quantity (was {stockTarget.quantity})
               </label>
               <input
@@ -775,7 +775,7 @@ export function ProductsView({
               />
             </div>
             {stockError && (
-              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-3 py-2">
                 {stockError}
               </p>
             )}
@@ -810,12 +810,12 @@ export function ProductsView({
             className="w-full max-w-md arctic-card rounded-2xl p-6 space-y-4 shadow-2xl"
           >
             <div>
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
                 Delete Product?
               </h2>
-              <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1.5 leading-relaxed">
                 Are you sure you want to delete{' '}
-                <strong className="text-[#0F172A]">{deleteTarget.name}</strong>? It will be removed
+                <strong className="text-[#0F172A] dark:text-slate-100">{deleteTarget.name}</strong>? It will be removed
                 from future POS sales, while all historical invoices and receipts will remain safely
                 preserved.
               </p>

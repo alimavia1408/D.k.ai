@@ -116,8 +116,8 @@ export function SecurityDashboardView({
     return (
       <div className="max-w-xl mx-auto mt-10 arctic-card rounded-2xl p-6 text-center space-y-2">
         <ShieldAlert className="w-8 h-8 text-rose-600 mx-auto" />
-        <h2 className="font-display text-lg font-bold text-[#0F172A]">Owner Access Required</h2>
-        <p className="text-sm text-[#64748B]">
+        <h2 className="font-display text-lg font-bold text-[#0F172A] dark:text-slate-100">Owner Access Required</h2>
+        <p className="text-sm text-[#64748B] dark:text-slate-400">
           Only the shop owner can view audit logs, manage encryption &amp; backup settings, or
           unlock accounts.
         </p>
@@ -329,11 +329,11 @@ export function SecurityDashboardView({
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[#0F172A] flex items-center gap-2.5">
-            <ShieldCheck className="w-6 h-6 text-[#2563EB]" />
+          <h1 className="font-display text-2xl font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2.5">
+            <ShieldCheck className="w-6 h-6 text-[#2563EB] dark:text-blue-400" />
             Offline Security Dashboard
           </h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <p className="text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
             100% local encryption, Argon2id accounts, brute-force lockouts, hash-chained audit logs,
             and encrypted backups. Zero cloud uploads.
           </p>
@@ -359,21 +359,21 @@ export function SecurityDashboardView({
       </div>
 
       {notice && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs text-emerald-900 flex items-start gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 px-4 py-3 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700 dark:text-emerald-300" />
           <span>{notice}</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700" />
+        <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 px-4 py-3 text-xs text-rose-800 dark:text-rose-300 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-300" />
           <span>{error}</span>
         </div>
       )}
 
       {loading && !overview ? (
-        <div className="arctic-card rounded-2xl p-8 text-center text-sm text-[#64748B]">
+        <div className="arctic-card rounded-2xl p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
           Loading local security diagnostics...
         </div>
       ) : (
@@ -381,56 +381,56 @@ export function SecurityDashboardView({
           {/* Status KPI Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="arctic-card rounded-2xl p-4 space-y-1">
-              <p className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#2563EB]" />
+              <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
                 Database Encryption
               </p>
-              <p className="text-base font-bold text-[#0F172A]">
+              <p className="text-base font-bold text-[#0F172A] dark:text-slate-100">
                 {overview?.integrity.encryption.algorithm || 'AES-256-GCM'}
               </p>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {KEY_SOURCE_LABELS[overview?.integrity.encryption.keySource || ''] ||
                   'Protected Local Key'}
               </p>
             </div>
 
             <div className="arctic-card rounded-2xl p-4 space-y-1">
-              <p className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
+              <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5 text-emerald-600" />
                 DB &amp; Audit Integrity
               </p>
               <p
                 className={`text-base font-bold ${
-                  overview?.integrity.ok && chainValid ? 'text-emerald-700' : 'text-rose-700'
+                  overview?.integrity.ok && chainValid ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
                 }`}
               >
                 {overview?.integrity.ok && chainValid ? 'Verified OK' : 'Action Required'}
               </p>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {overview?.integrity.auditCheckedCount ?? 0} hash-chained log entries
               </p>
             </div>
 
             <div className="arctic-card rounded-2xl p-4 space-y-1">
-              <p className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
+              <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                 Failed Logins (24h)
               </p>
-              <p className="font-mono text-xl font-bold text-[#0F172A] tabular-nums">
+              <p className="font-mono text-xl font-bold text-[#0F172A] dark:text-slate-100 tabular-nums">
                 {overview?.metrics.failedLogins24h ?? 0}
               </p>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {overview?.metrics.lockedAccounts ?? 0} account(s) currently locked
               </p>
             </div>
 
             <div className="arctic-card rounded-2xl p-4 space-y-1">
-              <p className="text-[11px] font-medium text-[#64748B] flex items-center gap-1.5">
+              <p className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
                 Password Hashing
               </p>
-              <p className="text-base font-bold text-[#0F172A]">Argon2id</p>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-base font-bold text-[#0F172A] dark:text-slate-100">Argon2id</p>
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 {overview?.metrics.activeAccounts ?? 0} active local account(s)
               </p>
             </div>
@@ -439,13 +439,13 @@ export function SecurityDashboardView({
           {/* Account Lockouts + Change Owner Password */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-7 arctic-card rounded-2xl p-5 space-y-4">
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                 Account Security &amp; Lockouts
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] text-left text-[#64748B]">
+                    <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 text-left text-[#64748B] dark:text-slate-400">
                       <th className="py-2 pr-3 font-semibold">User</th>
                       <th className="py-2 px-3 font-semibold">Role</th>
                       <th className="py-2 px-3 font-semibold">Status</th>
@@ -453,33 +453,33 @@ export function SecurityDashboardView({
                       <th className="py-2 pl-3 font-semibold text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-[#F1F5F9] dark:divide-slate-800">
                     {(overview?.users ?? []).map((u) => {
                       const isLocked =
                         Boolean(u.lockedUntilIso) && Date.parse(u.lockedUntilIso!) > Date.now();
                       return (
                         <tr key={u.id}>
                           <td className="py-2.5 pr-3">
-                            <p className="font-semibold text-[#0F172A]">{u.name}</p>
-                            <p className="font-mono text-[11px] text-[#64748B]">{u.username}</p>
+                            <p className="font-semibold text-[#0F172A] dark:text-slate-100">{u.name}</p>
+                            <p className="font-mono text-[11px] text-[#64748B] dark:text-slate-400">{u.username}</p>
                           </td>
-                          <td className="py-2.5 px-3 capitalize text-[#334155]">{u.role}</td>
+                          <td className="py-2.5 px-3 capitalize text-[#334155] dark:text-slate-200">{u.role}</td>
                           <td className="py-2.5 px-3">
                             {isLocked ? (
-                              <span className="inline-block px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold text-[11px]">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 font-semibold text-[11px]">
                                 Locked
                               </span>
                             ) : u.active ? (
-                              <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold text-[11px]">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-semibold text-[11px]">
                                 Active
                               </span>
                             ) : (
-                              <span className="inline-block px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-semibold text-[11px]">
+                              <span className="inline-block px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-[11px]">
                                 Disabled
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#334155]">
+                          <td className="py-2.5 px-3 font-mono tabular-nums text-[#334155] dark:text-slate-200">
                             {u.failedAttempts ?? 0}
                           </td>
                           <td className="py-2.5 pl-3 text-right">
@@ -488,7 +488,7 @@ export function SecurityDashboardView({
                                 type="button"
                                 disabled={busyAction === `unlock:${u.id}`}
                                 onClick={() => void handleUnlockUser(u.id, u.username)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] font-semibold text-[11px]"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFF6FF] dark:bg-blue-500/15 text-[#1D4ED8] dark:text-blue-400 hover:bg-[#DBEAFE] font-semibold text-[11px]"
                               >
                                 <Unlock className="w-3 h-3" />
                                 Unlock
@@ -507,10 +507,10 @@ export function SecurityDashboardView({
               onSubmit={handleChangePassword}
               className="lg:col-span-5 arctic-card rounded-2xl p-5 space-y-3"
             >
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                 Change Owner Password
               </h2>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 Re-hashes with Argon2id and invalidates any previously issued session tokens.
               </p>
               <input
@@ -553,12 +553,12 @@ export function SecurityDashboardView({
               onSubmit={handleSavePolicy}
               className="lg:col-span-6 arctic-card rounded-2xl p-5 space-y-4"
             >
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+              <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                 Security Policy &amp; Session Expiration
               </h2>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
-                  <span className="text-[#475569] font-medium">Max Failed Attempts</span>
+                  <span className="text-[#475569] dark:text-slate-300 font-medium">Max Failed Attempts</span>
                   <input
                     type="number"
                     min={3}
@@ -569,7 +569,7 @@ export function SecurityDashboardView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#475569] font-medium">Lockout Duration (min)</span>
+                  <span className="text-[#475569] dark:text-slate-300 font-medium">Lockout Duration (min)</span>
                   <input
                     type="number"
                     min={1}
@@ -580,7 +580,7 @@ export function SecurityDashboardView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#475569] font-medium">Idle Auto-Lock (min)</span>
+                  <span className="text-[#475569] dark:text-slate-300 font-medium">Idle Auto-Lock (min)</span>
                   <input
                     type="number"
                     min={5}
@@ -591,7 +591,7 @@ export function SecurityDashboardView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#475569] font-medium">Max Session Life (hrs)</span>
+                  <span className="text-[#475569] dark:text-slate-300 font-medium">Max Session Life (hrs)</span>
                   <input
                     type="number"
                     min={1}
@@ -602,7 +602,7 @@ export function SecurityDashboardView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#475569] font-medium">Auto-Backup Every (hrs)</span>
+                  <span className="text-[#475569] dark:text-slate-300 font-medium">Auto-Backup Every (hrs)</span>
                   <input
                     type="number"
                     min={1}
@@ -613,7 +613,7 @@ export function SecurityDashboardView({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-[#475569] font-medium">Backup Copies Kept</span>
+                  <span className="text-[#475569] dark:text-slate-300 font-medium">Backup Copies Kept</span>
                   <input
                     type="number"
                     min={2}
@@ -624,7 +624,7 @@ export function SecurityDashboardView({
                   />
                 </label>
               </div>
-              <label className="flex items-center gap-2 text-xs text-[#334155]">
+              <label className="flex items-center gap-2 text-xs text-[#334155] dark:text-slate-200">
                 <input
                   type="checkbox"
                   checked={autoBackupEnabled}
@@ -644,17 +644,17 @@ export function SecurityDashboardView({
 
             <div className="lg:col-span-6 arctic-card rounded-2xl p-5 space-y-4">
               <div>
-                <h2 className="font-display text-sm font-bold text-[#0F172A]">
+                <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                   Encrypted Offline Backups (.dkbak)
                 </h2>
-                <p className="text-[11px] text-[#64748B] mt-0.5">
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
                   Encrypted with Argon2id + AES-256-GCM + SHA-256 checksum. Stored strictly on your
                   computer — never uploaded anywhere.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <label className="block text-[11px] font-semibold text-[#334155]">
+                <label className="block text-[11px] font-semibold text-[#334155] dark:text-slate-200">
                   Export Manual Encrypted Backup
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -677,8 +677,8 @@ export function SecurityDashboardView({
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
-                <label className="block text-[11px] font-semibold text-[#334155]">
+              <div className="space-y-2 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
+                <label className="block text-[11px] font-semibold text-[#334155] dark:text-slate-200">
                   Restore Encrypted Backup
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -725,7 +725,7 @@ export function SecurityDashboardView({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E2E8F0] flex flex-wrap gap-2">
+              <div className="pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80 flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={busyAction === 'pickdir'}
@@ -746,12 +746,12 @@ export function SecurityDashboardView({
                 </button>
               </div>
               {overview?.policy.autoBackupDir && (
-                <p className="text-[11px] font-mono text-[#64748B] truncate">
+                <p className="text-[11px] font-mono text-[#64748B] dark:text-slate-400 truncate">
                   Folder: {overview.policy.autoBackupDir}
                 </p>
               )}
               {overview?.policy.lastAutoBackupAtIso && (
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                   Last automatic backup:{' '}
                   {new Date(overview.policy.lastAutoBackupAtIso).toLocaleString()}
                 </p>
@@ -763,10 +763,10 @@ export function SecurityDashboardView({
           <div className="arctic-card rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-sm font-bold text-[#0F172A]">
+                <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                   Local Audit Log (Tamper-Evident)
                 </h2>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                   Append-only SHA-256 hash-chained log. Ordinary employees cannot view or alter
                   these records.
                 </p>
@@ -788,7 +788,7 @@ export function SecurityDashboardView({
 
             <div className="overflow-x-auto max-h-96 overflow-y-auto">
               <table className="w-full text-xs">
-                <thead className="sticky top-0 bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-[#64748B]">
+                <thead className="sticky top-0 bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-slate-700/80 text-left text-[#64748B] dark:text-slate-400">
                   <tr>
                     <th className="py-2 pr-3 font-semibold">Time</th>
                     <th className="py-2 px-3 font-semibold">Severity</th>
@@ -797,38 +797,38 @@ export function SecurityDashboardView({
                     <th className="py-2 pl-3 font-semibold">Hash</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
+                <tbody className="divide-y divide-[#F1F5F9] dark:divide-slate-800">
                   {filteredLogs.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-6 text-center text-[#64748B]">
+                      <td colSpan={5} className="py-6 text-center text-[#64748B] dark:text-slate-400">
                         No security events recorded for this filter yet.
                       </td>
                     </tr>
                   ) : (
                     filteredLogs.map((log) => (
                       <tr key={log.id}>
-                        <td className="py-2 pr-3 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                        <td className="py-2 pr-3 font-mono text-[11px] text-[#475569] dark:text-slate-300 whitespace-nowrap">
                           {new Date(log.createdAtIso).toLocaleString()}
                         </td>
                         <td className="py-2 px-3">
                           <span
                             className={`inline-block px-2 py-0.5 rounded-md font-semibold text-[10px] uppercase ${
                               log.severity === 'critical'
-                                ? 'bg-rose-100 text-rose-800'
+                                ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300'
                                 : log.severity === 'warning'
-                                  ? 'bg-amber-100 text-amber-800'
-                                  : 'bg-slate-100 text-slate-700'
+                                  ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
                             }`}
                           >
                             {log.severity}
                           </span>
                         </td>
                         <td className="py-2 px-3 whitespace-nowrap">
-                          <span className="font-semibold text-[#0F172A]">{log.actorUsername}</span>{' '}
-                          <span className="text-[10px] text-[#64748B]">({log.actorRole})</span>
+                          <span className="font-semibold text-[#0F172A] dark:text-slate-100">{log.actorUsername}</span>{' '}
+                          <span className="text-[10px] text-[#64748B] dark:text-slate-400">({log.actorRole})</span>
                         </td>
-                        <td className="py-2 px-3 text-[#1E293B]">{log.summary}</td>
-                        <td className="py-2 pl-3 font-mono text-[10px] text-[#64748B]">
+                        <td className="py-2 px-3 text-[#1E293B] dark:text-slate-100">{log.summary}</td>
+                        <td className="py-2 pl-3 font-mono text-[10px] text-[#64748B] dark:text-slate-400">
                           {log.entryHash.slice(0, 10)}
                         </td>
                       </tr>

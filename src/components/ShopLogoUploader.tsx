@@ -126,8 +126,8 @@ export function ShopLogoUploader({
       <div
         className={`flex flex-col sm:flex-row sm:items-center gap-4 ${
           compact
-            ? 'p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]'
-            : 'p-5 rounded-2xl bg-[#F8FAFC] border border-dashed border-[#CBD5E1]'
+            ? 'p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80'
+            : 'p-5 rounded-2xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-dashed border-[#CBD5E1] dark:border-slate-700'
         }`}
       >
         <div
@@ -148,10 +148,10 @@ export function ShopLogoUploader({
 
         <div className="flex-1 min-w-0 space-y-2">
           <div>
-            <p className="text-sm font-medium text-[#0F172A]">
+            <p className="text-sm font-medium text-[#0F172A] dark:text-slate-100">
               {hasValidLogo ? 'Shop logo ready' : 'Upload your shop logo'}
             </p>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               PNG, JPG, or WebP (max 2 MB). Resized automatically for fast loading and clean invoices.
             </p>
           </div>
@@ -170,7 +170,7 @@ export function ShopLogoUploader({
               onClick={() => inputRef.current?.click()}
               className="arctic-btn-secondary inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg disabled:opacity-60"
             >
-              <ImagePlus className="w-3.5 h-3.5 text-[#2563EB]" />
+              <ImagePlus className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
               {processing ? 'Processing...' : hasValidLogo ? 'Change logo' : 'Choose image'}
             </button>
             {hasValidLogo && (
@@ -181,7 +181,7 @@ export function ShopLogoUploader({
                   setError(null);
                   onChange('');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 rounded-lg border border-transparent hover:border-rose-200 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-500/20 rounded-lg border border-transparent hover:border-rose-200 transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remove
@@ -192,7 +192,7 @@ export function ShopLogoUploader({
       </div>
 
       {error && (
-        <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+        <p className="text-xs text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-lg px-3 py-2">
           {error}
         </p>
       )}

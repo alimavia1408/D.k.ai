@@ -150,12 +150,15 @@ export function computeBillTotals(params: {
   const toBePaidPaisa = totalPaisa;
 
   const trimmedReceived = params.amountReceivedRaw.trim();
+  const parsedReceived = Number(trimmedReceived);
   const receivedPaisa =
     params.mixedPaymentsTotalPkr !== undefined
       ? Math.max(0, toPaisa(params.mixedPaymentsTotalPkr))
       : trimmedReceived === ''
         ? toBePaidPaisa
-        : Math.max(0, toPaisa(Number(trimmedReceived)));
+        : Number.isFinite(parsedReceived)
+          ? Math.max(0, toPaisa(parsedReceived))
+          : 0;
 
   const changeDuePaisa = Math.max(0, receivedPaisa - toBePaidPaisa);
   const balanceDuePaisa = Math.max(0, toBePaidPaisa - receivedPaisa);

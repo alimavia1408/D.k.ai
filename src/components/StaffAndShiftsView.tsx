@@ -519,10 +519,10 @@ export function StaffAndShiftsView({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100">
             {isOwner ? 'Staff & Shift Management' : 'My Employee Dashboard'}
           </h1>
-          <p className="text-sm text-[#64748B] mt-0.5">
+          <p className="text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
             {isOwner
               ? 'Manage employee profiles, auto-assigned IDs, roles, shifts, sales performance, and audit history.'
               : 'View your personal sales, payment breakdown, duty shift status, and profile details.'}
@@ -578,8 +578,8 @@ export function StaffAndShiftsView({
         <div
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-700'
+              ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+              : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300'
           }`}
         >
           {feedback.type === 'success' ? (
@@ -607,57 +607,57 @@ export function StaffAndShiftsView({
                 activeShift ? 'bg-emerald-500' : 'bg-slate-300'
               }`}
             />
-            <span className="text-xs font-bold uppercase tracking-wide text-[#475569]">
+            <span className="text-xs font-bold uppercase tracking-wide text-[#475569] dark:text-slate-300">
               {activeShift ? 'Shift Active' : 'No Active Shift'}
             </span>
-            <span className="font-mono text-[11px] font-semibold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-1.5 py-0.5 rounded">
+            <span className="font-mono text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/35 px-1.5 py-0.5 rounded">
               {actorEmployeeCode}
             </span>
-            <span className="text-xs text-[#64748B]">
+            <span className="text-xs text-[#64748B] dark:text-slate-400">
               {actor.name} (@{actor.username})
             </span>
             {actor.shiftTiming && (
-              <span className="text-[11px] text-[#475569] inline-flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#64748B]" />
+              <span className="text-[11px] text-[#475569] dark:text-slate-300 inline-flex items-center gap-1">
+                <Clock className="w-3 h-3 text-[#64748B] dark:text-slate-400" />
                 {actor.shiftTiming}
               </span>
             )}
           </div>
           {activeShift && activeShiftLive ? (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-xs text-[#475569]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-xs text-[#475569] dark:text-slate-300">
               <span>
                 Started:{' '}
-                <strong className="font-mono text-[#0F172A]">
+                <strong className="font-mono text-[#0F172A] dark:text-slate-100">
                   {formatDateTimeShort(activeShift.loginTime)}
                 </strong>
               </span>
               <span>
                 Duration:{' '}
-                <strong className="font-mono text-[#0F172A]">
+                <strong className="font-mono text-[#0F172A] dark:text-slate-100">
                   {formatShiftDuration(activeShift.loginTime)}
                 </strong>
               </span>
               <span>
                 Bills:{' '}
-                <strong className="font-mono text-[#0F172A] tabular-nums">
+                <strong className="font-mono text-[#0F172A] dark:text-slate-100 tabular-nums">
                   {activeShiftLive.billsCount}
                 </strong>
               </span>
               <span>
                 Sales:{' '}
-                <strong className="font-mono text-[#2563EB] tabular-nums">
+                <strong className="font-mono text-[#2563EB] dark:text-blue-400 tabular-nums">
                   {formatPkr(activeShiftLive.salesTotalPkr)}
                 </strong>
               </span>
               <span>
                 Cash Collected:{' '}
-                <strong className="font-mono text-emerald-700 tabular-nums">
+                <strong className="font-mono text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {formatPkr(activeShiftLive.cashCollectedPkr)}
                 </strong>
               </span>
             </div>
           ) : (
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#64748B] dark:text-slate-400">
               Start your shift to track bills completed, sales totals, and drawer cash collected during duty.
             </p>
           )}
@@ -676,7 +676,7 @@ export function StaffAndShiftsView({
               type="button"
               disabled={busy}
               onClick={handleEndShiftClick}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/35 rounded-xl transition-colors disabled:opacity-60"
             >
               <Square className="w-3.5 h-3.5" />
               End Shift
@@ -685,7 +685,7 @@ export function StaffAndShiftsView({
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="opening-cash" className="text-xs text-[#64748B] whitespace-nowrap">
+              <label htmlFor="opening-cash" className="text-xs text-[#64748B] dark:text-slate-400 whitespace-nowrap">
                 Opening cash:
               </label>
               <input
@@ -711,7 +711,7 @@ export function StaffAndShiftsView({
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl w-fit">
+      <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl w-fit">
         {!isOwner && (
           <button
             type="button"
@@ -719,7 +719,7 @@ export function StaffAndShiftsView({
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               tab === 'dashboard'
                 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -733,7 +733,7 @@ export function StaffAndShiftsView({
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
               tab === 'staff'
                 ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -746,7 +746,7 @@ export function StaffAndShiftsView({
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
             tab === 'shifts'
               ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
@@ -760,7 +760,7 @@ export function StaffAndShiftsView({
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 tab === 'sales'
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -772,7 +772,7 @@ export function StaffAndShiftsView({
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 tab === 'audit'
                   ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               <History className="w-3.5 h-3.5" />
@@ -788,41 +788,41 @@ export function StaffAndShiftsView({
           {/* KPI Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="kpi-sales rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-semibold text-emerald-900">
+              <div className="flex items-center justify-between text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                 <span>My Total Sales</span>
                 <TrendingUp className="w-4 h-4 text-emerald-600" />
               </div>
-              <p className="font-mono text-2xl font-bold text-emerald-950 mt-2 tabular-nums">
+              <p className="font-mono text-2xl font-bold text-emerald-950 dark:text-emerald-100 mt-2 tabular-nums">
                 {formatPkr(mySummary.salesTotalPkr)}
               </p>
               <p className="text-[11px] font-medium text-emerald-700/85 mt-1">Assigned automatically to {actorEmployeeCode}</p>
             </div>
             <div className="kpi-profit rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-semibold text-blue-900">
+              <div className="flex items-center justify-between text-xs font-semibold text-blue-900 dark:text-blue-200">
                 <span>Bills Created</span>
                 <ReceiptText className="w-4 h-4 text-blue-600" />
               </div>
-              <p className="font-mono text-2xl font-bold text-blue-950 mt-2 tabular-nums">
+              <p className="font-mono text-2xl font-bold text-blue-950 dark:text-blue-100 mt-2 tabular-nums">
                 {mySummary.billsCount}
               </p>
               <p className="text-[11px] font-medium text-blue-700/85 mt-1">{mySummary.shiftsCount} total shift(s)</p>
             </div>
             <div className="kpi-inventory rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-semibold text-purple-900">
+              <div className="flex items-center justify-between text-xs font-semibold text-purple-900 dark:text-purple-200">
                 <span>Total Cash Collected</span>
                 <Banknote className="w-4 h-4 text-purple-600" />
               </div>
-              <p className="font-mono text-2xl font-bold text-purple-950 mt-2 tabular-nums">
+              <p className="font-mono text-2xl font-bold text-purple-950 dark:text-purple-100 mt-2 tabular-nums">
                 {formatPkr(mySummary.cashCollectedPkr)}
               </p>
               <p className="text-[11px] font-medium text-purple-700/85 mt-1">Net cash after change returned</p>
             </div>
             <div className="kpi-expenses rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-semibold text-rose-900">
+              <div className="flex items-center justify-between text-xs font-semibold text-rose-900 dark:text-rose-200">
                 <span>Refunds Processed</span>
                 <AlertCircle className="w-4 h-4 text-rose-600" />
               </div>
-              <p className="font-mono text-2xl font-bold text-rose-700 mt-2 tabular-nums">
+              <p className="font-mono text-2xl font-bold text-rose-700 dark:text-rose-300 mt-2 tabular-nums">
                 {formatPkr(mySummary.refundsTotalPkr)}
               </p>
               <p className="text-[11px] font-medium text-rose-700/85 mt-1">Linked to your employee ID</p>
@@ -833,13 +833,13 @@ export function StaffAndShiftsView({
             {/* Payment Method Breakdown */}
             <div className="arctic-card rounded-2xl p-5 space-y-3">
               <div className="flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#2563EB]" />
-                <h2 className="font-display text-sm font-bold text-[#0F172A]">
+                <CreditCard className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
+                <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                   Payment Method Breakdown
                 </h2>
               </div>
               {paymentEntries.length === 0 ? (
-                <p className="text-xs text-[#64748B] py-4">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 py-4">
                   No sales recorded under your account yet. Completed bills will appear here automatically.
                 </p>
               ) : (
@@ -852,13 +852,13 @@ export function StaffAndShiftsView({
                     return (
                       <div key={method} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#334155]">{paymentLabel(method)}</span>
-                          <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
+                          <span className="font-medium text-[#334155] dark:text-slate-200">{paymentLabel(method)}</span>
+                          <span className="font-mono font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
                             {formatPkr(amount)}{' '}
-                            <span className="text-[10.5px] font-normal text-[#64748B]">({pct}%)</span>
+                            <span className="text-[10.5px] font-normal text-[#64748B] dark:text-slate-400">({pct}%)</span>
                           </span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
+                        <div className="h-2 rounded-full bg-[#F1F5F9] dark:bg-slate-800/80 overflow-hidden">
                           <div
                             className="h-full rounded-full bg-[#2563EB]"
                             style={{ width: `${pct}%` }}
@@ -875,8 +875,8 @@ export function StaffAndShiftsView({
             <div className="arctic-card rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <BadgeCheck className="w-4 h-4 text-[#2563EB]" />
-                  <h2 className="font-display text-sm font-bold text-[#0F172A]">My Profile</h2>
+                  <BadgeCheck className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
+                  <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">My Profile</h2>
                 </div>
                 <button
                   type="button"
@@ -886,37 +886,37 @@ export function StaffAndShiftsView({
                     setModalError(null);
                     setOwnProfileOpen(true);
                   }}
-                  className="text-xs font-semibold text-[#2563EB] hover:underline"
+                  className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                 >
                   Edit
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs pt-1">
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B]">Employee ID</p>
-                  <p className="font-mono font-bold text-[#2563EB] mt-0.5">{actorEmployeeCode}</p>
+                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B] dark:text-slate-400">Employee ID</p>
+                  <p className="font-mono font-bold text-[#2563EB] dark:text-blue-400 mt-0.5">{actorEmployeeCode}</p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B]">Role</p>
-                  <p className="font-semibold text-[#0F172A] mt-0.5">{STAFF_ROLE_LABELS[actor.role]}</p>
+                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B] dark:text-slate-400">Role</p>
+                  <p className="font-semibold text-[#0F172A] dark:text-slate-100 mt-0.5">{STAFF_ROLE_LABELS[actor.role]}</p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B]">Full Name</p>
-                  <p className="font-semibold text-[#0F172A] mt-0.5">{actor.name}</p>
+                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B] dark:text-slate-400">Full Name</p>
+                  <p className="font-semibold text-[#0F172A] dark:text-slate-100 mt-0.5">{actor.name}</p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B]">Contact</p>
-                  <p className="font-mono text-[#0F172A] mt-0.5">{actor.contactPhone || '—'}</p>
+                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B] dark:text-slate-400">Contact</p>
+                  <p className="font-mono text-[#0F172A] dark:text-slate-100 mt-0.5">{actor.contactPhone || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B]">Assigned Branch</p>
-                  <p className="font-semibold text-[#0F172A] mt-0.5">
+                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B] dark:text-slate-400">Assigned Branch</p>
+                  <p className="font-semibold text-[#0F172A] dark:text-slate-100 mt-0.5">
                     {actor.assignedBranch || shopName || 'Main Branch'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B]">Shift Timing</p>
-                  <p className="font-mono text-[#0F172A] mt-0.5">{actor.shiftTiming || 'Not set'}</p>
+                  <p className="text-[10.5px] uppercase tracking-wide text-[#64748B] dark:text-slate-400">Shift Timing</p>
+                  <p className="font-mono text-[#0F172A] dark:text-slate-100 mt-0.5">{actor.shiftTiming || 'Not set'}</p>
                 </div>
               </div>
             </div>
@@ -924,20 +924,20 @@ export function StaffAndShiftsView({
 
           {/* Previous Shift History */}
           <div className="arctic-card rounded-2xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
-              <h2 className="font-display text-sm font-bold text-[#0F172A]">
+            <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-between">
+              <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
                 My Shift History ({myPreviousShifts.length})
               </h2>
             </div>
             {myPreviousShifts.length === 0 ? (
-              <p className="text-xs text-[#64748B] px-5 py-8 text-center">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 px-5 py-8 text-center">
                 No previous shifts yet. Start a shift above to begin tracking.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                    <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                       <th className="py-2.5 px-5">Shift Time</th>
                       <th className="py-2.5 px-4">Duration</th>
                       <th className="py-2.5 px-4">Status</th>
@@ -946,12 +946,12 @@ export function StaffAndShiftsView({
                       <th className="py-2.5 px-5 text-right">Cash Collected</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
                     {myPreviousShifts.map((sh) => {
                       const live = sh.status === 'active' ? computeShiftMetrics(sh, posSales, refunds) : sh;
                       return (
-                        <tr key={sh.id} className="hover:bg-[#F8FAFC]">
-                          <td className="py-2.5 px-5 font-mono text-[11px] text-[#475569]">
+                        <tr key={sh.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
+                          <td className="py-2.5 px-5 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                             {formatDateTimeShort(sh.loginTime)} → {sh.logoutTime ? formatDateTimeShort(sh.logoutTime) : 'Active'}
                           </td>
                           <td className="py-2.5 px-4 font-mono">{formatShiftDuration(sh.loginTime, sh.logoutTime)}</td>
@@ -959,18 +959,18 @@ export function StaffAndShiftsView({
                             <span
                               className={`inline-flex px-2 py-0.5 text-[10.5px] font-semibold rounded-md border ${
                                 sh.status === 'active'
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80'
                               }`}
                             >
                               {sh.status === 'active' ? 'Active' : 'Closed'}
                             </span>
                           </td>
                           <td className="py-2.5 px-4 text-right font-mono tabular-nums">{live.billsCount}</td>
-                          <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#0F172A] tabular-nums">
+                          <td className="py-2.5 px-4 text-right font-mono font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
                             {formatPkr(live.salesTotalPkr)}
                           </td>
-                          <td className="py-2.5 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                          <td className="py-2.5 px-5 text-right font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                             {formatPkr(live.cashCollectedPkr)}
                           </td>
                         </tr>
@@ -990,8 +990,8 @@ export function StaffAndShiftsView({
           {staff.length === 0 ? (
             <div className="py-14 px-6 text-center">
               <Users className="w-8 h-8 text-[#CBD5E1] mx-auto mb-2" />
-              <p className="text-sm font-semibold text-[#334155]">No employees added yet</p>
-              <p className="text-xs text-[#64748B] mt-1 max-w-md mx-auto">
+              <p className="text-sm font-semibold text-[#334155] dark:text-slate-200">No employees added yet</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 max-w-md mx-auto">
                 Add employees inside this same shop workspace. Each gets an automatic Employee ID,
                 completes their profile on first login, and every sale is assigned to them automatically.
               </p>
@@ -1012,7 +1012,7 @@ export function StaffAndShiftsView({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[920px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                  <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                     <th className="py-3 px-5">Employee</th>
                     <th className="py-3 px-4">Role & Branch</th>
                     <th className="py-3 px-4">Shift / Contact</th>
@@ -1021,34 +1021,34 @@ export function StaffAndShiftsView({
                     <th className="py-3 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-xs">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-xs">
                   {staff.map((member) => {
                     const summary = employeeSummaries.find((e) => e.staffId === member.id);
                     const empCode = resolveEmployeeCode(member.employeeCode, member.role, member.id);
                     return (
-                      <tr key={member.id} className="hover:bg-[#F8FAFC]">
+                      <tr key={member.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
                         <td className="py-3 px-5">
                           <div className="flex items-center gap-1.5">
-                            <p className="font-semibold text-[#0F172A]">{member.name}</p>
-                            <span className="font-mono text-[10px] font-semibold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-1.5 py-0.5 rounded">
+                            <p className="font-semibold text-[#0F172A] dark:text-slate-100">{member.name}</p>
+                            <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400 bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/35 px-1.5 py-0.5 rounded">
                               {empCode}
                             </span>
                           </div>
-                          <p className="font-mono text-[11px] text-[#64748B]">@{member.username}</p>
+                          <p className="font-mono text-[11px] text-[#64748B] dark:text-slate-400">@{member.username}</p>
                         </td>
                         <td className="py-3 px-4">
-                          <p className="font-medium text-[#334155]">
+                          <p className="font-medium text-[#334155] dark:text-slate-200">
                             {STAFF_ROLE_LABELS[member.role]}
                           </p>
-                          <p className="text-[11px] text-[#64748B] flex items-center gap-1">
+                          <p className="text-[11px] text-[#64748B] dark:text-slate-400 flex items-center gap-1">
                             <Building2 className="w-3 h-3" />
                             {member.assignedBranch || shopName || 'Main Branch'}
                           </p>
                         </td>
-                        <td className="py-3 px-4 text-[11px] text-[#475569]">
+                        <td className="py-3 px-4 text-[11px] text-[#475569] dark:text-slate-300">
                           <p className="font-mono">{member.shiftTiming || 'Flexible shift'}</p>
                           {member.contactPhone && (
-                            <p className="font-mono text-[#64748B] flex items-center gap-1 mt-0.5">
+                            <p className="font-mono text-[#64748B] dark:text-slate-400 flex items-center gap-1 mt-0.5">
                               <Phone className="w-3 h-3" />
                               {member.contactPhone}
                             </p>
@@ -1059,15 +1059,15 @@ export function StaffAndShiftsView({
                             <span
                               className={`inline-flex px-2 py-0.5 text-[10.5px] font-semibold rounded-md border ${
                                 member.active
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
+                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80'
                               }`}
                             >
                               {member.active ? 'Active' : 'Deactivated'}
                             </span>
                             <span
                               className={`text-[10.5px] font-medium ${
-                                member.profileCompleted ? 'text-emerald-700' : 'text-amber-700'
+                                member.profileCompleted ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                               }`}
                             >
                               {member.profileCompleted ? 'Profile complete' : 'Pending first login'}
@@ -1075,10 +1075,10 @@ export function StaffAndShiftsView({
                           </div>
                         </td>
                         <td className="py-3 px-4 text-right font-mono tabular-nums">
-                          <p className="font-semibold text-[#0F172A]">
+                          <p className="font-semibold text-[#0F172A] dark:text-slate-100">
                             {formatPkr(summary?.salesTotalPkr ?? 0)}
                           </p>
-                          <p className="text-[10.5px] text-[#64748B]">
+                          <p className="text-[10.5px] text-[#64748B] dark:text-slate-400">
                             {summary?.billsCount ?? 0} bill(s)
                           </p>
                         </td>
@@ -1119,8 +1119,8 @@ export function StaffAndShiftsView({
                               onClick={() => void handleToggleActive(member)}
                               className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-lg border transition-colors disabled:opacity-60 ${
                                 member.active
-                                  ? 'text-rose-700 bg-rose-50 hover:bg-rose-100 border-rose-200'
-                                  : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
+                                  ? 'text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border-rose-200 dark:border-rose-500/35'
+                                  : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border-emerald-200 dark:border-emerald-500/35'
                               }`}
                             >
                               {member.active ? 'Deactivate' : 'Activate'}
@@ -1140,7 +1140,7 @@ export function StaffAndShiftsView({
       {/* TAB: SHIFT RECORDS */}
       {tab === 'shifts' && (
         <div className="arctic-card rounded-2xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+          <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {canSeeAllShifts && (
                 <select
@@ -1178,14 +1178,14 @@ export function StaffAndShiftsView({
           </div>
 
           {visibleShifts.length === 0 ? (
-            <div className="py-12 px-6 text-center text-sm text-[#64748B]">
+            <div className="py-12 px-6 text-center text-sm text-[#64748B] dark:text-slate-400">
               No shift records found yet. Click <strong>Start Shift</strong> above to begin tracking duty sales.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                  <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                     <th className="py-3 px-5">Employee</th>
                     <th className="py-3 px-4">Login / Logout</th>
                     <th className="py-3 px-4">Duration</th>
@@ -1195,37 +1195,37 @@ export function StaffAndShiftsView({
                     <th className="py-3 px-5 text-right">Cash Collected</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-xs">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-xs">
                   {visibleShifts.map((sh) => {
                     const live = sh.status === 'active' ? computeShiftMetrics(sh, posSales, refunds) : sh;
                     return (
-                      <tr key={sh.id} className="hover:bg-[#F8FAFC]">
+                      <tr key={sh.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
                         <td className="py-3 px-5">
                           <div className="flex items-center gap-1.5">
-                            <p className="font-semibold text-[#0F172A]">{sh.staffName}</p>
-                            <span className="font-mono text-[10px] font-semibold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-1 py-0.5 rounded">
+                            <p className="font-semibold text-[#0F172A] dark:text-slate-100">{sh.staffName}</p>
+                            <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400 bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/35 px-1 py-0.5 rounded">
                               {resolveEmployeeCode(sh.employeeCode, sh.staffRole, sh.staffId)}
                             </span>
                           </div>
-                          <p className="font-mono text-[10.5px] text-[#64748B]">
+                          <p className="font-mono text-[10.5px] text-[#64748B] dark:text-slate-400">
                             @{sh.staffUsername} · {STAFF_ROLE_LABELS[sh.staffRole]}
                           </p>
                         </td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-[#475569]">
+                        <td className="py-3 px-4 font-mono text-[11px] text-[#475569] dark:text-slate-300">
                           <p>In: {formatDateTimeShort(sh.loginTime)}</p>
-                          <p className="text-[#64748B]">
+                          <p className="text-[#64748B] dark:text-slate-400">
                             Out: {sh.logoutTime ? formatDateTimeShort(sh.logoutTime) : 'Active'}
                           </p>
                         </td>
-                        <td className="py-3 px-4 font-mono text-[#334155]">
+                        <td className="py-3 px-4 font-mono text-[#334155] dark:text-slate-200">
                           {formatShiftDuration(sh.loginTime, sh.logoutTime)}
                         </td>
                         <td className="py-3 px-4">
                           <span
                             className={`inline-flex px-2 py-0.5 text-[11px] font-semibold rounded-md border ${
                               sh.status === 'active'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-slate-100 text-slate-600 border-slate-200'
+                                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80'
                             }`}
                           >
                             {sh.status === 'active' ? 'Active' : 'Closed'}
@@ -1234,10 +1234,10 @@ export function StaffAndShiftsView({
                         <td className="py-3 px-4 text-right font-mono tabular-nums">
                           {live.billsCount}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#0F172A] tabular-nums">
+                        <td className="py-3 px-4 text-right font-mono font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
                           {formatPkr(live.salesTotalPkr)}
                         </td>
-                        <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                        <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                           {formatPkr(live.cashCollectedPkr)}
                         </td>
                       </tr>
@@ -1256,7 +1256,7 @@ export function StaffAndShiftsView({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[880px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                   <th className="py-3 px-5">Employee</th>
                   <th className="py-3 px-4">Payment Breakdown</th>
                   <th className="py-3 px-4 text-right">Shifts</th>
@@ -1266,19 +1266,19 @@ export function StaffAndShiftsView({
                   <th className="py-3 px-5 text-right">Refunds</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-xs">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-xs">
                 {employeeSummaries.map((row) => {
                   const methods = Object.entries(row.paymentBreakdown).sort((a, b) => b[1] - a[1]);
                   return (
-                    <tr key={row.staffId} className="hover:bg-[#F8FAFC]">
+                    <tr key={row.staffId} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
                       <td className="py-3 px-5">
                         <div className="flex items-center gap-1.5">
-                          <p className="font-semibold text-[#0F172A]">{row.staffName}</p>
-                          <span className="font-mono text-[10px] font-semibold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-1.5 py-0.5 rounded">
+                          <p className="font-semibold text-[#0F172A] dark:text-slate-100">{row.staffName}</p>
+                          <span className="font-mono text-[10px] font-semibold text-[#2563EB] dark:text-blue-400 bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#BFDBFE] dark:border-blue-500/35 px-1.5 py-0.5 rounded">
                             {row.employeeCode}
                           </span>
                         </div>
-                        <p className="font-mono text-[10.5px] text-[#64748B]">
+                        <p className="font-mono text-[10.5px] text-[#64748B] dark:text-slate-400">
                           @{row.staffUsername} · {STAFF_ROLE_LABELS[row.role]}
                         </p>
                       </td>
@@ -1290,7 +1290,7 @@ export function StaffAndShiftsView({
                             {methods.map(([m, amt]) => (
                               <span
                                 key={m}
-                                className="inline-flex items-center gap-1 text-[10.5px] font-mono bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-0.5 rounded text-[#334155]"
+                                className="inline-flex items-center gap-1 text-[10.5px] font-mono bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 px-1.5 py-0.5 rounded text-[#334155] dark:text-slate-200"
                               >
                                 {paymentLabel(m).split(' (')[0]}: <strong>{formatPkr(amt)}</strong>
                               </span>
@@ -1304,13 +1304,13 @@ export function StaffAndShiftsView({
                       <td className="py-3 px-4 text-right font-mono tabular-nums">
                         {row.billsCount}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-[#2563EB] tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
                         {formatPkr(row.salesTotalPkr)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                         {formatPkr(row.cashCollectedPkr)}
                       </td>
-                      <td className="py-3 px-5 text-right font-mono text-rose-700 tabular-nums">
+                      <td className="py-3 px-5 text-right font-mono text-rose-700 dark:text-rose-300 tabular-nums">
                         {row.refundsTotalPkr > 0 ? formatPkr(row.refundsTotalPkr) : '—'}
                       </td>
                     </tr>
@@ -1326,34 +1326,34 @@ export function StaffAndShiftsView({
       {tab === 'audit' && isOwner && (
         <div className="arctic-card rounded-2xl overflow-hidden">
           {auditLogs.length === 0 ? (
-            <div className="py-12 px-6 text-center text-sm text-[#64748B]">
+            <div className="py-12 px-6 text-center text-sm text-[#64748B] dark:text-slate-400">
               No audit events recorded yet. Important staff, shift, sale, and security actions are logged automatically.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                  <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                     <th className="py-3 px-5">Event</th>
                     <th className="py-3 px-4">Actor</th>
                     <th className="py-3 px-4">Details</th>
                     <th className="py-3 px-5 text-right">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-xs">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 text-xs">
                   {auditLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-2.5 px-5 font-semibold text-[#0F172A] whitespace-nowrap">
+                    <tr key={log.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
+                      <td className="py-2.5 px-5 font-semibold text-[#0F172A] dark:text-slate-100 whitespace-nowrap">
                         {AUDIT_ACTION_LABELS[log.action] || log.action}
                       </td>
                       <td className="py-2.5 px-4 whitespace-nowrap">
-                        <span className="font-medium text-[#0F172A]">{log.actorName}</span>{' '}
-                        <span className="font-mono text-[10.5px] text-[#64748B]">
+                        <span className="font-medium text-[#0F172A] dark:text-slate-100">{log.actorName}</span>{' '}
+                        <span className="font-mono text-[10.5px] text-[#64748B] dark:text-slate-400">
                           @{log.actorUsername}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 text-[#475569]">{log.summary}</td>
-                      <td className="py-2.5 px-5 text-right font-mono text-[11px] text-[#64748B] whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-[#475569] dark:text-slate-300">{log.summary}</td>
+                      <td className="py-2.5 px-5 text-right font-mono text-[11px] text-[#64748B] dark:text-slate-400 whitespace-nowrap">
                         {log.createdAt?.toDate
                           ? log.createdAt.toDate().toLocaleString('en-PK')
                           : 'Just now'}
@@ -1377,32 +1377,32 @@ export function StaffAndShiftsView({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg arctic-card rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
           >
-            <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">Add Employee</h2>
-                <p className="text-[11px] text-[#64748B]">
+                <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">Add Employee</h2>
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                   Auto Employee ID:{' '}
-                  <strong className="font-mono text-[#2563EB]">{nextEmployeeCode}</strong>
+                  <strong className="font-mono text-[#2563EB] dark:text-blue-400">{nextEmployeeCode}</strong>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAddOpen(false)}
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleCreateSubmit} className="p-5 space-y-4 overflow-y-auto">
               {modalError && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 flex items-start gap-2">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{modalError}</span>
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Full Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1416,7 +1416,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Username <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1430,7 +1430,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Temporary Password <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1445,7 +1445,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Assigned Role
                   </label>
                   <select
@@ -1464,7 +1464,7 @@ export function StaffAndShiftsView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Assigned Shop / Branch
                   </label>
                   <input
@@ -1477,7 +1477,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Shift Timing <span className="text-[#94A3B8] font-normal">(optional)</span>
                   </label>
                   <input
@@ -1490,7 +1490,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Contact Number <span className="text-[#94A3B8] font-normal">(optional)</span>
                   </label>
                   <input
@@ -1505,12 +1505,12 @@ export function StaffAndShiftsView({
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-[#334155] mb-2">Allowed Permissions</p>
+                <p className="text-xs font-semibold text-[#334155] dark:text-slate-200 mb-2">Allowed Permissions</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {PERMISSION_META.map((item) => (
                     <label
                       key={item.key}
-                      className="flex items-start gap-2 p-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer hover:border-[#BFDBFE]"
+                      className="flex items-start gap-2 p-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] cursor-pointer hover:border-[#BFDBFE]"
                     >
                       <input
                         type="checkbox"
@@ -1521,15 +1521,15 @@ export function StaffAndShiftsView({
                         className="mt-0.5 accent-[#2563EB]"
                       />
                       <span className="text-[11px] leading-tight">
-                        <strong className="text-[#0F172A] block">{item.label}</strong>
-                        <span className="text-[#64748B]">{item.description}</span>
+                        <strong className="text-[#0F172A] dark:text-slate-100 block">{item.label}</strong>
+                        <span className="text-[#64748B] dark:text-slate-400">{item.description}</span>
                       </span>
                     </label>
                   ))}
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
                 <button
                   type="button"
                   disabled={busy}
@@ -1561,12 +1561,12 @@ export function StaffAndShiftsView({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg arctic-card rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
           >
-            <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
                   Edit Employee · {editingStaff.name}
                 </h2>
-                <p className="text-[11px] font-mono text-[#64748B]">
+                <p className="text-[11px] font-mono text-[#64748B] dark:text-slate-400">
                   {resolveEmployeeCode(editingStaff.employeeCode, editingStaff.role, editingStaff.id)} · @
                   {editingStaff.username}
                 </p>
@@ -1574,21 +1574,21 @@ export function StaffAndShiftsView({
               <button
                 type="button"
                 onClick={() => setEditingStaff(null)}
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveStaffEdit} className="p-5 space-y-4 overflow-y-auto">
               {modalError && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 flex items-start gap-2">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{modalError}</span>
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">Full Name</label>
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">Full Name</label>
                   <input
                     type="text"
                     required
@@ -1599,7 +1599,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">Role</label>
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">Role</label>
                   <select
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value as StaffRole)}
@@ -1612,7 +1612,7 @@ export function StaffAndShiftsView({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Assigned Branch
                   </label>
                   <input
@@ -1624,7 +1624,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Shift Timing
                   </label>
                   <input
@@ -1637,7 +1637,7 @@ export function StaffAndShiftsView({
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                     Contact Number
                   </label>
                   <input
@@ -1651,11 +1651,11 @@ export function StaffAndShiftsView({
               </div>
 
               <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-[#334155]">Allowed Permissions</p>
+                <p className="text-xs font-semibold text-[#334155] dark:text-slate-200">Allowed Permissions</p>
                 <button
                   type="button"
                   onClick={() => setEditPerms(defaultPermissionsForRole(editRole))}
-                  className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                  className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                 >
                   Apply {STAFF_ROLE_LABELS[editRole]} defaults
                 </button>
@@ -1664,7 +1664,7 @@ export function StaffAndShiftsView({
                 {PERMISSION_META.map((item) => (
                   <label
                     key={item.key}
-                    className="flex items-start gap-2 p-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] cursor-pointer"
+                    className="flex items-start gap-2 p-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] cursor-pointer"
                   >
                     <input
                       type="checkbox"
@@ -1675,13 +1675,13 @@ export function StaffAndShiftsView({
                       className="mt-0.5 accent-[#2563EB]"
                     />
                     <span className="text-[11px] leading-tight">
-                      <strong className="text-[#0F172A] block">{item.label}</strong>
-                      <span className="text-[#64748B]">{item.description}</span>
+                      <strong className="text-[#0F172A] dark:text-slate-100 block">{item.label}</strong>
+                      <span className="text-[#64748B] dark:text-slate-400">{item.description}</span>
                     </span>
                   </label>
                 ))}
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
                 <button
                   type="button"
                   onClick={() => setEditingStaff(null)}
@@ -1713,30 +1713,30 @@ export function StaffAndShiftsView({
             onSubmit={handleSaveOwnProfile}
             className="w-full max-w-md arctic-card rounded-2xl overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">Edit My Profile</h2>
-                <p className="text-[11px] font-mono text-[#64748B]">
+                <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">Edit My Profile</h2>
+                <p className="text-[11px] font-mono text-[#64748B] dark:text-slate-400">
                   {actorEmployeeCode} · @{actor.username}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOwnProfileOpen(false)}
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 space-y-3.5">
               {modalError && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 flex items-start gap-2">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{modalError}</span>
                 </div>
               )}
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
@@ -1747,7 +1747,7 @@ export function StaffAndShiftsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-[#334155] dark:text-slate-200 mb-1">
                   Contact Number <span className="text-[#94A3B8] font-normal">(optional)</span>
                 </label>
                 <input
@@ -1759,7 +1759,7 @@ export function StaffAndShiftsView({
                   className="arctic-input w-full px-3 py-2 text-sm font-mono rounded-xl"
                 />
               </div>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
                 Employee ID, role, branch, shift timing, and permissions are managed by your shop owner.
               </p>
               <div className="flex justify-end gap-2 pt-1">
@@ -1793,26 +1793,26 @@ export function StaffAndShiftsView({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm arctic-card rounded-2xl overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
-              <h2 className="font-display text-base font-bold text-[#0F172A]">Reset Password</h2>
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
+              <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">Reset Password</h2>
               <button
                 type="button"
                 onClick={() => setResetTarget(null)}
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleResetPassword} className="p-5 space-y-4">
               {modalError && (
-                <div className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700 flex items-start gap-2">
+                <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{modalError}</span>
                 </div>
               )}
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#64748B] dark:text-slate-400">
                 Set a new encrypted password for{' '}
-                <strong className="text-[#0F172A]">{resetTarget.name}</strong> (@
+                <strong className="text-[#0F172A] dark:text-slate-100">{resetTarget.name}</strong> (@
                 {resetTarget.username}).
               </p>
               <input

@@ -77,6 +77,11 @@ interface SessionTokenPayload {
 const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
 function checkRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
   const now = Date.now();
+  if (rateLimitBuckets.size > 500) {
+    for (const [k, b] of rateLimitBuckets) {
+      if (now > b.resetAt) rateLimitBuckets.delete(k);
+    }
+  }
   const bucket = rateLimitBuckets.get(key);
   if (!bucket || now > bucket.resetAt) {
     rateLimitBuckets.set(key, { count: 1, resetAt: now + windowMs });
@@ -1068,10 +1073,22 @@ export async function handleLocalApiRequest(
         merged.profile = existing.profile;
         merged.staff = existing.staff;
         if (!auth.user.permissions.expenses) {
-          merged.transactions = existing.transactions;
+          const prevTx = Array.isArray(existing.transactions) ? existing.transactions : [];
+          const nextTx = Array.isArray(incoming.transactions) ? incoming.transactions : [];
+          const isExpenseTx = (t: unknown) =>
+            Boolean(t && typeof t === 'object' && String((t as Record<string, unknown>).type || '').toLowerCase() === 'expense');
+          const preservedExpenses = prevTx.filter(isExpenseTx);
+          const incomingNonExpenses = nextTx.filter((t) => !isExpenseTx(t));
+          const allowedNonExpenses = auth.user.permissions.pos
+            ? incomingNonExpenses
+            : prevTx.filter((t) => !isExpenseTx(t));
+          merged.transactions = [...preservedExpenses, ...allowedNonExpenses];
         }
-        if (!auth.user.permissions.products) {
+        if (!auth.user.permissions.products && !auth.user.permissions.pos && !auth.user.permissions.inventory) {
           merged.products = existing.products;
+        }
+        if (!auth.user.permissions.suppliers) {
+          merged.suppliers = existing.suppliers;
         }
       }
       store.saveWorkspaceSnapshot(merged);
@@ -1427,6 +1444,10 @@ export async function handleLocalApiRequest(
 
   // --- Backward-Compatible Staff Auth Routes (Argon2id + Owner RBAC) ---
   if (urlPath === '/api/staff/hash-password' && method === 'POST') {
+    if (!checkRateLimit(`staffhash:${clientIp}`, 20, 60_000)) {
+      sendJson(res, 429, { error: 'Too many password requests. Please wait a minute.' });
+      return true;
+    }
     const auth = authenticateRequest(req, store);
     try {
       const body = await readJsonBody(req);
@@ -1457,6 +1478,10 @@ export async function handleLocalApiRequest(
       const isDemo = body.demoMode === true;
       const auth = isDemo ? null : authenticateRequest(req, store);
       const ownerId = cleanText(body.ownerId, 128);
+      if (isDemo && !ownerId.startsWith('demo')) {
+        sendJson(res, 403, { error: 'Demo mode login is restricted to sample workspaces.' });
+        return true;
+      }
       if (!isDemo && (!auth || !isOwnerUser(auth.user) || auth.user.ownerId !== ownerId)) {
         sendJson(res, 401, { error: 'Shop terminal must be unlocked by the shop owner.' });
         return true;
@@ -1877,11 +1902,29 @@ export async function handleLocalApiRequest(
         const product = { ...products[idx] };
         const productName = String(product.name || productId);
         let auditSummary = '';
+        let restockMovement: Record<string, unknown> | null = null;
         if (actionType === 'restock_product') {
           const prevQty = Number(product.quantity || 0);
           const nextQty = Math.round(proposedValue);
           product.quantity = nextQty;
           auditSummary = `Owner confirmed AI restock suggestion for "${productName}": ${prevQty} → ${nextQty} units.`;
+          if (nextQty !== prevQty) {
+            const nowMs = Date.now();
+            restockMovement = {
+              id: `mov_ai_${crypto.randomBytes(6).toString('hex')}`,
+              ownerId: auth.user.ownerId,
+              productId,
+              productName,
+              sku: String(product.sku || ''),
+              changeType: nextQty > prevQty ? 'restock' : 'adjustment',
+              quantityChange: nextQty - prevQty,
+              previousQuantity: prevQty,
+              newQuantity: nextQty,
+              referenceId: 'ai_assistant',
+              note: 'Owner-confirmed AI restock suggestion',
+              createdAt: { __tsMillis: nowMs },
+            };
+          }
         } else if (actionType === 'update_price') {
           const prevPrice = Number(product.sellingPricePkr || 0);
           const nextPrice = Math.round(proposedValue);
@@ -1894,6 +1937,13 @@ export async function handleLocalApiRequest(
 
         products[idx] = product;
         snapshot.products = products;
+        if (restockMovement) {
+          const movements = Array.isArray(snapshot.movements)
+            ? [...(snapshot.movements as Record<string, unknown>[])]
+            : [];
+          movements.unshift(restockMovement);
+          snapshot.movements = movements;
+        }
         snapshot.workspaceId = auth.user.ownerId;
         snapshot.savedAtIso = new Date().toISOString();
         store.saveWorkspaceSnapshot(snapshot as StoredSnapshotRecord);

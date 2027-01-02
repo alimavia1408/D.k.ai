@@ -298,23 +298,23 @@ export function RefundsView({
       {/* Header */}
       <div className={`${anyModalOpen ? 'no-print ' : ''}flex flex-col sm:flex-row sm:items-end justify-between gap-3`}>
         <div>
-          <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">Returns &amp; Adjustments</p>
-          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+          <p className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">Returns &amp; Adjustments</p>
+          <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100">
             Refunds
           </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
             Search any invoice code to process partial or full returns with atomic stock &amp; report updates.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl self-start sm:self-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setActiveTab('process')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
               activeTab === 'process'
-                ? 'bg-white text-[#0F172A] shadow-sm'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -325,8 +325,8 @@ export function RefundsView({
             onClick={() => setActiveTab('history')}
             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap ${
               activeTab === 'history'
-                ? 'bg-white text-[#0F172A] shadow-sm'
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
             }`}
           >
             <History className="w-3.5 h-3.5" />
@@ -338,26 +338,26 @@ export function RefundsView({
       {/* KPI Strip */}
       <div className={`${anyModalOpen ? 'no-print ' : ''}grid grid-cols-2 lg:grid-cols-4 gap-3.5`}>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Total refunds processed</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Total refunds processed</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums">
             {stats.refundCount}
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Total refunded amount</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-rose-700 tabular-nums">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Total refunded amount</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
             {formatPkrExact(stats.totalRefundedPkr)}
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Partially refunded bills</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-amber-700 tabular-nums">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Partially refunded bills</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
             {stats.partialInvoices}
           </p>
         </div>
         <div className="arctic-card rounded-2xl p-4">
-          <p className="text-xs font-medium text-[#64748B]">Fully refunded bills</p>
-          <p className="mt-1 font-mono text-xl font-semibold text-[#475569] tabular-nums">
+          <p className="text-xs font-medium text-[#64748B] dark:text-slate-400">Fully refunded bills</p>
+          <p className="mt-1 font-mono text-xl font-semibold text-[#475569] dark:text-slate-300 tabular-nums">
             {stats.fullInvoices}
           </p>
         </div>
@@ -367,8 +367,8 @@ export function RefundsView({
         <div
           className={`no-print flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs border ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-rose-50 border-rose-200 text-rose-800'
+              ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+              : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300'
           }`}
         >
           {feedback.type === 'success' ? (
@@ -392,15 +392,15 @@ export function RefundsView({
           {/* LEFT: Search & Select Original Invoice */}
           <div className="lg:col-span-5 arctic-card rounded-2xl p-4 space-y-3">
             <div>
-              <h2 className="font-display text-sm font-semibold text-[#0F172A]">
+              <h2 className="font-display text-sm font-semibold text-[#0F172A] dark:text-slate-100">
                 1. Find Original Invoice
               </h2>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">
                 Search by unique bill code (e.g. DKN-20261230-000001), customer, or item.
               </p>
             </div>
             <div className="relative">
-              <Search className="w-4 h-4 text-[#2563EB] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#2563EB] dark:text-blue-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={invoiceSearch}
@@ -413,7 +413,7 @@ export function RefundsView({
                   type="button"
                   onClick={() => setInvoiceSearch('')}
                   aria-label="Clear invoice search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -421,7 +421,7 @@ export function RefundsView({
             </div>
 
             {matchingSales.length === 0 ? (
-              <p className="text-xs text-[#64748B] py-10 text-center border border-dashed border-[#CBD5E1] rounded-xl bg-[#F8FAFC]">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 py-10 text-center border border-dashed border-[#CBD5E1] dark:border-slate-700 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A]">
                 {posSales.length === 0
                   ? 'No completed POS sales yet. Complete a sale first to process returns.'
                   : 'No invoice matched your search.'}
@@ -441,35 +441,35 @@ export function RefundsView({
                       onClick={() => selectSale(sale)}
                       className={`w-full text-left p-3 rounded-xl border transition-colors ${
                         active
-                          ? 'bg-[#EFF6FF] border-[#2563EB]'
-                          : 'bg-[#FFFFFF] border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                          ? 'bg-[#EFF6FF] dark:bg-blue-500/15 border-[#2563EB]'
+                          : 'bg-[#FFFFFF] dark:bg-[#111827] border-[#E2E8F0] dark:border-slate-700/80 hover:bg-[#F8FAFC] dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-[#0F172A]">
+                        <span className="font-mono text-xs font-bold text-[#0F172A] dark:text-slate-100">
                           {sale.receiptNumber}
                         </span>
                         <span
                           className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border whitespace-nowrap ${
                             isFull
-                              ? 'bg-slate-100 text-slate-700 border-slate-300'
+                              ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600'
                               : isPartial
-                                ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/35'
+                                : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35'
                           }`}
                         >
                           {isFull ? 'Fully refunded' : isPartial ? 'Partial refund' : 'Eligible'}
                         </span>
                       </div>
-                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#64748B] dark:text-slate-400">
                         <span className="truncate">{sale.customerName}</span>
                         <span className="font-mono shrink-0">{sale.date}</span>
                       </div>
                       <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-mono font-semibold text-[#2563EB] tabular-nums">
+                        <span className="font-mono font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
                           {formatPkrExact(sale.totalPkr)}
                         </span>
-                        <span className="text-[11px] font-mono text-[#64748B] tabular-nums">
+                        <span className="text-[11px] font-mono text-[#64748B] dark:text-slate-400 tabular-nums">
                           {sale.items.length} item(s)
                           {refunded > 0 ? ` · Ref ${formatPkrExact(refunded)}` : ''}
                         </span>
@@ -486,46 +486,46 @@ export function RefundsView({
             {!selectedSale ? (
               <div className="py-16 px-6 text-center">
                 <RotateCcw className="w-8 h-8 text-[#CBD5E1] mx-auto mb-2" />
-                <p className="text-sm font-semibold text-[#0F172A]">
+                <p className="text-sm font-semibold text-[#0F172A] dark:text-slate-100">
                   Select an invoice to process a return
                 </p>
-                <p className="text-xs text-[#64748B] mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 max-w-sm mx-auto">
                   Choose any completed sale on the left to review its items, choose return quantities, and confirm a refund.
                 </p>
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0] dark:border-slate-700/80">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="font-display text-base font-bold text-[#0F172A] font-mono">
+                      <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100 font-mono">
                         {selectedSale.receiptNumber}
                       </h2>
                       <button
                         type="button"
                         onClick={() => setActiveOriginalReceipt(selectedSale)}
-                        className="text-[11px] font-medium text-[#2563EB] hover:underline inline-flex items-center gap-1"
+                        className="text-[11px] font-medium text-[#2563EB] dark:text-blue-400 hover:underline inline-flex items-center gap-1"
                       >
                         <FileText className="w-3 h-3" />
                         View Original Bill
                       </button>
                     </div>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                       {formatSaleDateTime(selectedSale)} · {selectedSale.customerName} ·{' '}
                       {PAYMENT_METHOD_LABELS[selectedSale.paymentMethod]}
                     </p>
                   </div>
                   <div className="text-right font-mono text-xs">
-                    <p className="text-[#64748B]">
+                    <p className="text-[#64748B] dark:text-slate-400">
                       Original Total:{' '}
-                      <strong className="text-[#0F172A]">
+                      <strong className="text-[#0F172A] dark:text-slate-100">
                         {formatPkrExact(selectedSale.totalPkr)}
                       </strong>
                     </p>
-                    <p className="text-rose-700">
+                    <p className="text-rose-700 dark:text-rose-300">
                       Already Refunded: <strong>{formatPkrExact(alreadyRefundedPkr)}</strong>
                     </p>
-                    <p className="text-emerald-700">
+                    <p className="text-emerald-700 dark:text-emerald-300">
                       Remaining:{' '}
                       <strong>
                         {formatPkrExact(Math.max(0, selectedSale.totalPkr - alreadyRefundedPkr))}
@@ -537,14 +537,14 @@ export function RefundsView({
                 {/* Items table */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-xs font-semibold text-[#0F172A]">
+                    <h3 className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                       2. Select Products &amp; Return Quantities
                     </h3>
                     {refundableLines.some((l) => l.remainingQty > 0) && (
                       <button
                         type="button"
                         onClick={handleSelectAllRemaining}
-                        className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                        className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                       >
                         Return all remaining items
                       </button>
@@ -552,15 +552,15 @@ export function RefundsView({
                   </div>
 
                   {refundableLines.some((l) => l.adjustedByBillTerms) && (
-                    <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 rounded-lg px-3 py-2">
                       This bill included a discount or tax. Per-unit refund amounts are adjusted proportionally so total refunds never exceed the original paid invoice total.
                     </p>
                   )}
 
-                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+                  <div className="overflow-x-auto rounded-xl border border-[#E2E8F0] dark:border-slate-700/80">
                     <table className="w-full min-w-[560px] text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] font-semibold uppercase tracking-wide text-[#475569]">
+                        <tr className="bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-slate-700/80 text-[10px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                           <th className="py-2.5 px-3">Product</th>
                           <th className="py-2.5 px-2 text-center">Sold / Left</th>
                           <th className="py-2.5 px-2 text-right">Orig. Price</th>
@@ -571,7 +571,7 @@ export function RefundsView({
                           <th className="py-2.5 px-3 text-right">Refund Est.</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                      <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800 bg-white dark:bg-[#111827]">
                         {refundableLines.map((line) => {
                           const rawQty = Number(returnQtyMap[line.productId] ?? 0);
                           const validQty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 0;
@@ -582,11 +582,11 @@ export function RefundsView({
                           return (
                             <tr key={line.productId} className={exhausted ? 'opacity-50' : ''}>
                               <td className="py-2.5 px-3">
-                                <p className="font-medium text-[#0F172A]">{line.name}</p>
-                                <p className="text-[10px] font-mono text-[#64748B]">{line.sku}</p>
+                                <p className="font-medium text-[#0F172A] dark:text-slate-100">{line.name}</p>
+                                <p className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">{line.sku}</p>
                               </td>
                               <td className="py-2.5 px-2 text-center font-mono tabular-nums whitespace-nowrap">
-                                <span className="text-[#475569]">{line.soldQty}</span>
+                                <span className="text-[#475569] dark:text-slate-300">{line.soldQty}</span>
                                 <span className="text-[#94A3B8]"> / </span>
                                 <strong className={exhausted ? 'text-slate-500' : 'text-emerald-700'}>
                                   {line.remainingQty}
@@ -598,11 +598,11 @@ export function RefundsView({
                                 )}
                               </td>
                               <td className="py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
-                                <span className="text-[#475569]">
+                                <span className="text-[#475569] dark:text-slate-300">
                                   {formatPkrExact(line.unitPricePkr)}
                                 </span>
                                 {line.adjustedByBillTerms && (
-                                  <span className="block text-[10px] text-amber-700">
+                                  <span className="block text-[10px] text-amber-700 dark:text-amber-300">
                                     net {formatPkrExact(line.effectiveUnitRefundPkr)}
                                   </span>
                                 )}
@@ -625,7 +625,7 @@ export function RefundsView({
                                       [line.productId]: val,
                                     }));
                                   }}
-                                  className="arctic-input w-16 px-2 py-1 text-center font-mono text-xs rounded-lg disabled:bg-[#F8FAFC]"
+                                  className="arctic-input w-16 px-2 py-1 text-center font-mono text-xs rounded-lg disabled:bg-[#F8FAFC] dark:disabled:bg-slate-800/60"
                                 />
                               </td>
                               {restockDecision === 'restock_selected' && (
@@ -645,7 +645,7 @@ export function RefundsView({
                                   />
                                 </td>
                               )}
-                              <td className="py-2.5 px-3 text-right font-mono font-semibold text-rose-700 tabular-nums whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-right font-mono font-semibold text-rose-700 dark:text-rose-300 tabular-nums whitespace-nowrap">
                                 {calcLine
                                   ? formatPkrExact(calcLine.refundAmountPkr)
                                   : validQty > 0
@@ -663,7 +663,7 @@ export function RefundsView({
                 {/* Refund Reason, Restocking & Method */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#475569] dark:text-slate-300 mb-1">
                       Refund reason
                     </label>
                     <select
@@ -680,7 +680,7 @@ export function RefundsView({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#475569] dark:text-slate-300 mb-1">
                       Restocking decision
                     </label>
                     <select
@@ -697,7 +697,7 @@ export function RefundsView({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#475569] dark:text-slate-300 mb-1">
                       Refund payment method
                     </label>
                     <select
@@ -715,7 +715,7 @@ export function RefundsView({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#475569] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#475569] dark:text-slate-300 mb-1">
                     Notes (optional)
                   </label>
                   <textarea
@@ -729,16 +729,16 @@ export function RefundsView({
                 </div>
 
                 {/* Live Summary & Action */}
-                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
                       Calculated refund amount
                     </p>
-                    <p className="font-mono text-2xl font-bold text-rose-700 tabular-nums">
+                    <p className="font-mono text-2xl font-bold text-rose-700 dark:text-rose-300 tabular-nums">
                       {formatPkrExact(refundCalc?.totalRefundPkr ?? 0)}
                     </p>
-                    <p className="text-[11px] text-[#64748B] mt-0.5 inline-flex items-center gap-1">
-                      <PackageCheck className="w-3.5 h-3.5 text-[#2563EB]" />
+                    <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5 inline-flex items-center gap-1">
+                      <PackageCheck className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400" />
                       {RESTOCK_DECISION_LABELS[restockDecision]}
                       {refundCalc?.becomesFullRefund ? ' · Marks invoice fully refunded' : ''}
                     </p>
@@ -768,32 +768,32 @@ export function RefundsView({
                 </div>
 
                 {priorRefundsForSale.length > 0 && (
-                  <div className="pt-2 border-t border-[#E2E8F0] space-y-2">
-                    <p className="text-xs font-semibold text-[#0F172A]">
+                  <div className="pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80 space-y-2">
+                    <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                       Previous refunds on this invoice ({priorRefundsForSale.length})
                     </p>
                     <div className="space-y-1.5">
                       {priorRefundsForSale.map((r) => (
                         <div
                           key={r.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 text-xs"
                         >
                           <div>
-                            <span className="font-mono font-semibold text-[#0F172A]">
+                            <span className="font-mono font-semibold text-[#0F172A] dark:text-slate-100">
                               {r.refundNumber}
                             </span>
-                            <span className="text-[#64748B] ml-2">
+                            <span className="text-[#64748B] dark:text-slate-400 ml-2">
                               {r.date} · {REFUND_REASON_LABELS[r.reason]}
                             </span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="font-mono font-semibold text-rose-700 tabular-nums">
+                            <span className="font-mono font-semibold text-rose-700 dark:text-rose-300 tabular-nums">
                               -{formatPkrExact(r.totalRefundPkr)}
                             </span>
                             <button
                               type="button"
                               onClick={() => setActiveRefundReceipt(r)}
-                              className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                              className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 hover:underline"
                             >
                               Receipt
                             </button>
@@ -810,17 +810,17 @@ export function RefundsView({
       ) : (
         /* Refund History Tab */
         <div className={`${anyModalOpen ? 'no-print ' : ''}arctic-card rounded-2xl overflow-hidden`}>
-          <div className="p-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 border-b border-[#E2E8F0] dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#0F172A]">
+              <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                 Refund History
               </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                 Every confirmed refund is permanently linked to its original invoice code.
               </p>
             </div>
             <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={historySearch}
@@ -832,7 +832,7 @@ export function RefundsView({
           </div>
 
           {filteredHistory.length === 0 ? (
-            <div className="py-14 px-6 text-center text-sm text-[#64748B]">
+            <div className="py-14 px-6 text-center text-sm text-[#64748B] dark:text-slate-400">
               {refunds.length === 0
                 ? 'No refunds recorded yet.'
                 : 'No refund records match your search.'}
@@ -841,7 +841,7 @@ export function RefundsView({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                  <tr className="bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-slate-700/80 text-[11px] font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
                     <th className="py-3 px-4">Refund Ref</th>
                     <th className="py-3 px-4">Original Invoice</th>
                     <th className="py-3 px-4">Date</th>
@@ -852,27 +852,27 @@ export function RefundsView({
                     <th className="py-3 px-4 text-right">Receipt</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
                   {filteredHistory.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="py-3 px-4 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                    <tr key={r.id} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors">
+                      <td className="py-3 px-4 font-mono font-semibold text-[#0F172A] dark:text-slate-100 whitespace-nowrap">
                         {r.refundNumber}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[#2563EB] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-[#2563EB] dark:text-blue-400 whitespace-nowrap">
                         {r.originalInvoiceCode}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[#64748B] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-[#64748B] dark:text-slate-400 whitespace-nowrap">
                         {r.date}
                         {r.timeText ? ` ${r.timeText}` : ''}
                       </td>
-                      <td className="py-3 px-4 text-[#0F172A]">{r.customerName}</td>
-                      <td className="py-3 px-4 text-[#475569]">
+                      <td className="py-3 px-4 text-[#0F172A] dark:text-slate-100">{r.customerName}</td>
+                      <td className="py-3 px-4 text-[#475569] dark:text-slate-300">
                         {REFUND_REASON_LABELS[r.reason]}
                       </td>
-                      <td className="py-3 px-4 text-[#475569] whitespace-nowrap">
+                      <td className="py-3 px-4 text-[#475569] dark:text-slate-300 whitespace-nowrap">
                         {PAYMENT_METHOD_LABELS[r.refundPaymentMethod]}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-semibold text-rose-700 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-rose-700 dark:text-rose-300 tabular-nums whitespace-nowrap">
                         -{formatPkrExact(r.totalRefundPkr)}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
@@ -904,12 +904,12 @@ export function RefundsView({
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md arctic-card rounded-2xl overflow-hidden shadow-2xl"
           >
-            <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0F172A]">
+                <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
                   Confirm Customer Refund
                 </h2>
-                <p className="text-xs font-mono text-[#64748B] mt-0.5">
+                <p className="text-xs font-mono text-[#64748B] dark:text-slate-400 mt-0.5">
                   Invoice: {selectedSale.receiptNumber}
                 </p>
               </div>
@@ -918,37 +918,37 @@ export function RefundsView({
                 disabled={processing}
                 onClick={() => setConfirmOpen(false)}
                 aria-label="Close refund confirmation"
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-5 space-y-4 text-xs">
-              <div className="space-y-1.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5">
+              <div className="space-y-1.5 rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 p-3.5">
                 {refundCalc.items.map((it) => (
                   <div key={it.productId} className="flex justify-between gap-2">
-                    <span className="text-[#1E293B]">
+                    <span className="text-[#1E293B] dark:text-slate-100">
                       {it.name} × {it.quantity}{' '}
-                      <span className="text-[#64748B]">
+                      <span className="text-[#64748B] dark:text-slate-400">
                         ({it.restocked ? 'restock' : 'no restock'})
                       </span>
                     </span>
-                    <span className="font-mono font-semibold text-rose-700 tabular-nums shrink-0">
+                    <span className="font-mono font-semibold text-rose-700 dark:text-rose-300 tabular-nums shrink-0">
                       -{formatPkrExact(it.refundAmountPkr)}
                     </span>
                   </div>
                 ))}
-                <div className="flex justify-between pt-2 border-t border-[#E2E8F0] text-sm font-bold">
-                  <span className="text-[#0F172A]">Total Refund</span>
-                  <span className="font-mono text-rose-700 tabular-nums">
+                <div className="flex justify-between pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80 text-sm font-bold">
+                  <span className="text-[#0F172A] dark:text-slate-100">Total Refund</span>
+                  <span className="font-mono text-rose-700 dark:text-rose-300 tabular-nums">
                     {formatPkrExact(refundCalc.totalRefundPkr)}
                   </span>
                 </div>
               </div>
-              <p className="text-[#64748B]">
-                Reason: <strong className="text-[#0F172A]">{REFUND_REASON_LABELS[reason]}</strong> ·
+              <p className="text-[#64748B] dark:text-slate-400">
+                Reason: <strong className="text-[#0F172A] dark:text-slate-100">{REFUND_REASON_LABELS[reason]}</strong> ·
                 Method:{' '}
-                <strong className="text-[#0F172A]">{PAYMENT_METHOD_LABELS[refundMethod]}</strong>.
+                <strong className="text-[#0F172A] dark:text-slate-100">{PAYMENT_METHOD_LABELS[refundMethod]}</strong>.
                 Original invoice history will be preserved permanently.
               </p>
               <div className="flex justify-end gap-2 pt-1">

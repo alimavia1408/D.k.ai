@@ -16,6 +16,7 @@ import {
   normalizeLoginUsername,
 } from '../utils/localAuth';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeToggle } from './ThemeToggle';
 
 export interface AuthSignInPayload {
   username: string;
@@ -149,37 +150,38 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[3px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/75 backdrop-blur-[3px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dukaan-auth-title"
     >
-      <div className="w-full max-w-md arctic-card rounded-2xl overflow-hidden shadow-2xl bg-[#FFFFFF]">
-        <div className="px-6 py-5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-start justify-between gap-3">
+      <div className="w-full max-w-md arctic-card rounded-2xl overflow-hidden shadow-2xl bg-[#FFFFFF] dark:bg-[#111827]">
+        <div className="px-6 py-5 border-b border-[#E2E8F0] dark:border-slate-800 bg-[#F8FAFC] dark:bg-[#0F172A] flex items-start justify-between gap-3">
           <div>
-            <p className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A]">
-              Dukaan<span className="text-[#2563EB]">AI</span>
+            <p className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-white">
+              Dukaan<span className="text-[#2563EB] dark:text-blue-400">AI</span>
             </p>
             <h2
               id="dukaan-auth-title"
-              className="font-display text-xl font-bold text-[#0F172A] mt-0.5"
+              className="font-display text-xl font-bold text-[#0F172A] dark:text-white mt-0.5"
             >
               {mode === 'login' ? 'Sign in to your shop' : 'Create owner account'}
             </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               {mode === 'login'
                 ? 'Owner, Manager, and Employee sign-in using username & password.'
                 : 'Register your shop owner account. Add managers and employees anytime.'}
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeToggle variant="compact" />
             <LanguageSwitcher variant="compact" />
             <button
               type="button"
               onClick={onClose}
               disabled={busy}
               aria-label="Close sign-in dialog"
-              className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition-colors"
+              className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#E2E8F0]/60 dark:hover:bg-slate-800 rounded-lg transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -188,15 +190,15 @@ export function AuthModal({
 
         {/* Mode Tabs */}
         <div className="px-6 pt-4">
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0]">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700">
             <button
               type="button"
               onClick={() => switchMode('login')}
               disabled={busy}
               className={`py-2 text-xs font-semibold rounded-lg transition-colors ${
                 mode === 'login'
-                  ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#FFFFFF] dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               Sign In
@@ -207,8 +209,8 @@ export function AuthModal({
               disabled={busy}
               className={`py-2 text-xs font-semibold rounded-lg transition-colors ${
                 mode === 'register'
-                  ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#FFFFFF] dark:bg-[#0F172A] text-[#0F172A] dark:text-white shadow-sm'
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               Create Owner Account
@@ -218,8 +220,8 @@ export function AuthModal({
 
         <div className="p-6 pt-4 space-y-4">
           {!isOnline && (
-            <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex items-start gap-2">
-              <WifiOff className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+            <div className="rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-100 flex items-start gap-2">
+              <WifiOff className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400" />
               <span>
                 Offline mode detected. Previously registered accounts on this device can sign in
                 using their locally stored password hash.
@@ -230,7 +232,7 @@ export function AuthModal({
           {displayError && (
             <div
               role="alert"
-              className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 flex items-start gap-2"
+              className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200 flex items-start gap-2"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{displayError}</span>
@@ -242,7 +244,7 @@ export function AuthModal({
               <div>
                 <label
                   htmlFor="auth-login-username"
-                  className="block text-xs font-semibold text-[#334155] mb-1.5"
+                  className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1.5"
                 >
                   Username (or Email)
                 </label>
@@ -263,7 +265,7 @@ export function AuthModal({
               <div>
                 <label
                   htmlFor="auth-login-password"
-                  className="block text-xs font-semibold text-[#334155] mb-1.5"
+                  className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1.5"
                 >
                   Password
                 </label>
@@ -281,7 +283,7 @@ export function AuthModal({
                     type="button"
                     onClick={() => setShowLoginPassword((prev) => !prev)}
                     aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F172A]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white"
                   >
                     {showLoginPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -306,7 +308,7 @@ export function AuthModal({
               <div>
                 <label
                   htmlFor="auth-reg-name"
-                  className="block text-xs font-semibold text-[#334155] mb-1"
+                  className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1"
                 >
                   Owner Full Name
                 </label>
@@ -324,7 +326,7 @@ export function AuthModal({
               <div>
                 <label
                   htmlFor="auth-reg-username"
-                  className="block text-xs font-semibold text-[#334155] mb-1"
+                  className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1"
                 >
                   Owner Username
                 </label>
@@ -344,7 +346,7 @@ export function AuthModal({
               <div>
                 <label
                   htmlFor="auth-reg-email"
-                  className="block text-xs font-semibold text-[#334155] mb-1"
+                  className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1"
                 >
                   Email <span className="font-normal text-[#94A3B8]">(optional)</span>
                 </label>
@@ -363,7 +365,7 @@ export function AuthModal({
                 <div>
                   <label
                     htmlFor="auth-reg-password"
-                    className="block text-xs font-semibold text-[#334155] mb-1"
+                    className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1"
                   >
                     Password
                   </label>
@@ -381,7 +383,7 @@ export function AuthModal({
                       type="button"
                       onClick={() => setShowRegPassword((prev) => !prev)}
                       aria-label={showRegPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F172A]"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#64748B] hover:text-[#0F172A] dark:text-slate-400 dark:hover:text-white"
                     >
                       {showRegPassword ? (
                         <EyeOff className="w-3.5 h-3.5" />
@@ -395,7 +397,7 @@ export function AuthModal({
                 <div>
                   <label
                     htmlFor="auth-reg-confirm"
-                    className="block text-xs font-semibold text-[#334155] mb-1"
+                    className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1"
                   >
                     Confirm Password
                   </label>
@@ -422,15 +424,15 @@ export function AuthModal({
             </form>
           )}
 
-          <div className="pt-3 border-t border-[#E2E8F0] flex items-start gap-2 text-[11px] text-[#64748B]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB] shrink-0 mt-0.5" />
+          <div className="pt-3 border-t border-[#E2E8F0] dark:border-slate-800 flex items-start gap-2 text-[11px] text-[#64748B] dark:text-slate-400">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB] dark:text-blue-400 shrink-0 mt-0.5" />
             <span>
               100% offline local security: passwords are protected with Argon2id hashing and
               business records are encrypted at rest with AES-256-GCM. Nothing leaves this computer.
             </span>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
-            <Lock className="w-3 h-3 text-[#64748B]" />
+          <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-slate-400">
+            <Lock className="w-3 h-3 text-[#64748B] dark:text-slate-400" />
             <span>Roles supported: Owner · Manager · Employee</span>
           </div>
         </div>

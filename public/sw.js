@@ -1,8 +1,9 @@
 /* DukaanAI Offline-Only Same-Origin Service Worker */
-const CACHE_NAME = 'dukaanai-shell-v4';
+const CACHE_NAME = 'dukaanai-shell-v5';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
+  '/theme-init.js',
   '/manifest.webmanifest',
   '/icon.svg',
   '/pwa-192x192.png',
@@ -13,7 +14,10 @@ const APP_SHELL_URLS = [
 function shouldBypassCache(url) {
   if (url.origin !== self.location.origin) return true;
   if (url.pathname.startsWith('/api/')) return true;
-  if (url.pathname.startsWith('/@')) return false;
+  if (url.pathname.startsWith('/@')) return true;
+  if (url.pathname.startsWith('/src/')) return true;
+  if (url.pathname.startsWith('/node_modules/')) return true;
+  if (url.searchParams.has('v') || url.searchParams.has('t')) return true;
   return false;
 }
 

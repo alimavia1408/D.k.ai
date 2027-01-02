@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeToggle } from './ThemeToggle';
 
 interface LandingPageProps {
   onSignIn: () => void;
@@ -41,13 +42,13 @@ function ImageFrame({
   if (failed) {
     return (
       <div
-        className={`bg-[#F1F5F9] flex items-center justify-center text-[#475569] ${className ?? ''}`}
+        className={`bg-[#F1F5F9] dark:bg-slate-800 flex items-center justify-center text-[#475569] dark:text-slate-300 ${className ?? ''}`}
         role="img"
         aria-label={alt}
       >
         <div className="text-center px-6">
-          <p className="font-display text-lg font-semibold text-[#0F172A]">DukaanAI</p>
-          <p className="text-xs text-[#64748B] mt-1">{alt}</p>
+          <p className="font-display text-lg font-semibold text-[#0F172A] dark:text-white">DukaanAI</p>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1">{alt}</p>
         </div>
       </div>
     );
@@ -124,50 +125,51 @@ export function LandingPage({
   authError,
 }: LandingPageProps) {
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#1E293B] flex flex-col">
+    <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#0B1120] text-[#1E293B] dark:text-slate-100 flex flex-col">
       {/* Top Bar Contract: 3 zones */}
-      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#E2E8F0]">
+      <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-[#E2E8F0] dark:border-slate-800">
         <div className="max-w-[1240px] mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-6 sm:gap-8">
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#111827] whitespace-nowrap shrink-0 rounded-md px-1 -ml-1"
+            className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-[#111827] dark:text-white whitespace-nowrap shrink-0 rounded-md px-1 -ml-1"
           >
             <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] flex items-center justify-center text-[11px] font-extrabold text-white shadow-sm">
               DA
             </span>
             <span>
-              Dukaan<span className="text-[#3B82F6]">AI</span>
+              Dukaan<span className="text-[#3B82F6] dark:text-blue-400">AI</span>
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#64748B]">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#64748B] dark:text-slate-400">
             <a
               href="#platform"
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Platform
             </a>
             <a
               href="#retailers"
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               For Shops
             </a>
             <a
               href="#languages"
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Languages
             </a>
             <a
               href="#security"
-              className="hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0"
+              className="hover:text-[#0F172A] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Security
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle variant="compact" />
             <LanguageSwitcher variant="compact" />
             <button
               type="button"
@@ -183,7 +185,7 @@ export function LandingPage({
 
       <main id="top" className="flex-1">
         {/* Hero */}
-        <section className="bg-[#FFFFFF]">
+        <section className="bg-[#FFFFFF] dark:bg-[#0B1120]">
           <div className="max-w-[1240px] mx-auto px-5 sm:px-6 pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
               <motion.div
@@ -192,17 +194,17 @@ export function LandingPage({
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:col-span-5 flex flex-col justify-center"
               >
-                <p className="text-xs font-semibold text-[#3B82F6] tracking-wide mb-3.5">
+                <p className="text-xs font-semibold text-[#3B82F6] dark:text-blue-400 tracking-wide mb-3.5">
                   Smart Retail. Simplified.
                 </p>
                 <h1
-                  className="font-display font-bold tracking-[-0.025em] text-[#111827] text-balance leading-[1.08]"
+                  className="font-display font-bold tracking-[-0.025em] text-[#111827] dark:text-white text-balance leading-[1.08]"
                   style={{ fontSize: 'clamp(2.1rem, 4vw, 3.45rem)' }}
                 >
-                  One smart <span className="text-[#3B82F6]">POS</span> and{' '}
-                  <span className="text-[#8B5CF6]">AI</span> workspace for modern Pakistani shops.
+                  One smart <span className="text-[#3B82F6] dark:text-blue-400">POS</span> and{' '}
+                  <span className="text-[#8B5CF6] dark:text-violet-400">AI</span> workspace for modern Pakistani shops.
                 </h1>
-                <p className="mt-5 text-[15px] sm:text-base text-[#475569] leading-relaxed max-w-[46ch]">
+                <p className="mt-5 text-[15px] sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed max-w-[46ch]">
                   Scan QR codes and barcodes, track live stock movements, record PKR cash and manual
                   wallet payments, print clean receipts, and generate Urdu or English marketing copy.
                 </p>
@@ -239,19 +241,19 @@ export function LandingPage({
                   )}
                   <a
                     href="#platform"
-                    className="text-sm font-medium text-[#475569] hover:text-[#2563EB] transition-colors whitespace-nowrap underline underline-offset-4 decoration-[#CBD5E1] hover:decoration-[#2563EB]"
+                    className="text-sm font-medium text-[#475569] dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors whitespace-nowrap underline underline-offset-4 decoration-[#CBD5E1] dark:decoration-slate-600 hover:decoration-[#2563EB]"
                   >
                     Explore modules
                   </a>
                 </div>
 
                 {authError && (
-                  <p className="mt-4 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+                  <p className="mt-4 text-sm text-rose-700 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2.5">
                     {authError}
                   </p>
                 )}
 
-                <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#64748B]">
+                <div className="mt-8 pt-6 border-t border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#64748B] dark:text-slate-400">
                   <span>PKR (Rs.) native</span>
                   <span aria-hidden="true">·</span>
                   <span>QR &amp; Barcode POS</span>
@@ -266,7 +268,7 @@ export function LandingPage({
                 transition={{ duration: 0.5, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:col-span-7"
               >
-                <div className="relative h-full min-h-[300px] lg:min-h-[470px] rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] bg-[#F1F5F9]">
+                <div className="relative h-full min-h-[300px] lg:min-h-[470px] rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-slate-700/80 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)] bg-[#F1F5F9] dark:bg-slate-800">
                   <ImageFrame
                     src={HERO_IMG}
                     alt="Modern Pakistani retail shop counter and fabric display"
@@ -285,33 +287,33 @@ export function LandingPage({
               </motion.div>
             </div>
 
-            <div className="mt-14 pt-8 border-t border-[#E2E8F0] grid grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="mt-14 pt-8 border-t border-[#E2E8F0] dark:border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-8">
               <div>
-                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">11 views</p>
-                <p className="text-sm text-[#64748B] mt-1">POS, stock, customers, billing, and AI</p>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] dark:text-white tabular-nums">11 views</p>
+                <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1">POS, stock, customers, billing, and AI</p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">QR + 1D</p>
-                <p className="text-sm text-[#64748B] mt-1">Camera, manual lookup, and USB scanners</p>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] dark:text-white tabular-nums">QR + 1D</p>
+                <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1">Camera, manual lookup, and USB scanners</p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">3 scripts</p>
-                <p className="text-sm text-[#64748B] mt-1">English, Nastaliq Urdu, and Roman Urdu</p>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] dark:text-white tabular-nums">3 scripts</p>
+                <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1">English, Nastaliq Urdu, and Roman Urdu</p>
               </div>
               <div>
-                <p className="font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">Offline</p>
-                <p className="text-sm text-[#64748B] mt-1">AES-256-GCM encrypted local SQLite</p>
+                <p className="font-mono text-2xl font-semibold text-[#0F172A] dark:text-white tabular-nums">Offline</p>
+                <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1">AES-256-GCM encrypted local SQLite</p>
               </div>
             </div>
           </div>
         </section>
 
         {/* Platform Capabilities */}
-        <section id="platform" className="border-y border-slate-200/80 bg-[#F3F6FC] py-16 lg:py-24">
+        <section id="platform" className="border-y border-slate-200/80 dark:border-slate-800 bg-[#F3F6FC] dark:bg-[#0D1425] py-16 lg:py-24">
           <div className="max-w-[1240px] mx-auto px-6">
             <div className="max-w-2xl mb-12">
-              <p className="text-xs font-semibold text-[#3B82F6] mb-2">Core platform</p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-[#111827] text-balance">
+              <p className="text-xs font-semibold text-[#3B82F6] dark:text-blue-400 mb-2">Core platform</p>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-[#111827] dark:text-white text-balance">
                 Everything needed to run the counter and grow the shop.
               </h2>
             </div>
@@ -339,10 +341,10 @@ export function LandingPage({
                           <Icon className="w-5 h-5" />
                         </div>
                       </div>
-                      <h3 className="font-display text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#111827]">
+                      <h3 className="font-display text-lg sm:text-xl font-bold tracking-[-0.015em] text-[#111827] dark:text-white">
                         {item.title}
                       </h3>
-                      <p className="mt-2 text-sm text-[#475569] leading-relaxed max-w-[56ch]">
+                      <p className="mt-2 text-sm text-[#475569] dark:text-slate-300 leading-relaxed max-w-[56ch]">
                         {item.desc}
                       </p>
                     </div>
@@ -354,11 +356,11 @@ export function LandingPage({
         </section>
 
         {/* Retailers */}
-        <section id="retailers" className="bg-[#FFFFFF] py-16 lg:py-24">
+        <section id="retailers" className="bg-[#FFFFFF] dark:bg-[#0B1120] py-16 lg:py-24">
           <div className="max-w-[1240px] mx-auto px-6">
             <div className="max-w-2xl mb-12">
-              <p className="text-xs font-semibold text-[#2563EB] mb-2">Built for Pakistani retail</p>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] text-balance">
+              <p className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 mb-2">Built for Pakistani retail</p>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white text-balance">
                 Designed for high-speed counters and online orders alike.
               </h2>
             </div>
@@ -385,7 +387,7 @@ export function LandingPage({
                   key={shop.title}
                   className="arctic-card-interactive rounded-2xl overflow-hidden flex flex-col"
                 >
-                  <div className="aspect-[4/3] overflow-hidden bg-[#F1F5F9]">
+                  <div className="aspect-[4/3] overflow-hidden bg-[#F1F5F9] dark:bg-slate-800">
                     <ImageFrame
                       src={shop.img}
                       alt={shop.title}
@@ -394,10 +396,10 @@ export function LandingPage({
                     />
                   </div>
                   <div className="p-6 flex-1">
-                    <h3 className="font-display text-lg font-semibold text-[#0F172A]">
+                    <h3 className="font-display text-lg font-semibold text-[#0F172A] dark:text-white">
                       {shop.title}
                     </h3>
-                    <p className="mt-2 text-sm text-[#475569] leading-relaxed">{shop.desc}</p>
+                    <p className="mt-2 text-sm text-[#475569] dark:text-slate-300 leading-relaxed">{shop.desc}</p>
                   </div>
                 </article>
               ))}
@@ -406,25 +408,25 @@ export function LandingPage({
         </section>
 
         {/* Languages & Security */}
-        <section id="languages" className="border-t border-slate-200/80 bg-[#F3F6FC] py-16 lg:py-24">
+        <section id="languages" className="border-t border-slate-200/80 dark:border-slate-800 bg-[#F3F6FC] dark:bg-[#0D1425] py-16 lg:py-24">
           <div className="max-w-[1240px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 arctic-card rounded-2xl p-8 flex flex-col justify-between">
               <div>
                 <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#3B82F6] text-white flex items-center justify-center mb-5 shadow-[0_8px_18px_-6px_rgba(139,92,246,0.5)]">
                   <Languages className="w-5 h-5" />
                 </div>
-                <h2 className="font-display text-2xl font-bold text-[#111827]">
+                <h2 className="font-display text-2xl font-bold text-[#111827] dark:text-white">
                   Sell and advertise in English, Roman Urdu, or Urdu script.
                 </h2>
-                <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-[54ch]">
+                <p className="mt-3 text-sm text-[#475569] dark:text-slate-300 leading-relaxed max-w-[54ch]">
                   DukaanAI respects how Pakistani businesses actually talk to customers. Switch
                   between crisp English, everyday WhatsApp Roman Urdu, and right-to-left Urdu
                   script for ads, product descriptions, replies, and AI business insights.
                 </p>
               </div>
-              <div className="mt-6 pt-5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-xs text-[#64748B]">Cash · EasyPaisa · JazzCash · COD</span>
-                <span className="font-urdu text-base text-[#111827]" dir="rtl">
+              <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-4">
+                <span className="text-xs text-[#64748B] dark:text-slate-400">Cash · EasyPaisa · JazzCash · COD</span>
+                <span className="font-urdu text-base text-[#111827] dark:text-slate-100" dir="rtl">
                   اسمارٹ ریٹیل، اب اور بھی آسان
                 </span>
               </div>
@@ -461,23 +463,23 @@ export function LandingPage({
         </section>
       </main>
 
-      <footer className="bg-[#FFFFFF] border-t border-[#E2E8F0] py-8">
-        <div className="max-w-[1240px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B]">
+      <footer className="bg-[#FFFFFF] dark:bg-[#0B1120] border-t border-[#E2E8F0] dark:border-slate-800 py-8">
+        <div className="max-w-[1240px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B] dark:text-slate-400">
           <div className="flex items-center gap-3">
-            <span className="font-display font-semibold text-[#0F172A] text-sm">
-              Dukaan<span className="text-[#2563EB]">AI</span>
+            <span className="font-display font-semibold text-[#0F172A] dark:text-white text-sm">
+              Dukaan<span className="text-[#2563EB] dark:text-blue-400">AI</span>
             </span>
             <span aria-hidden="true">·</span>
             <span>Smart Retail. Simplified.</span>
           </div>
           <div className="flex items-center gap-5">
-            <a href="#platform" className="hover:text-[#0F172A] transition-colors">
+            <a href="#platform" className="hover:text-[#0F172A] dark:hover:text-white transition-colors">
               Platform
             </a>
-            <a href="#retailers" className="hover:text-[#0F172A] transition-colors">
+            <a href="#retailers" className="hover:text-[#0F172A] dark:hover:text-white transition-colors">
               For Shops
             </a>
-            <a href="#security" className="hover:text-[#0F172A] transition-colors">
+            <a href="#security" className="hover:text-[#0F172A] dark:hover:text-white transition-colors">
               Security
             </a>
           </div>

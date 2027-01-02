@@ -4,6 +4,7 @@ import { SAAS_PLANS, resolvePlanTier } from '../config/plans';
 import { ShopLogoUploader, isValidLogoDataUrl } from './ShopLogoUploader';
 import { OfflineBackupPanel, type OfflineBackupPanelProps } from './OfflineBackupPanel';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeSelectorCards } from './ThemeToggle';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   BUSINESS_TYPE_LABELS,
@@ -238,14 +239,17 @@ export function SettingsView({
   return (
     <div className="max-w-6xl space-y-4">
       <div>
-        <p className="text-[11px] font-semibold text-[#2563EB] tracking-wide">Configuration</p>
-        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A]">
+        <p className="text-[11px] font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">Configuration</p>
+        <h1 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-white">
           Shop Profile &amp; Settings
         </h1>
-        <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+        <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 mt-0.5">
           Update your shop profile, logo, currency, language, and invoice or POS receipt defaults.
         </p>
       </div>
+
+      {/* Theme & Appearance (100% Offline Light / Dark / System Default) */}
+      <ThemeSettingsCard />
 
       {/* Application Language (Instant EN/UR RTL Switcher) */}
       <ApplicationLanguageCard
@@ -257,7 +261,7 @@ export function SettingsView({
       {/* Shop Profile Summary Card */}
       <div className="arctic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-14 h-14 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center overflow-hidden shrink-0">
+          <div className="w-14 h-14 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#DBEAFE] dark:border-blue-500/30 flex items-center justify-center overflow-hidden shrink-0">
             {isValidLogoDataUrl(logoDataUrl) ? (
               <img
                 src={logoDataUrl}
@@ -265,18 +269,18 @@ export function SettingsView({
                 className="w-full h-full object-contain p-1"
               />
             ) : (
-              <Store className="w-6 h-6 text-[#2563EB]" />
+              <Store className="w-6 h-6 text-[#2563EB] dark:text-blue-400" />
             )}
           </div>
           <div className="min-w-0">
-            <h2 className="font-display text-base font-bold text-[#0F172A] truncate">
+            <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-white truncate">
               {shopName || 'My Shop'}
             </h2>
-            <p className="text-xs text-[#475569] mt-0.5 truncate">
+            <p className="text-xs text-[#475569] dark:text-slate-300 mt-0.5 truncate">
               {BUSINESS_TYPE_LABELS[businessType]}
               {displayName ? ` · Owner: ${displayName}` : ''}
             </p>
-            <p className="text-xs text-[#64748B] mt-0.5 truncate">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 truncate">
               {[city, phone, userEmail].filter(Boolean).join(' · ')}
             </p>
           </div>
@@ -284,14 +288,14 @@ export function SettingsView({
 
         <div className="sm:text-right shrink-0 w-full sm:w-44">
           <div className="flex items-center justify-between sm:justify-end gap-2 text-xs mb-1.5">
-            <span className="text-[#64748B]">Profile completeness</span>
-            <span className="font-mono font-semibold text-[#2563EB] tabular-nums">
+            <span className="text-[#64748B] dark:text-slate-400">Profile completeness</span>
+            <span className="font-mono font-semibold text-[#2563EB] dark:text-blue-400 tabular-nums">
               {profilePercent}%
             </span>
           </div>
-          <div className="h-1.5 w-full bg-[#E2E8F0] rounded-full overflow-hidden">
+          <div className="h-1.5 w-full bg-[#E2E8F0] dark:bg-slate-700 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+              className="h-full bg-[#2563EB] dark:bg-blue-500 rounded-full transition-all duration-300"
               style={{ width: `${profilePercent}%` }}
             />
           </div>
@@ -301,9 +305,9 @@ export function SettingsView({
       <form onSubmit={handleSubmit} className="arctic-card rounded-2xl p-5 sm:p-6 space-y-5">
         {/* Section 1: Shop Profile & Branding */}
         <div className="space-y-4">
-          <div className="border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="font-display text-sm font-semibold text-[#0F172A]">Shop profile</h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+          <div className="border-b border-[#E2E8F0] dark:border-slate-700/80 pb-2.5">
+            <h2 className="font-display text-sm font-semibold text-[#0F172A] dark:text-white">Shop profile</h2>
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               Appears on your dashboard, printed POS receipts, invoices, and AI-drafted ads.
             </p>
           </div>
@@ -317,7 +321,7 @@ export function SettingsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">Owner name</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">Owner name</label>
               <input
                 type="text"
                 required
@@ -328,7 +332,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">Shop name</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">Shop name</label>
               <input
                 type="text"
                 required
@@ -342,7 +346,7 @@ export function SettingsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">Business type</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">Business type</label>
               <select
                 value={businessType}
                 onChange={(e) => setBusinessType(e.target.value as BusinessType)}
@@ -359,7 +363,7 @@ export function SettingsView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">WhatsApp / Phone</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">WhatsApp / Phone</label>
               <input
                 type="text"
                 maxLength={LIMITS.phoneMax}
@@ -373,7 +377,7 @@ export function SettingsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">City</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">City</label>
               <input
                 type="text"
                 maxLength={LIMITS.cityMax}
@@ -384,7 +388,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 Shop address <span className="text-[#94A3B8]">(optional)</span>
               </label>
               <input
@@ -401,28 +405,28 @@ export function SettingsView({
 
         {/* Section 2: Business Settings & Invoice Details */}
         <div className="space-y-4">
-          <div className="border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="font-display text-sm font-semibold text-[#0F172A]">
+          <div className="border-b border-[#E2E8F0] dark:border-slate-700/80 pb-2.5">
+            <h2 className="font-display text-sm font-semibold text-[#0F172A] dark:text-slate-100">
               Business &amp; invoice details
             </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               Controls currency, default language, tax registration, receipt text, and stock policy.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">Currency</label>
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">Currency</label>
               <select
                 value={currency}
                 disabled
-                className="arctic-input w-full px-3 py-2.5 text-sm rounded-xl bg-[#F8FAFC] text-[#475569] cursor-not-allowed"
+                className="arctic-input w-full px-3 py-2.5 text-sm rounded-xl bg-[#F8FAFC] text-[#475569] dark:text-slate-300 cursor-not-allowed"
               >
                 <option value="PKR">{CURRENCY_LABELS.PKR}</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 Default language
               </label>
               <select
@@ -447,7 +451,7 @@ export function SettingsView({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 GST Rate (%)
               </label>
               <input
@@ -461,7 +465,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 Additional Sales Tax (%)
               </label>
               <input
@@ -475,7 +479,7 @@ export function SettingsView({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1.5">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                 NTN / Tax ID <span className="text-[#94A3B8]">(optional)</span>
               </label>
               <input
@@ -489,7 +493,7 @@ export function SettingsView({
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-3">
+          <div className="rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700/80 p-4 space-y-3">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
@@ -498,10 +502,10 @@ export function SettingsView({
                 className="mt-0.5 accent-[#2563EB]"
               />
               <div>
-                <p className="text-sm font-medium text-[#0F172A]">
+                <p className="text-sm font-medium text-[#0F172A] dark:text-slate-100">
                   Enable configurable POS / FBR service charge
                 </p>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                   Disabled by default. No tax or FBR charge is ever added automatically unless you enable and configure it here.
                 </p>
               </div>
@@ -509,7 +513,7 @@ export function SettingsView({
             {posServiceChargeEnabled && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">
+                  <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">
                     Charge Label on Receipt
                   </label>
                   <input
@@ -522,7 +526,7 @@ export function SettingsView({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] mb-1">
+                  <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">
                     Fixed Fee per Bill (PKR)
                   </label>
                   <input
@@ -541,7 +545,7 @@ export function SettingsView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#475569] mb-1.5">
+            <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
               Default delivery / return policy
             </label>
             <textarea
@@ -554,7 +558,7 @@ export function SettingsView({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#475569] mb-1.5">
+            <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
               Printed POS receipt &amp; invoice footer
             </label>
             <input
@@ -567,7 +571,7 @@ export function SettingsView({
             />
           </div>
 
-          <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors cursor-pointer">
+          <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700/80 hover:border-[#CBD5E1] transition-colors cursor-pointer">
             <input
               type="checkbox"
               checked={allowNegativeStock}
@@ -575,8 +579,8 @@ export function SettingsView({
               className="mt-0.5 accent-[#2563EB]"
             />
             <div>
-              <p className="text-sm font-medium text-[#0F172A]">Allow negative stock on manual inventory adjustments</p>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-sm font-medium text-[#0F172A] dark:text-slate-100">Allow negative stock on manual inventory adjustments</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                 POS checkout always prevents selling below zero stock. Enable this only if manual stock audits may go negative.
               </p>
             </div>
@@ -585,16 +589,16 @@ export function SettingsView({
 
         {/* Section 3: Customer Loyalty Program */}
         <div className="space-y-4">
-          <div className="border-b border-[#E2E8F0] pb-2.5">
-            <h2 className="font-display text-sm font-semibold text-[#0F172A]">
+          <div className="border-b border-[#E2E8F0] dark:border-slate-700/80 pb-2.5">
+            <h2 className="font-display text-sm font-semibold text-[#0F172A] dark:text-slate-100">
               Customer loyalty points
             </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               Optional points awarded on confirmed POS checkouts linked to a saved customer.
             </p>
           </div>
 
-          <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors cursor-pointer">
+          <label className="flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700/80 hover:border-[#CBD5E1] transition-colors cursor-pointer">
             <input
               type="checkbox"
               checked={loyaltyEnabled}
@@ -602,8 +606,8 @@ export function SettingsView({
               className="mt-0.5 accent-[#2563EB]"
             />
             <div>
-              <p className="text-sm font-medium text-[#0F172A]">Enable loyalty points rewards</p>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-sm font-medium text-[#0F172A] dark:text-slate-100">Enable loyalty points rewards</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                 Let returning buyers earn points and redeem them as discounts at POS checkout.
               </p>
             </div>
@@ -612,7 +616,7 @@ export function SettingsView({
           {loyaltyEnabled && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   Points earned per Rs. 100 spent
                 </label>
                 <input
@@ -626,7 +630,7 @@ export function SettingsView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1.5">
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
                   PKR discount value per 1 point
                 </label>
                 <input
@@ -644,7 +648,7 @@ export function SettingsView({
         </div>
 
         {error && (
-          <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+          <p className="text-sm text-rose-700 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl px-4 py-2.5">
             {error}
           </p>
         )}
@@ -670,12 +674,12 @@ export function SettingsView({
 
       {/* Workspace & Future Plan Architecture */}
       <div className="arctic-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E2E8F0] dark:border-slate-700/80 pb-3">
           <div>
-            <h2 className="font-display text-sm font-semibold text-[#0F172A]">
+            <h2 className="font-display text-sm font-semibold text-[#0F172A] dark:text-slate-100">
               Workspace &amp; usage overview
             </h2>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               Your business records are isolated inside your private account workspace.
             </p>
           </div>
@@ -700,7 +704,7 @@ export function SettingsView({
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#64748B]" />
+                  <Copy className="w-3.5 h-3.5 text-[#64748B] dark:text-slate-400" />
                   ID: {workspaceId.slice(0, 10)}...
                 </>
               )}
@@ -718,10 +722,10 @@ export function SettingsView({
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-3"
+                className="rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700/80 px-3.5 py-3"
               >
-                <p className="text-[11px] text-[#64748B]">{stat.label}</p>
-                <p className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums mt-0.5">
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">{stat.label}</p>
+                <p className="font-mono text-lg font-semibold text-[#0F172A] dark:text-slate-100 tabular-nums mt-0.5">
                   {stat.value}
                 </p>
               </div>
@@ -729,9 +733,9 @@ export function SettingsView({
           </div>
         )}
 
-        <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-xl bg-[#F8FAFC] dark:bg-slate-800/70 border border-[#E2E8F0] dark:border-slate-700/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0F172A]">
+            <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">
               {(() => {
                 const tier = resolvePlanTier(profile);
                 return tier
@@ -739,7 +743,7 @@ export function SettingsView({
                   : 'Subscription billing not active yet';
               })()}
             </p>
-            <p className="text-xs text-[#64748B] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               All core features are currently open with no payment gateway or active charges. Free and Pro tier limits are prepared in configuration for a future launch.
             </p>
           </div>
@@ -752,10 +756,10 @@ export function SettingsView({
       {/* Signed-in Account */}
       <div className="arctic-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-[#0F172A]">
+          <p className="text-sm font-semibold text-[#0F172A] dark:text-slate-100">
             {demoMode ? 'Demo session' : 'Signed-in account'}
           </p>
-          <p className="text-xs text-[#64748B] mt-0.5">{userEmail}</p>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">{userEmail}</p>
         </div>
         <button
           type="button"
@@ -769,13 +773,13 @@ export function SettingsView({
 
       {/* Safe Account Deletion */}
       {!demoMode && onDeleteAccount && (
-        <div className="rounded-2xl border border-rose-200 bg-[#FFFFFF] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-2xl border border-rose-200 dark:border-rose-500/35 bg-[#FFFFFF] dark:bg-[#111827] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-rose-800 flex items-center gap-2">
+            <p className="text-sm font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0" />
               Delete account &amp; business workspace
             </p>
-            <p className="text-xs text-[#64748B] mt-1 max-w-xl">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 max-w-xl">
               Permanently deletes your profile, products, customers, manual ledger entries, invoices, and saved AI history, then removes your sign-in account. Immutable POS receipts and stock movement audit logs remain locked by database rules until purged by an admin.
             </p>
           </div>
@@ -787,7 +791,7 @@ export function SettingsView({
               setDeletePassword('');
               setDeleteModalOpen(true);
             }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/35 rounded-xl whitespace-nowrap shrink-0 transition-colors"
           >
             <Trash2 className="w-4 h-4" />
             Delete account
@@ -798,35 +802,35 @@ export function SettingsView({
       {/* Confirmation Modal */}
       {deleteModalOpen && onDeleteAccount && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-title"
         >
-          <div className="w-full max-w-md arctic-card bg-[#FFFFFF] rounded-2xl p-6 space-y-4 shadow-xl">
+          <div className="w-full max-w-md arctic-card bg-[#FFFFFF] dark:bg-[#111827] rounded-2xl p-6 space-y-4 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 id="delete-account-title" className="font-display text-base font-bold text-[#0F172A]">
+                <h3 id="delete-account-title" className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
                   Confirm permanent account deletion
                 </h3>
-                <p className="text-xs text-[#64748B] mt-1">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1">
                   Confirm your owner password before permanent deletion begins.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => !deletingAccount && setDeleteModalOpen(false)}
-                className="p-1.5 text-[#64748B] hover:text-[#0F172A] rounded-lg"
+                className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg"
                 aria-label="Close confirmation dialog"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-900 space-y-1.5">
+            <div className="rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 p-3.5 text-xs text-rose-900 dark:text-rose-100 space-y-1.5">
               <p className="font-semibold">What will be deleted immediately:</p>
               <p>Shop profile, product catalog, customers, manual sales/expenses, invoices, saved AI records, and your login account.</p>
-              <p className="text-rose-800 pt-1">
+              <p className="text-rose-800 dark:text-rose-200 pt-1">
                 Note: Immutable POS receipts and stock movement logs cannot be removed from the browser due to audit protection rules.
               </p>
             </div>
@@ -834,7 +838,7 @@ export function SettingsView({
             <div>
               <label
                 htmlFor="confirm-delete-input"
-                className="block text-xs font-medium text-[#475569] mb-1.5"
+                className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
               >
                 Type <span className="font-mono font-bold text-rose-700">DELETE</span> to confirm
               </label>
@@ -852,7 +856,7 @@ export function SettingsView({
             <div>
               <label
                 htmlFor="confirm-delete-password"
-                className="block text-xs font-medium text-[#475569] mb-1.5"
+                className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
               >
                 Current owner password
               </label>
@@ -868,7 +872,7 @@ export function SettingsView({
             </div>
 
             {deleteError && (
-              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+              <p className="text-xs text-rose-700 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-lg px-3 py-2">
                 {deleteError}
               </p>
             )}
@@ -914,6 +918,29 @@ export function SettingsView({
   );
 }
 
+function ThemeSettingsCard() {
+  const { t } = useLanguage();
+
+  return (
+    <div
+      className="arctic-card rounded-2xl p-4 sm:p-5 space-y-4"
+      data-testid="settings-theme-card"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
+            {t('theme.title')}
+          </h2>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 max-w-2xl leading-relaxed">
+            {t('theme.subtitle')}
+          </p>
+        </div>
+      </div>
+      <ThemeSelectorCards />
+    </div>
+  );
+}
+
 function ApplicationLanguageCard({
   onLanguagePicked,
 }: {
@@ -934,17 +961,17 @@ function ApplicationLanguageCard({
 
   return (
     <div
-      className="arctic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[#BFDBFE]/80 bg-gradient-to-r from-[#FFFFFF] via-[#F8FAFC] to-[#EFF6FF]/60"
+      className="arctic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[#BFDBFE]/80 dark:border-blue-500/30 bg-gradient-to-r from-[#FFFFFF] via-[#F8FAFC] to-[#EFF6FF]/60 dark:from-[#111827] dark:via-[#111827] dark:to-[#172554]/50"
       data-testid="settings-language-card"
     >
       <div className="min-w-0">
-        <h2 className="font-display text-sm font-bold text-[#0F172A]">
+        <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
           {t('lang.cardTitle')}
         </h2>
-        <p className="text-xs text-[#64748B] mt-0.5 max-w-xl leading-relaxed">
+        <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 max-w-xl leading-relaxed">
           {t('lang.cardDesc')}
         </p>
-        <p className="text-[11px] font-medium text-[#1D4ED8] mt-1.5">
+        <p className="text-[11px] font-medium text-[#1D4ED8] dark:text-blue-400 mt-1.5">
           {t('lang.savedHint')}{' '}
           <span className="font-semibold">
             {lang === 'ur' ? t('lang.currentUr') : t('lang.currentEn')}

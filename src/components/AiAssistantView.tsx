@@ -116,23 +116,23 @@ const SUGGESTED_QUESTIONS: Record<'en' | 'ur', string[]> = {
 function statusBadgeMeta(state: LocalAiStatus['state']) {
   switch (state) {
     case 'running':
-      return { label: 'Running (Loaded)', cls: 'bg-emerald-50 border-emerald-200 text-emerald-800', dot: 'bg-emerald-500' };
+      return { label: 'Running (Loaded)', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
     case 'busy':
-      return { label: 'Generating...', cls: 'bg-blue-50 border-blue-200 text-blue-800', dot: 'bg-blue-500 animate-pulse' };
+      return { label: 'Generating...', cls: 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/35 text-blue-800 dark:text-blue-300', dot: 'bg-blue-500 animate-pulse' };
     case 'loading':
-      return { label: 'Loading Model...', cls: 'bg-blue-50 border-blue-200 text-blue-800', dot: 'bg-blue-500 animate-pulse' };
+      return { label: 'Loading Model...', cls: 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/35 text-blue-800 dark:text-blue-300', dot: 'bg-blue-500 animate-pulse' };
     case 'ready_unloaded':
-      return { label: 'Ready (Unloaded)', cls: 'bg-sky-50 border-sky-200 text-sky-800', dot: 'bg-sky-500' };
+      return { label: 'Ready (Unloaded)', cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 text-sky-800', dot: 'bg-sky-500' };
     case 'low_memory':
-      return { label: 'Low RAM', cls: 'bg-amber-50 border-amber-300 text-amber-900', dot: 'bg-amber-500' };
+      return { label: 'Low RAM', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'engine_missing':
-      return { label: 'Engine Not Installed', cls: 'bg-amber-50 border-amber-200 text-amber-900', dot: 'bg-amber-500' };
+      return { label: 'Engine Not Installed', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'model_missing':
-      return { label: 'Model Not Selected', cls: 'bg-amber-50 border-amber-200 text-amber-900', dot: 'bg-amber-500' };
+      return { label: 'Model Not Selected', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'error':
-      return { label: 'Engine Error', cls: 'bg-rose-50 border-rose-200 text-rose-800', dot: 'bg-rose-500' };
+      return { label: 'Engine Error', cls: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300', dot: 'bg-rose-500' };
     default:
-      return { label: 'Disabled / Unconfigured', cls: 'bg-slate-100 border-slate-200 text-slate-700', dot: 'bg-slate-400' };
+      return { label: 'Disabled / Unconfigured', cls: 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-200', dot: 'bg-slate-400' };
   }
 }
 
@@ -544,7 +544,7 @@ export function AiAssistantView({
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-mono tabular-nums whitespace-nowrap ${
                   aiStatus.memory.isLowMemory
-                    ? 'bg-amber-50 border-amber-300 text-amber-900'
+                    ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200'
                     : 'bg-white/10 border-white/15 text-slate-100'
                 }`}
                 title="System RAM available for safe local AI inference"
@@ -600,11 +600,11 @@ export function AiAssistantView({
       {aiStatus && !aiStatus.ready && !demoMode && (
         <div
           data-testid="ai-setup-notice"
-          className="rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-2xl border border-amber-200 dark:border-amber-500/35 bg-amber-50/90 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-xs sm:text-sm text-amber-950 space-y-0.5">
+            <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-0.5">
               <p className="font-semibold">
                 {aiStatus.state === 'engine_missing'
                   ? 'Local llama.cpp engine (llama-server.exe) is not installed on this computer yet.'
@@ -631,13 +631,13 @@ export function AiAssistantView({
 
       {/* Owner-Only Local AI Model & 8GB RAM Configuration Panel */}
       {settingsOpen && isOwner && (
-        <div className="arctic-card rounded-2xl p-6 space-y-5 border-[#BFDBFE]">
+        <div className="arctic-card rounded-2xl p-6 space-y-5 border-[#BFDBFE] dark:border-blue-500/35">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="font-display text-base font-bold text-[#0F172A]">
+              <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
                 Local llama.cpp &amp; 8GB RAM Settings (Owner Only)
               </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                 Model files stay separate from the DukaanAI installer and are never downloaded
                 automatically. Select your local <code className="font-mono">llama-server</code>{' '}
                 binary and <code className="font-mono">.gguf</code> model file.
@@ -646,7 +646,7 @@ export function AiAssistantView({
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
-              className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9]"
+              className="p-1.5 rounded-lg text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80"
               aria-label="Close AI settings"
             >
               <X className="w-4 h-4" />
@@ -660,23 +660,23 @@ export function AiAssistantView({
                 key={preset.id}
                 className={`rounded-xl border p-4 space-y-1.5 ${
                   preset.recommended
-                    ? 'border-[#2563EB] bg-[#EFF6FF]/60'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                    ? 'border-[#2563EB] bg-[#EFF6FF]/60 dark:bg-blue-500/15'
+                    : 'border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-[#0F172A]">{preset.name}</p>
+                  <p className="text-xs font-bold text-[#0F172A] dark:text-slate-100">{preset.name}</p>
                   {preset.recommended && (
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#2563EB] text-white">
                       Recommended
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] font-mono text-[#475569]">
+                <p className="text-[11px] font-mono text-[#475569] dark:text-slate-300">
                   {preset.quantization} · ~{preset.approxSizeMb} MB · {preset.recommendedRamGb}GB+ RAM
                 </p>
-                <p className="text-xs text-[#475569]">{preset.description}</p>
-                <p className="text-[11px] text-[#64748B] break-all">
+                <p className="text-xs text-[#475569] dark:text-slate-300">{preset.description}</p>
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400 break-all">
                   Expected file: <span className="font-mono">{preset.filename}</span>
                 </p>
               </div>
@@ -684,12 +684,12 @@ export function AiAssistantView({
           </div>
 
           {configLoading || !aiSettings ? (
-            <div className="py-6 text-center text-xs text-[#64748B]">Loading settings...</div>
+            <div className="py-6 text-center text-xs text-[#64748B] dark:text-slate-400">Loading settings...</div>
           ) : (
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#334155]">
+                  <label className="text-xs font-semibold text-[#334155] dark:text-slate-200">
                     llama.cpp Server Binary (<code className="font-mono">llama-server.exe</code>)
                   </label>
                   <div className="flex gap-2">
@@ -717,7 +717,7 @@ export function AiAssistantView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#334155]">
+                  <label className="text-xs font-semibold text-[#334155] dark:text-slate-200">
                     Local GGUF Model File (<code className="font-mono">.gguf</code>)
                   </label>
                   <div className="flex gap-2">
@@ -746,8 +746,8 @@ export function AiAssistantView({
               </div>
 
               {discoveredModels.length > 0 && (
-                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3 space-y-2">
-                  <p className="text-[11px] font-semibold text-[#475569]">
+                <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 p-3 space-y-2">
+                  <p className="text-[11px] font-semibold text-[#475569] dark:text-slate-300">
                     Detected .gguf files in local models folder:
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -760,7 +760,7 @@ export function AiAssistantView({
                             prev ? { ...prev, modelPath: m.path, modelSha256: '' } : prev
                           )
                         }
-                        className="px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs font-mono hover:border-[#2563EB]"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] text-xs font-mono hover:border-[#2563EB]"
                       >
                         {m.fileName} ({m.sizeMb} MB){m.valid ? '' : ' [invalid]'}
                       </button>
@@ -770,7 +770,7 @@ export function AiAssistantView({
               )}
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <label className="space-y-1 text-xs font-medium text-[#475569]">
+                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
                   <span>Context Size</span>
                   <select
                     value={aiSettings.contextSize}
@@ -789,7 +789,7 @@ export function AiAssistantView({
                   </select>
                 </label>
 
-                <label className="space-y-1 text-xs font-medium text-[#475569]">
+                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
                   <span>CPU Threads</span>
                   <input
                     type="number"
@@ -805,7 +805,7 @@ export function AiAssistantView({
                   />
                 </label>
 
-                <label className="space-y-1 text-xs font-medium text-[#475569]">
+                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
                   <span>Idle Auto-Unload (min)</span>
                   <input
                     type="number"
@@ -821,7 +821,7 @@ export function AiAssistantView({
                   />
                 </label>
 
-                <label className="space-y-1 text-xs font-medium text-[#475569]">
+                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
                   <span>Min Free RAM Guard (MB)</span>
                   <input
                     type="number"
@@ -839,8 +839,8 @@ export function AiAssistantView({
                 </label>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
-                <label className="inline-flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
+                <label className="inline-flex items-center gap-2 text-xs text-[#334155] dark:text-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={aiSettings.enabled}
@@ -883,7 +883,7 @@ export function AiAssistantView({
               </div>
 
               {aiSettings.modelSha256 && (
-                <p className="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 break-all">
+                <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-xl px-3 py-2 break-all">
                   Pinned SHA-256: {aiSettings.modelSha256}
                 </p>
               )}
@@ -892,8 +892,8 @@ export function AiAssistantView({
                 <p
                   className={`text-xs rounded-xl px-3.5 py-2.5 border ${
                     configMsg.kind === 'ok'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-rose-50 border-rose-200 text-rose-800'
+                      ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300'
                   }`}
                 >
                   {configMsg.text}
@@ -909,17 +909,17 @@ export function AiAssistantView({
         <div className="arctic-card rounded-2xl p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#0F172A] flex items-center gap-2">
-                <HardDrive className="w-4 h-4 text-[#2563EB]" />
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#0F172A] dark:text-slate-100 flex items-center gap-2">
+                <HardDrive className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
                 Exact Local Shop Analytics (Read-Only · Zero AI RAM)
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#64748B] dark:text-slate-400">
                 Calculated straight from your encrypted local SQLite records — always works even
                 when the AI model is unloaded or not installed.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] p-0.5">
+              <div className="inline-flex rounded-xl bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 p-0.5">
                 {(['daily', 'weekly', 'monthly'] as const).map((p) => (
                   <button
                     key={p}
@@ -927,8 +927,8 @@ export function AiAssistantView({
                     onClick={() => setSalesPeriodTab(p)}
                     className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition-all ${
                       salesPeriodTab === p
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-[#64748B] hover:text-[#0F172A]'
+                        ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                        : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                     }`}
                   >
                     {p}
@@ -950,15 +950,15 @@ export function AiAssistantView({
           {activePeriodStats && (
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="kpi-sales rounded-xl p-3.5">
-                <p className="text-[11px] font-semibold text-teal-800 capitalize">{salesPeriodTab} Revenue</p>
-                <p className="font-mono text-base font-bold text-teal-950 tabular-nums mt-0.5">
+                <p className="text-[11px] font-semibold text-teal-800 dark:text-teal-300 capitalize">{salesPeriodTab} Revenue</p>
+                <p className="font-mono text-base font-bold text-teal-950 dark:text-teal-100 tabular-nums mt-0.5">
                   {formatPkr(activePeriodStats.revenuePkr)}
                 </p>
                 <p className="text-[11px] text-teal-700/90">{activePeriodStats.saleCount} sale(s)</p>
               </div>
               <div className="kpi-expenses rounded-xl p-3.5">
-                <p className="text-[11px] font-semibold text-rose-800">Expenses</p>
-                <p className="font-mono text-base font-bold text-rose-950 tabular-nums mt-0.5">
+                <p className="text-[11px] font-semibold text-rose-800 dark:text-rose-300">Expenses</p>
+                <p className="font-mono text-base font-bold text-rose-950 dark:text-rose-100 tabular-nums mt-0.5">
                   {formatPkr(activePeriodStats.expensesPkr)}
                 </p>
                 <p className="text-[11px] text-rose-700/90">
@@ -972,14 +972,14 @@ export function AiAssistantView({
               >
                 <p
                   className={`text-[11px] font-semibold ${
-                    activePeriodStats.netProfitPkr >= 0 ? 'text-blue-800' : 'text-rose-800'
+                    activePeriodStats.netProfitPkr >= 0 ? 'text-blue-800 dark:text-blue-300' : 'text-rose-800 dark:text-rose-300'
                   }`}
                 >
                   Net Profit
                 </p>
                 <p
                   className={`font-mono text-base font-bold tabular-nums mt-0.5 ${
-                    activePeriodStats.netProfitPkr >= 0 ? 'text-blue-950' : 'text-rose-950'
+                    activePeriodStats.netProfitPkr >= 0 ? 'text-blue-950 dark:text-blue-100' : 'text-rose-950 dark:text-rose-100'
                   }`}
                 >
                   {formatPkr(activePeriodStats.netProfitPkr)}
@@ -993,8 +993,8 @@ export function AiAssistantView({
                 </p>
               </div>
               <div className="kpi-inventory rounded-xl p-3.5">
-                <p className="text-[11px] font-semibold text-purple-800">Inventory Value</p>
-                <p className="font-mono text-base font-bold text-purple-950 tabular-nums mt-0.5">
+                <p className="text-[11px] font-semibold text-purple-800 dark:text-purple-300">Inventory Value</p>
+                <p className="font-mono text-base font-bold text-purple-950 dark:text-purple-100 tabular-nums mt-0.5">
                   {formatPkr(analytics?.inventory.costValuePkr ?? 0)}
                 </p>
                 <p className="text-[11px] text-purple-700/90">
@@ -1009,8 +1009,8 @@ export function AiAssistantView({
                 <p
                   className={`text-[11px] font-semibold ${
                     (analytics?.inventory.lowStockCount ?? 0) > 0
-                      ? 'text-amber-800'
-                      : 'text-teal-800'
+                      ? 'text-amber-800 dark:text-amber-300'
+                      : 'text-teal-800 dark:text-teal-300'
                   }`}
                 >
                   Low / Out of Stock
@@ -1018,8 +1018,8 @@ export function AiAssistantView({
                 <p
                   className={`font-mono text-base font-bold tabular-nums mt-0.5 ${
                     (analytics?.inventory.lowStockCount ?? 0) > 0
-                      ? 'text-amber-950'
-                      : 'text-teal-950'
+                      ? 'text-amber-950 dark:text-amber-100'
+                      : 'text-teal-950 dark:text-teal-100'
                   }`}
                 >
                   {analytics?.inventory.lowStockCount ?? 0}
@@ -1039,19 +1039,19 @@ export function AiAssistantView({
 
           {/* Demand Estimates & Low-Stock Priority Table */}
           {analytics && analytics.demandEstimates.length > 0 && (
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] overflow-hidden">
-              <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#0F172A]">
+            <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700/80 bg-[#FFFFFF] dark:bg-[#111827] overflow-hidden">
+              <div className="px-4 py-2.5 bg-[#F8FAFC] dark:bg-[#0F172A] border-b border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">
                   Historical Demand Estimates &amp; Low-Stock Priority (14-day target cover)
                 </p>
-                <span className="text-[11px] font-mono text-[#64748B]">
+                <span className="text-[11px] font-mono text-[#64748B] dark:text-slate-400">
                   Top {Math.min(6, analytics.demandEstimates.length)} SKUs
                 </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] text-[11px] text-[#64748B] bg-[#F8FAFC]/50">
+                    <tr className="border-b border-[#E2E8F0] dark:border-slate-700/80 text-[11px] text-[#64748B] dark:text-slate-400 bg-[#F8FAFC]/50">
                       <th className="py-2 px-3 font-medium">Product</th>
                       <th className="py-2 px-3 font-medium text-right">Stock</th>
                       <th className="py-2 px-3 font-medium text-right">7d / 30d</th>
@@ -1061,32 +1061,32 @@ export function AiAssistantView({
                       <th className="py-2 px-3 font-medium text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
                     {analytics.demandEstimates.slice(0, 6).map((item) => {
                       const badgeCls =
                         item.urgency === 'critical'
-                          ? 'bg-rose-50 border-rose-200 text-rose-700'
+                          ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
                           : item.urgency === 'warning'
-                            ? 'bg-amber-50 border-amber-200 text-amber-800'
-                            : 'bg-emerald-50 border-emerald-200 text-emerald-700';
+                            ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300'
+                            : 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
                       return (
-                        <tr key={item.productId || item.name} className="hover:bg-[#F8FAFC]">
-                          <td className="py-2 px-3 font-medium text-[#0F172A] max-w-[180px] truncate">
+                        <tr key={item.productId || item.name} className="hover:bg-[#F8FAFC] dark:hover:bg-slate-800">
+                          <td className="py-2 px-3 font-medium text-[#0F172A] dark:text-slate-100 max-w-[180px] truncate">
                             {item.name}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#334155]">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#334155] dark:text-slate-200">
                             {item.currentStock}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#64748B]">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#64748B] dark:text-slate-400">
                             {item.soldLast7Days} / {item.soldLast30Days}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#334155]">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#334155] dark:text-slate-200">
                             {item.avgDailyUnits}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#334155]">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums text-[#334155] dark:text-slate-200">
                             {item.daysOfStockLeft !== null ? `${item.daysOfStockLeft}d` : '—'}
                           </td>
-                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-[#0F172A]">
+                          <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-[#0F172A] dark:text-slate-100">
                             {item.recommendedReorderQty > 0 ? `+${item.recommendedReorderQty}` : '0'}
                           </td>
                           <td className="py-2 px-3 text-right">
@@ -1107,19 +1107,19 @@ export function AiAssistantView({
 
           {/* Owner Confirmation Gate for Suggested Restock Actions */}
           {isOwner && proposedActions.length > 0 && (
-            <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF]/60 p-4 space-y-2.5">
-              <p className="text-xs font-bold text-[#1E3A8A]">
+            <div className="rounded-xl border border-[#BFDBFE] dark:border-blue-500/35 bg-[#EFF6FF]/60 p-4 space-y-2.5">
+              <p className="text-xs font-bold text-[#1E3A8A] dark:text-blue-200">
                 Suggested Restock Proposals (Owner Confirmation Required — Never Auto-Applied)
               </p>
               <div className="space-y-2">
                 {proposedActions.map((act) => (
                   <div
                     key={act.id}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-[#DBEAFE] rounded-xl px-3.5 py-2.5"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white dark:bg-[#111827] border border-[#DBEAFE] dark:border-blue-500/30 rounded-xl px-3.5 py-2.5"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-[#0F172A]">{act.summary}</p>
-                      <p className="text-[11px] text-[#64748B]">{act.reason}</p>
+                      <p className="text-xs font-semibold text-[#0F172A] dark:text-slate-100">{act.summary}</p>
+                      <p className="text-[11px] text-[#64748B] dark:text-slate-400">{act.reason}</p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
@@ -1127,7 +1127,7 @@ export function AiAssistantView({
                         onClick={() =>
                           setProposedActions((prev) => prev.filter((a) => a.id !== act.id))
                         }
-                        className="px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A]"
+                        className="px-2.5 py-1.5 text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white"
                       >
                         Dismiss
                       </button>
@@ -1151,8 +1151,8 @@ export function AiAssistantView({
             <p
               className={`text-xs rounded-xl px-3.5 py-2 border ${
                 actionMsg.kind === 'ok'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                  : 'bg-rose-50 border-rose-200 text-rose-800'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300'
               }`}
             >
               {actionMsg.text}
@@ -1170,7 +1170,7 @@ export function AiAssistantView({
           return (
             <div key={t.id} className="flex items-center gap-1.5 shrink-0">
               {showDivider && (
-                <span className="hidden sm:inline-block w-px h-5 bg-[#E2E8F0] mx-0.5" />
+                <span className="hidden sm:inline-block w-px h-5 bg-[#E2E8F0] dark:bg-slate-700 mx-0.5" />
               )}
               <button
                 type="button"
@@ -1185,10 +1185,10 @@ export function AiAssistantView({
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11.5px] font-semibold rounded-xl border transition-all whitespace-nowrap cursor-pointer ${
                   active
                     ? 'bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] border-transparent text-white shadow-sm'
-                    : 'bg-[#FFFFFF] border-slate-200/90 text-[#475569] hover:text-[#111827] hover:border-blue-200'
+                    : 'bg-[#FFFFFF] dark:bg-[#111827] border-slate-200/90 text-[#475569] dark:text-slate-300 hover:text-[#111827] dark:hover:text-white hover:border-blue-200'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-white' : 'text-[#64748B]'}`} />
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-white' : 'text-[#64748B] dark:text-slate-400'}`} />
                 {t.label}
               </button>
             </div>
@@ -1200,10 +1200,10 @@ export function AiAssistantView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form onSubmit={handleGenerate} className="lg:col-span-5 arctic-card rounded-2xl p-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#475569] mb-1.5">
+            <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5">
               Response Language
             </label>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl">
               {(['en', 'roman_ur', 'ur'] as LanguageCode[]).map((code) => (
                 <button
                   key={code}
@@ -1211,8 +1211,8 @@ export function AiAssistantView({
                   onClick={() => setLanguage(code)}
                   className={`py-2 text-xs font-medium rounded-lg transition-all ${
                     language === code
-                      ? 'bg-[#FFFFFF] text-[#0F172A] shadow-sm'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-[#FFFFFF] dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                      : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   {code === 'en' ? 'English' : code === 'roman_ur' ? 'Roman Urdu' : 'اردو'}
@@ -1224,7 +1224,7 @@ export function AiAssistantView({
           {(activeTask === 'marketing_message' || activeTask === 'product_description') && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Product name</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Product name</label>
                 <input
                   type="text"
                   required
@@ -1235,7 +1235,7 @@ export function AiAssistantView({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#475569] mb-1">Price (PKR)</label>
+                <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">Price (PKR)</label>
                 <input
                   type="number"
                   min={0}
@@ -1298,7 +1298,7 @@ export function AiAssistantView({
 
           {!isContentTask || activeTask === 'customer_reply' || activeTask === 'urdu_translator' ? (
             <div>
-              <label className="block text-xs font-medium text-[#475569] mb-1">
+              <label className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1">
                 {activeTask === 'customer_reply'
                   ? 'Customer Message'
                   : activeTask === 'urdu_translator'
@@ -1334,7 +1334,7 @@ export function AiAssistantView({
 
           {!isContentTask && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-semibold text-[#64748B]">
+              <p className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400">
                 Suggested business questions
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -1348,7 +1348,7 @@ export function AiAssistantView({
                       setPromptInput(q);
                       setError(null);
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg bg-[#F3F6FC] hover:bg-blue-50 border border-slate-200/80 hover:border-blue-300 text-[11px] font-medium text-[#334155] hover:text-[#1D4ED8] transition-colors text-left cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-lg bg-[#F3F6FC] dark:bg-[#0D1526] hover:bg-blue-50 dark:hover:bg-blue-500/20 border border-slate-200/80 dark:border-slate-700/80 hover:border-blue-300 dark:hover:border-blue-500/50 text-[11px] font-medium text-[#334155] dark:text-slate-200 hover:text-[#1D4ED8] transition-colors text-left cursor-pointer ${
                       language === 'ur' ? 'font-urdu text-right' : ''
                     }`}
                   >
@@ -1359,13 +1359,13 @@ export function AiAssistantView({
             </div>
           )}
 
-          <p className="text-[11px] text-[#64748B] bg-[#F3F6FC] border border-slate-200/80 rounded-xl px-3 py-2">
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400 bg-[#F3F6FC] dark:bg-[#0D1526] border border-slate-200/80 dark:border-slate-700/80 rounded-xl px-3 py-2">
             Read-only local context: {products.length} products, {transactions.length} transactions
             (zero DB credentials, zero customer phone numbers, zero external network calls).
           </p>
 
           {error && (
-            <p className="text-xs sm:text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+            <p className="text-xs sm:text-sm text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2.5">
               {error}
             </p>
           )}
@@ -1392,7 +1392,7 @@ export function AiAssistantView({
               <button
                 type="button"
                 onClick={() => void handleStop()}
-                className="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold hover:bg-rose-100 inline-flex items-center gap-1.5"
+                className="px-4 py-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 text-sm font-semibold hover:bg-rose-100 dark:hover:bg-rose-500/25 inline-flex items-center gap-1.5"
               >
                 <Square className="w-3.5 h-3.5" />
                 Stop
@@ -1403,13 +1403,13 @@ export function AiAssistantView({
 
         {/* Local AI Output */}
         <div className="lg:col-span-7 arctic-card rounded-2xl flex flex-col min-h-[380px]">
-          <div className="px-5 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]/60 flex flex-wrap items-center justify-between gap-2 rounded-t-2xl">
+          <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC]/60 dark:bg-[#0F172A] flex flex-wrap items-center justify-between gap-2 rounded-t-2xl">
             <div>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#0F172A] dark:text-slate-100">
                 {output ? `${activeTabMeta.label} · ${LANGUAGE_LABELS[outputLang]}` : 'Local AI Response'}
               </p>
               {outputStats && (
-                <p className="text-[11px] font-mono text-[#64748B]">
+                <p className="text-[11px] font-mono text-[#64748B] dark:text-slate-400">
                   {outputStats.model} · {outputStats.durationMs}ms ·{' '}
                   {outputStats.tokensPerSec > 0 ? `${outputStats.tokensPerSec} tok/s` : `${outputStats.completionTokens} tok`}
                 </p>
@@ -1443,10 +1443,10 @@ export function AiAssistantView({
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white flex items-center justify-center shadow-md">
                   <Loader2 className="w-6 h-6 animate-spin" />
                 </div>
-                <p className="text-sm font-bold text-[#111827]">
+                <p className="text-sm font-bold text-[#111827] dark:text-white">
                   Running local quantized inference...
                 </p>
-                <p className="text-xs text-[#64748B] max-w-sm">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 max-w-sm">
                   Processing strictly on your computer with CPU thread limits so POS billing and
                   barcode scanning remain responsive.
                 </p>
@@ -1471,7 +1471,7 @@ export function AiAssistantView({
                   </span>
                   <div
                     dir={isRtl ? 'rtl' : 'ltr'}
-                    className={`flex-1 whitespace-pre-wrap text-[#1E293B] bg-[#F3F6FC] border border-slate-200/90 rounded-2xl rounded-tl-sm px-4 py-3.5 ${
+                    className={`flex-1 whitespace-pre-wrap text-[#1E293B] dark:text-slate-100 bg-[#F3F6FC] dark:bg-[#0D1526] border border-slate-200/90 rounded-2xl rounded-tl-sm px-4 py-3.5 ${
                       isRtl ? 'font-urdu text-lg text-right' : 'text-sm leading-relaxed'
                     }`}
                   >
@@ -1484,10 +1484,10 @@ export function AiAssistantView({
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#3B82F6] via-[#8B5CF6] to-[#14B8A6] text-white flex items-center justify-center mb-3 shadow-md shadow-indigo-500/20">
                   <Bot className="w-6 h-6" />
                 </div>
-                <p className="text-sm font-bold text-[#111827]">
+                <p className="text-sm font-bold text-[#111827] dark:text-white">
                   Your offline retail chat workspace
                 </p>
-                <p className="text-xs text-[#64748B] mt-1 max-w-md leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 max-w-md leading-relaxed">
                   Click any suggested business question or write your own in English or اردو.
                   Answers run locally via Qwen 2.5 1.5B Instruct (Q4_K_M) using read-only SQLite
                   snapshots and auto-unload when idle to protect your 8GB RAM.
@@ -1501,11 +1501,11 @@ export function AiAssistantView({
       {/* Saved Drafts History */}
       <div className="arctic-card rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="font-display text-base font-semibold text-[#0F172A]">
+          <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
             Saved AI drafts ({filteredHistory.length})
           </h2>
           <div className="relative w-full sm:w-64">
-            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={historySearch}
@@ -1517,23 +1517,23 @@ export function AiAssistantView({
         </div>
 
         {historyError && (
-          <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+          <p className="text-xs text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2.5">
             {historyError}
           </p>
         )}
 
         {filteredHistory.length === 0 ? (
-          <p className="text-sm text-[#64748B] py-6 text-center">No saved AI items yet.</p>
+          <p className="text-sm text-[#64748B] dark:text-slate-400 py-6 text-center">No saved AI items yet.</p>
         ) : (
-          <div className="divide-y divide-[#E2E8F0]">
+          <div className="divide-y divide-[#E2E8F0] dark:divide-slate-800">
             {filteredHistory.slice(0, 20).map((rec) => {
               const rtl = rec.language === 'ur';
               return (
                 <div key={rec.id} className="py-4 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#0F172A]">{rec.title}</p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-sm font-semibold text-[#0F172A] dark:text-slate-100">{rec.title}</p>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400">
                         {AI_TOOL_LABELS[rec.tool]} · {LANGUAGE_LABELS[rec.language]}
                       </p>
                     </div>
@@ -1541,7 +1541,7 @@ export function AiAssistantView({
                       <button
                         type="button"
                         onClick={() => handleCopy(rec.outputText, rec.id)}
-                        className="p-2 text-[#64748B] hover:text-[#0F172A] rounded-lg hover:bg-[#F1F5F9]"
+                        className="p-2 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white rounded-lg hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80"
                       >
                         {copiedId === rec.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       </button>
@@ -1555,7 +1555,7 @@ export function AiAssistantView({
                             setHistoryError(err instanceof Error ? err.message : 'Delete failed.');
                           }
                         }}
-                        className="p-2 text-[#64748B] hover:text-rose-600 rounded-lg hover:bg-rose-50"
+                        className="p-2 text-[#64748B] dark:text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/20"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1563,7 +1563,7 @@ export function AiAssistantView({
                   </div>
                   <p
                     dir={rtl ? 'rtl' : 'ltr'}
-                    className={`whitespace-pre-wrap text-[#1E293B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 ${
+                    className={`whitespace-pre-wrap text-[#1E293B] dark:text-slate-100 bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 rounded-xl p-3.5 ${
                       rtl ? 'font-urdu text-base text-right' : 'text-xs leading-relaxed'
                     }`}
                   >

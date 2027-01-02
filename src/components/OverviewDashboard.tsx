@@ -29,6 +29,7 @@ import {
   YAxis,
 } from 'recharts';
 import { type CrmDashboardStats } from '../utils/crm';
+import { useTheme } from '../theme/ThemeContext';
 import { isValidLogoDataUrl } from './ShopLogoUploader';
 import {
   BUSINESS_TYPE_LABELS,
@@ -86,6 +87,9 @@ export function OverviewDashboard({
   demoMode = false,
   onNavigate,
 }: OverviewDashboardProps) {
+  const { isDark } = useTheme();
+  const chartGridColor = isDark ? 'rgba(148,163,184,0.14)' : '#E2E8F0';
+  const chartTickColor = isDark ? '#94A3B8' : '#64748B';
   const today = todayIsoDate();
   const checklistStorageKey = profile?.ownerId
     ? `dukaan_checklist_dismissed_${profile.ownerId}`
@@ -297,7 +301,7 @@ export function OverviewDashboard({
   if (loading) {
     return (
       <div className="space-y-5 animate-pulse">
-        <div className="h-32 bg-slate-200 rounded-2xl" />
+        <div className="h-32 bg-slate-200 dark:bg-slate-700 rounded-2xl" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
           {[1, 2, 3, 4, 5, 6].map((k) => (
             <div key={k} className="h-28 arctic-card rounded-2xl" />
@@ -379,7 +383,7 @@ export function OverviewDashboard({
                 <img
                   src={profile?.logoDataUrl}
                   alt={`${profile?.shopName || 'Shop'} logo`}
-                  className="w-full h-full object-contain p-1 bg-white"
+                  className="w-full h-full object-contain p-1 bg-white dark:bg-[#111827]"
                 />
               ) : (
                 <Store className="w-6 h-6 text-white" />
@@ -473,14 +477,14 @@ export function OverviewDashboard({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-display text-base font-bold text-[#111827]">
+                <h2 className="font-display text-base font-bold text-[#111827] dark:text-white">
                   Getting started checklist
                 </h2>
-                <span className="font-mono text-xs font-semibold text-[#2563EB] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md tabular-nums">
+                <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-blue-400 bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-500/35 px-2 py-0.5 rounded-md tabular-nums">
                   {completedCount}/{checklistSteps.length} complete
                 </span>
               </div>
-              <p className="text-xs text-[#64748B] mt-1">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1">
                 Follow these quick steps to start tracking sales, stock, and invoices for{' '}
                 {profile?.shopName || 'your shop'}.
               </p>
@@ -489,7 +493,7 @@ export function OverviewDashboard({
               type="button"
               onClick={dismissChecklist}
               aria-label="Dismiss getting started checklist"
-              className="p-1.5 text-[#64748B] hover:text-[#111827] hover:bg-[#F3F6FC] rounded-lg transition-colors shrink-0"
+              className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#111827] dark:hover:text-white hover:bg-[#F3F6FC] dark:hover:bg-slate-800 rounded-lg transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -517,12 +521,12 @@ export function OverviewDashboard({
                   <div className="min-w-0">
                     <p
                       className={`text-sm font-medium ${
-                        item.done ? 'text-[#64748B] line-through' : 'text-[#111827]'
+                        item.done ? 'text-[#64748B] dark:text-slate-400 line-through' : 'text-[#111827] dark:text-white'
                       }`}
                     >
                       {item.title}
                     </p>
-                    <p className="text-xs text-[#64748B] mt-0.5">{item.description}</p>
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">{item.description}</p>
                   </div>
                 </div>
                 {!item.done && (
@@ -545,12 +549,12 @@ export function OverviewDashboard({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-3.5">
         <div className="kpi-sales rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-teal-900">Today&apos;s sales</span>
+            <span className="text-xs font-semibold text-teal-900 dark:text-teal-200">Today&apos;s sales</span>
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#14B8A6] to-[#0D9488] shadow-sm shadow-teal-500/30 flex items-center justify-center shrink-0">
               <TrendingUp className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-teal-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-teal-950 dark:text-teal-100 tabular-nums whitespace-nowrap">
             {formatPkr(metrics.todaySalesPkr)}
           </p>
           <p className="mt-0.5 text-[11px] font-medium text-teal-700/90 tabular-nums">{today}</p>
@@ -558,12 +562,12 @@ export function OverviewDashboard({
 
         <div className="kpi-customers rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-orange-900">Orders today</span>
+            <span className="text-xs font-semibold text-orange-900 dark:text-orange-200">Orders today</span>
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-sm shadow-orange-500/30 flex items-center justify-center shrink-0">
               <ReceiptText className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-orange-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-orange-950 dark:text-orange-100 tabular-nums whitespace-nowrap">
             {metrics.todayTxCount}
           </p>
           <p className="mt-0.5 text-[11px] font-medium text-orange-700/90 tabular-nums truncate">
@@ -573,12 +577,12 @@ export function OverviewDashboard({
 
         <div className="kpi-expenses rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-rose-900">Total expenses</span>
+            <span className="text-xs font-semibold text-rose-900 dark:text-rose-200">Total expenses</span>
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-red-500 shadow-sm shadow-rose-500/30 flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-rose-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-rose-950 dark:text-rose-100 tabular-nums whitespace-nowrap">
             {formatPkr(metrics.totalExpensesPkr)}
           </p>
           <p className="mt-0.5 text-[11px] font-medium text-rose-700/90 tabular-nums truncate">
@@ -590,7 +594,7 @@ export function OverviewDashboard({
           <div className="flex items-center justify-between gap-2">
             <span
               className={`text-xs font-semibold ${
-                metrics.estimatedProfitPkr >= 0 ? 'text-blue-900' : 'text-rose-900'
+                metrics.estimatedProfitPkr >= 0 ? 'text-blue-900 dark:text-blue-200' : 'text-rose-900 dark:text-rose-200'
               }`}
             >
               Estimated profit
@@ -607,7 +611,7 @@ export function OverviewDashboard({
           </div>
           <p
             className={`mt-2.5 font-mono text-xl 2xl:text-lg font-bold tabular-nums whitespace-nowrap ${
-              metrics.estimatedProfitPkr >= 0 ? 'text-blue-950' : 'text-rose-950'
+              metrics.estimatedProfitPkr >= 0 ? 'text-blue-950 dark:text-blue-100' : 'text-rose-950 dark:text-rose-100'
             }`}
           >
             {formatPkr(metrics.estimatedProfitPkr)}
@@ -625,12 +629,12 @@ export function OverviewDashboard({
 
         <div className="kpi-inventory rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-purple-900">Inventory value</span>
+            <span className="text-xs font-semibold text-purple-900 dark:text-purple-200">Inventory value</span>
             <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#7C3AED] shadow-sm shadow-purple-500/30 flex items-center justify-center shrink-0">
               <Boxes className="w-4 h-4 text-white" />
             </span>
           </div>
-          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-purple-950 tabular-nums whitespace-nowrap">
+          <p className="mt-2.5 font-mono text-xl 2xl:text-lg font-bold text-purple-950 dark:text-purple-100 tabular-nums whitespace-nowrap">
             {formatPkr(metrics.inventoryValuePkr)}
           </p>
           <p className="mt-0.5 text-[11px] font-medium text-purple-700/90 tabular-nums truncate">
@@ -648,7 +652,7 @@ export function OverviewDashboard({
           <div className="flex items-center justify-between gap-2">
             <span
               className={`text-xs font-semibold ${
-                metrics.lowStockProducts.length > 0 ? 'text-amber-900' : 'text-purple-900'
+                metrics.lowStockProducts.length > 0 ? 'text-amber-900 dark:text-amber-200' : 'text-purple-900 dark:text-purple-200'
               }`}
             >
               Low-stock alerts
@@ -665,7 +669,7 @@ export function OverviewDashboard({
           </div>
           <p
             className={`mt-2.5 font-mono text-xl 2xl:text-lg font-bold tabular-nums whitespace-nowrap ${
-              metrics.lowStockProducts.length > 0 ? 'text-amber-950' : 'text-purple-950'
+              metrics.lowStockProducts.length > 0 ? 'text-amber-950 dark:text-amber-100' : 'text-purple-950 dark:text-purple-100'
             }`}
           >
             {metrics.lowStockProducts.length}
@@ -687,12 +691,12 @@ export function OverviewDashboard({
         <section className="lg:col-span-8 arctic-card rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="font-display text-base font-bold text-[#111827]">
+              <h2 className="font-display text-base font-bold text-[#111827] dark:text-white">
                 7-Day Sales &amp; Expenses
               </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">Actual recorded daily totals (PKR)</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">Actual recorded daily totals (PKR)</p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold text-[#475569]">
+            <div className="flex items-center gap-4 text-xs font-semibold text-[#475569] dark:text-slate-300">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#14B8A6]" />
                 Sales
@@ -705,13 +709,13 @@ export function OverviewDashboard({
           </div>
 
           {transactions.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-center border border-dashed border-slate-300 bg-[#F3F6FC] rounded-xl p-6">
-              <p className="text-sm font-semibold text-[#111827]">
+            <div className="h-64 flex flex-col items-center justify-center text-center border border-dashed border-slate-300 dark:border-slate-600 bg-[#F3F6FC] dark:bg-[#0D1526] rounded-xl p-6">
+              <p className="text-sm font-semibold text-[#111827] dark:text-white">
                 {products.length === 0
                   ? 'Add products and record your first sale'
                   : 'No sales or expenses recorded yet'}
               </p>
-              <p className="text-xs text-[#64748B] mt-1.5 max-w-sm">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1.5 max-w-sm">
                 {products.length === 0
                   ? `Start by adding items like ${
                       EXAMPLE_PRODUCT_HINTS[profile?.businessType ?? 'general']
@@ -761,18 +765,18 @@ export function OverviewDashboard({
                       <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartGridColor} />
                   <XAxis
                     dataKey="day"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 12, fill: '#64748B' }}
+                    tick={{ fontSize: 12, fill: chartTickColor }}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
                     width={64}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: chartTickColor }}
                     tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
                   />
                   <Tooltip
@@ -781,12 +785,12 @@ export function OverviewDashboard({
                       String(name || ''),
                     ]}
                     contentStyle={{
-                      backgroundColor: '#111827',
-                      border: '1px solid #334155',
+                      backgroundColor: isDark ? '#0F172A' : '#111827',
+                      border: isDark ? '1px solid #334155' : '1px solid #334155',
                       borderRadius: '12px',
                       fontSize: '12px',
                       color: '#F8FAFC',
-                      boxShadow: '0 12px 28px -8px rgba(17, 24, 39, 0.35)',
+                      boxShadow: '0 12px 28px -8px rgba(0, 0, 0, 0.45)',
                     }}
                     itemStyle={{ color: '#F8FAFC' }}
                     labelStyle={{ color: '#94A3B8', marginBottom: 4 }}
@@ -799,7 +803,7 @@ export function OverviewDashboard({
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#dukaanSalesGrad)"
-                    activeDot={{ r: 5, strokeWidth: 2, stroke: '#FFFFFF' }}
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#0F172A' : '#FFFFFF' }}
                   />
                   <Area
                     type="monotone"
@@ -809,7 +813,7 @@ export function OverviewDashboard({
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#dukaanExpGrad)"
-                    activeDot={{ r: 5, strokeWidth: 2, stroke: '#FFFFFF' }}
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: isDark ? '#0F172A' : '#FFFFFF' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -819,7 +823,7 @@ export function OverviewDashboard({
 
         {/* Quick Actions */}
         <section className="lg:col-span-4 arctic-card rounded-2xl p-5 flex flex-col gap-2">
-          <h2 className="font-display text-base font-bold text-[#111827] mb-0.5">
+          <h2 className="font-display text-base font-bold text-[#111827] dark:text-white mb-0.5">
             Quick actions
           </h2>
           {[
@@ -829,7 +833,7 @@ export function OverviewDashboard({
               sub: 'Scan QR or barcode',
               icon: ScanLine,
               iconBg: 'bg-gradient-to-br from-[#14B8A6] to-[#0D9488] text-white shadow-sm shadow-teal-500/25',
-              hoverClass: 'hover:bg-teal-50/70 hover:border-teal-200',
+              hoverClass: 'hover:bg-teal-50/70 dark:hover:bg-teal-500/10 hover:border-teal-200 dark:hover:border-teal-500/30',
             },
             {
               id: 'products' as NavSection,
@@ -837,7 +841,7 @@ export function OverviewDashboard({
               sub: 'SKUs, prices & labels',
               icon: Boxes,
               iconBg: 'bg-gradient-to-br from-[#8B5CF6] to-[#7C3AED] text-white shadow-sm shadow-purple-500/25',
-              hoverClass: 'hover:bg-purple-50/70 hover:border-purple-200',
+              hoverClass: 'hover:bg-purple-50/70 dark:hover:bg-purple-500/10 hover:border-purple-200 dark:hover:border-purple-500/30',
             },
             {
               id: 'ai_assistant' as NavSection,
@@ -845,7 +849,7 @@ export function OverviewDashboard({
               sub: 'Offline insights & copy',
               icon: Bot,
               iconBg: 'bg-gradient-to-br from-[#6366F1] to-[#8B5CF6] text-white shadow-sm shadow-indigo-500/25',
-              hoverClass: 'hover:bg-indigo-50/70 hover:border-indigo-200',
+              hoverClass: 'hover:bg-indigo-50/70 dark:hover:bg-indigo-500/10 hover:border-indigo-200 dark:hover:border-indigo-500/30',
             },
             {
               id: 'invoices' as NavSection,
@@ -853,7 +857,7 @@ export function OverviewDashboard({
               sub: 'Printable PKR billing',
               icon: ReceiptText,
               iconBg: 'bg-gradient-to-br from-orange-500 to-amber-500 text-white shadow-sm shadow-orange-500/25',
-              hoverClass: 'hover:bg-orange-50/70 hover:border-orange-200',
+              hoverClass: 'hover:bg-orange-50/70 dark:hover:bg-orange-500/10 hover:border-orange-200 dark:hover:border-orange-500/30',
             },
             {
               id: 'reports' as NavSection,
@@ -861,7 +865,7 @@ export function OverviewDashboard({
               sub: 'Daily/monthly CSV',
               icon: TrendingUp,
               iconBg: 'bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-sm shadow-blue-500/25',
-              hoverClass: 'hover:bg-blue-50/70 hover:border-blue-200',
+              hoverClass: 'hover:bg-blue-50/70 dark:hover:bg-blue-500/10 hover:border-blue-200 dark:hover:border-blue-500/30',
             },
           ].map((action) => {
             const Icon = action.icon;
@@ -870,18 +874,18 @@ export function OverviewDashboard({
                 key={action.id}
                 type="button"
                 onClick={() => onNavigate(action.id)}
-                className={`group w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#F3F6FC] border border-slate-200/80 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer ${action.hoverClass}`}
+                className={`group w-full text-left flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-[#F3F6FC] dark:bg-[#0D1526] border border-slate-200/80 dark:border-slate-700/80 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer ${action.hoverClass}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${action.iconBg}`}>
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#111827] truncate">{action.label}</p>
-                    <p className="text-xs text-[#64748B] truncate">{action.sub}</p>
+                    <p className="text-sm font-semibold text-[#111827] dark:text-white truncate">{action.label}</p>
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">{action.sub}</p>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[#64748B] group-hover:text-[#111827] group-hover:translate-x-0.5 shrink-0 transition-all" />
+                <ArrowRight className="w-4 h-4 text-[#64748B] dark:text-slate-400 group-hover:text-[#111827] group-hover:translate-x-0.5 shrink-0 transition-all" />
               </button>
             );
           })}
@@ -897,10 +901,10 @@ export function OverviewDashboard({
                 <Award className="w-4 h-4" />
               </span>
               <div>
-                <h2 className="font-display text-base font-bold text-[#111827]">
+                <h2 className="font-display text-base font-bold text-[#111827] dark:text-white">
                   Top-selling products
                 </h2>
-                <p className="text-xs text-[#64748B]">Ranked by POS revenue</p>
+                <p className="text-xs text-[#64748B] dark:text-slate-400">Ranked by POS revenue</p>
               </div>
             </div>
             <button
@@ -913,9 +917,9 @@ export function OverviewDashboard({
           </div>
 
           {topProducts.length === 0 ? (
-            <div className="py-10 text-center rounded-xl border border-dashed border-slate-300 bg-[#F3F6FC] px-4">
-              <p className="text-sm font-semibold text-[#111827]">No POS product sales yet</p>
-              <p className="text-xs text-[#64748B] mt-1">
+            <div className="py-10 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-[#F3F6FC] dark:bg-[#0D1526] px-4">
+              <p className="text-sm font-semibold text-[#111827] dark:text-white">No POS product sales yet</p>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1">
                 Complete a checkout in Point of Sale to see your top performers here.
               </p>
             </div>
@@ -930,7 +934,7 @@ export function OverviewDashboard({
                         <span className="font-mono text-xs font-bold text-slate-400 w-5 shrink-0 tabular-nums">
                           #{idx + 1}
                         </span>
-                        <span className="font-semibold text-[#111827] truncate">{item.name}</span>
+                        <span className="font-semibold text-[#111827] dark:text-white truncate">{item.name}</span>
                         {item.sku && (
                           <span className="hidden sm:inline font-mono text-[10px] text-slate-400 shrink-0">
                             {item.sku}
@@ -938,15 +942,15 @@ export function OverviewDashboard({
                         )}
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-mono text-xs font-medium text-[#64748B] tabular-nums">
+                        <span className="font-mono text-xs font-medium text-[#64748B] dark:text-slate-400 tabular-nums">
                           {item.qty} sold
                         </span>
-                        <span className="font-mono text-sm font-bold text-[#111827] tabular-nums min-w-[82px] text-right">
+                        <span className="font-mono text-sm font-bold text-[#111827] dark:text-white tabular-nums min-w-[82px] text-right">
                           {formatPkr(item.revenue)}
                         </span>
                       </div>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                       <div
                         className={`h-full rounded-full ${RANK_BAR_COLORS[idx % RANK_BAR_COLORS.length]} transition-all duration-300`}
                         style={{ width: `${widthPct}%` }}
@@ -989,12 +993,12 @@ export function OverviewDashboard({
             {insights.map((ins) => {
               const toneClass =
                 ins.tone === 'teal'
-                  ? 'bg-teal-50/75 border-teal-200/80 text-teal-900'
+                  ? 'bg-teal-50/75 dark:bg-teal-500/10 border-teal-200/80 dark:border-teal-500/25 text-teal-900 dark:text-teal-200'
                   : ins.tone === 'purple'
-                    ? 'bg-violet-50/75 border-violet-200/80 text-violet-900'
+                    ? 'bg-violet-50/75 dark:bg-violet-500/10 border-violet-200/80 dark:border-violet-500/25 text-violet-900 dark:text-violet-200'
                     : ins.tone === 'amber'
-                      ? 'bg-amber-50/80 border-amber-200/80 text-amber-900'
-                      : 'bg-blue-50/75 border-blue-200/80 text-blue-900';
+                      ? 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-200/80 dark:border-amber-500/25 text-amber-900 dark:text-amber-200'
+                      : 'bg-blue-50/75 dark:bg-blue-500/10 border-blue-200/80 dark:border-blue-500/25 text-blue-900 dark:text-blue-200';
               const dotClass =
                 ins.tone === 'teal'
                   ? 'bg-[#14B8A6]'
@@ -1026,7 +1030,7 @@ export function OverviewDashboard({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <section className="arctic-card rounded-2xl p-5">
           <div className="flex items-center justify-between gap-4 mb-3">
-            <h2 className="font-display text-base font-bold text-[#111827]">Recent transactions</h2>
+            <h2 className="font-display text-base font-bold text-[#111827] dark:text-white">Recent transactions</h2>
             <button
               type="button"
               onClick={() => onNavigate('sales')}
@@ -1037,7 +1041,7 @@ export function OverviewDashboard({
           </div>
           {recentSales.length === 0 ? (
             <div className="py-8 text-center space-y-3">
-              <p className="text-sm text-[#64748B]">
+              <p className="text-sm text-[#64748B] dark:text-slate-400">
                 No sales recorded yet. Complete a POS checkout or log a manual sale to see it here.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2">
@@ -1062,15 +1066,15 @@ export function OverviewDashboard({
               {recentSales.map((sale) => (
                 <div
                   key={sale.id}
-                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F3F6FC] transition-colors flex items-center justify-between gap-4"
+                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F3F6FC] dark:hover:bg-slate-800 transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-teal-50 border border-teal-200/70 text-[#0D9488] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 text-[#0D9488] flex items-center justify-center shrink-0">
                       <ReceiptText className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111827] truncate">{sale.title}</p>
-                      <p className="text-xs text-[#64748B] mt-0.5 truncate tabular-nums">
+                      <p className="text-sm font-semibold text-[#111827] dark:text-white truncate">{sale.title}</p>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 truncate tabular-nums">
                         {PAYMENT_METHOD_LABELS[sale.paymentMethod]} · {sale.date}
                       </p>
                     </div>
@@ -1086,7 +1090,7 @@ export function OverviewDashboard({
 
         <section className="arctic-card rounded-2xl p-5">
           <div className="flex items-center justify-between gap-4 mb-3">
-            <h2 className="font-display text-base font-bold text-[#111827]">Low-stock notifications</h2>
+            <h2 className="font-display text-base font-bold text-[#111827] dark:text-white">Low-stock notifications</h2>
             <button
               type="button"
               onClick={() => onNavigate('inventory')}
@@ -1097,7 +1101,7 @@ export function OverviewDashboard({
           </div>
           {metrics.lowStockProducts.length === 0 ? (
             <div className="py-8 text-center space-y-3">
-              <p className="text-sm text-[#64748B]">
+              <p className="text-sm text-[#64748B] dark:text-slate-400">
                 {products.length === 0
                   ? 'Add products to start automatic low-stock monitoring.'
                   : 'No products are currently below their low-stock threshold.'}
@@ -1117,21 +1121,21 @@ export function OverviewDashboard({
               {metrics.lowStockProducts.slice(0, 6).map((p) => (
                 <div
                   key={p.id}
-                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F3F6FC] transition-colors flex items-center justify-between gap-4"
+                  className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F3F6FC] dark:hover:bg-slate-800 transition-colors flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                         p.quantity <= 0
-                          ? 'bg-rose-50 border border-rose-200 text-rose-600'
-                          : 'bg-amber-50 border border-amber-200 text-amber-600'
+                          ? 'bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-600'
+                          : 'bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-amber-600'
                       }`}
                     >
                       <AlertTriangle className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111827] truncate">{p.name}</p>
-                      <p className="text-xs text-[#64748B] mt-0.5 font-mono truncate tabular-nums">
+                      <p className="text-sm font-semibold text-[#111827] dark:text-white truncate">{p.name}</p>
+                      <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 font-mono truncate tabular-nums">
                         {p.sku} · Threshold {p.lowStockThreshold}
                       </p>
                     </div>
@@ -1139,8 +1143,8 @@ export function OverviewDashboard({
                   <p
                     className={`font-mono text-xs font-bold px-2 py-1 rounded-lg tabular-nums shrink-0 ${
                       p.quantity <= 0
-                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/35'
+                        : 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/35'
                     }`}
                   >
                     {p.quantity} left
@@ -1157,10 +1161,10 @@ export function OverviewDashboard({
         <section className="arctic-card rounded-2xl p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-base font-bold text-[#111827]">
+              <h2 className="font-display text-base font-bold text-[#111827] dark:text-white">
                 Customers &amp; Loyalty
               </h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                 Live customer segments and loyalty points from recorded purchases.
               </p>
             </div>
@@ -1175,26 +1179,26 @@ export function OverviewDashboard({
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="kpi-customers rounded-xl px-4 py-3">
-              <p className="text-[11px] font-semibold text-orange-800">Total customers</p>
-              <p className="font-mono text-xl font-bold text-orange-950 tabular-nums mt-0.5">
+              <p className="text-[11px] font-semibold text-orange-800 dark:text-orange-300">Total customers</p>
+              <p className="font-mono text-xl font-bold text-orange-950 dark:text-orange-100 tabular-nums mt-0.5">
                 {crmStats.totalCustomers}
               </p>
             </div>
             <div className="kpi-profit rounded-xl px-4 py-3">
-              <p className="text-[11px] font-semibold text-blue-800">Returning &amp; regular</p>
-              <p className="font-mono text-xl font-bold text-blue-950 tabular-nums mt-0.5">
+              <p className="text-[11px] font-semibold text-blue-800 dark:text-blue-300">Returning &amp; regular</p>
+              <p className="font-mono text-xl font-bold text-blue-950 dark:text-blue-100 tabular-nums mt-0.5">
                 {crmStats.returningOrRegularCount}
               </p>
             </div>
             <div className="kpi-sales rounded-xl px-4 py-3">
-              <p className="text-[11px] font-semibold text-teal-800">Points issued</p>
-              <p className="font-mono text-xl font-bold text-teal-950 tabular-nums mt-0.5">
+              <p className="text-[11px] font-semibold text-teal-800 dark:text-teal-300">Points issued</p>
+              <p className="font-mono text-xl font-bold text-teal-950 dark:text-teal-100 tabular-nums mt-0.5">
                 {crmStats.totalPointsIssued.toLocaleString('en-PK')}
               </p>
             </div>
             <div className="kpi-inventory rounded-xl px-4 py-3">
-              <p className="text-[11px] font-semibold text-purple-800">Points redeemed</p>
-              <p className="font-mono text-xl font-bold text-purple-950 tabular-nums mt-0.5">
+              <p className="text-[11px] font-semibold text-purple-800 dark:text-purple-300">Points redeemed</p>
+              <p className="font-mono text-xl font-bold text-purple-950 dark:text-purple-100 tabular-nums mt-0.5">
                 {crmStats.totalPointsRedeemed.toLocaleString('en-PK')}
               </p>
             </div>
@@ -1210,28 +1214,29 @@ export function OverviewDashboard({
                       <stop offset="100%" stopColor="#3B82F6" />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartGridColor} />
                   <XAxis
                     dataKey="month"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: chartTickColor }}
                   />
                   <YAxis
                     allowDecimals={false}
                     axisLine={false}
                     tickLine={false}
                     width={36}
-                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tick={{ fontSize: 11, fill: chartTickColor }}
                   />
                   <Tooltip
+                    cursor={{ fill: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(59,130,246,0.06)' }}
                     contentStyle={{
-                      backgroundColor: '#111827',
+                      backgroundColor: isDark ? '#0F172A' : '#111827',
                       border: '1px solid #334155',
                       borderRadius: '12px',
                       fontSize: '12px',
                       color: '#F8FAFC',
-                      boxShadow: '0 12px 28px -8px rgba(17, 24, 39, 0.35)',
+                      boxShadow: '0 12px 28px -8px rgba(0, 0, 0, 0.45)',
                     }}
                     itemStyle={{ color: '#F8FAFC' }}
                     labelStyle={{ color: '#94A3B8', marginBottom: 4 }}

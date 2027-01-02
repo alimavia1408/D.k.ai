@@ -16,11 +16,14 @@ import '@fontsource/noto-naskh-arabic/600.css';
 import '@fontsource/noto-naskh-arabic/700.css';
 import App from './App.tsx';
 import {LanguageProvider} from './i18n/LanguageContext';
+import {ThemeProvider} from './theme/ThemeContext';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <LanguageProvider>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </LanguageProvider>
 );
 

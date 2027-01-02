@@ -206,14 +206,14 @@ export function ReceiptModal(props: ReceiptModalProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Controls (Hidden when printing) */}
-        <div className="no-print shrink-0 px-5 py-3.5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-2.5">
+        <div className="no-print shrink-0 px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
             {isRefund ? (
               <RotateCcw className="w-4 h-4 text-rose-600" />
             ) : (
-              <FileText className="w-4 h-4 text-[#2563EB]" />
+              <FileText className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
             )}
-            <p className="font-display text-sm font-bold text-[#0F172A]">
+            <p className="font-display text-sm font-bold text-[#0F172A] dark:text-slate-100">
               {isRefund
                 ? 'Refund Receipt'
                 : props.isReprint
@@ -234,8 +234,8 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   onClick={() => handlePaperChange(opt.id)}
                   className={`px-2.5 py-1 rounded-md transition-all ${
                     paperSize === opt.id
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-white dark:bg-[#111827] text-[#0F172A] dark:text-slate-100 shadow-sm'
+                      : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -246,7 +246,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Close receipt modal"
-              className="p-1.5 text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 rounded-lg transition-colors"
+              className="p-1.5 text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#E2E8F0]/60 rounded-lg transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -254,7 +254,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
         </div>
 
         {/* Shared Standard Printable Body */}
-        <div className="flex-1 overflow-y-auto bg-[#F8FAFC] p-4 sm:p-6 print:p-0 print:bg-white">
+        <div className="flex-1 overflow-y-auto bg-[#F8FAFC] dark:bg-[#0F172A] p-4 sm:p-6 print:p-0 print:bg-white">
           <div
             dir={isRtl ? 'rtl' : 'ltr'}
             className={`print-only-area ${selectedPaper.printClass} ${selectedPaper.previewClass} mx-auto bg-white text-slate-900 border border-[#E2E8F0] rounded-xl p-4 sm:p-5 space-y-2.5 print:border-0 print:rounded-none print:p-1 ${
@@ -267,23 +267,23 @@ export function ReceiptModal(props: ReceiptModalProps) {
                 <img
                   src={profile?.logoDataUrl}
                   alt={`${profile?.shopName || 'Shop'} logo`}
-                  className="w-11 h-11 mx-auto mb-1.5 rounded-md object-contain border border-slate-200 p-0.5 bg-white"
+                  className="w-11 h-11 mx-auto mb-1.5 rounded-md object-contain border border-slate-200 dark:border-slate-700/80 p-0.5 bg-white dark:bg-[#111827]"
                 />
               )}
               <p className="font-display text-sm sm:text-base font-extrabold leading-tight uppercase tracking-wide">
                 {profile?.shopName || 'DukaanAI Shop'}
               </p>
-              <p className="text-[10.5px] text-slate-600 mt-0.5 leading-snug">
+              <p className="text-[10.5px] text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
                 {[profile?.address, profile?.city].filter(Boolean).join(', ') || 'Pakistan'}
               </p>
               {profile?.phone && (
-                <p className="text-[10.5px] font-mono text-slate-700">Tel: {profile.phone}</p>
+                <p className="text-[10.5px] font-mono text-slate-700 dark:text-slate-200">Tel: {profile.phone}</p>
               )}
               {profile?.ntnNumber && (
-                <p className="text-[10px] font-mono text-slate-600">NTN: {profile.ntnNumber}</p>
+                <p className="text-[10px] font-mono text-slate-600 dark:text-slate-300">NTN: {profile.ntnNumber}</p>
               )}
               {isRefund && (
-                <div className="mt-2 inline-block px-3 py-0.5 border border-rose-700 text-rose-800 font-display text-[11px] font-bold tracking-widest uppercase">
+                <div className="mt-2 inline-block px-3 py-0.5 border border-rose-700 text-rose-800 dark:text-rose-300 font-display text-[11px] font-bold tracking-widest uppercase">
                   REFUND RECEIPT
                 </div>
               )}
@@ -298,22 +298,22 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   {/* 2. Unique Invoice Code · 3. Date & Time · 4. Optional Customer Info */}
                   <div className="space-y-0.5 border-b border-dashed border-slate-500 pb-2.5">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-600">Invoice #:</span>
-                      <span className="font-mono font-bold text-slate-900">
+                      <span className="text-slate-600 dark:text-slate-300">Invoice #:</span>
+                      <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                         {sale.receiptNumber}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-600">Date &amp; Time:</span>
+                      <span className="text-slate-600 dark:text-slate-300">Date &amp; Time:</span>
                       <span className="font-mono">{formatSaleDateTime(sale)}</span>
                     </div>
                     {sale.staffName && (
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-600">Cashier:</span>
+                        <span className="text-slate-600 dark:text-slate-300">Cashier:</span>
                         <span className="font-medium text-right">
                           {sale.staffName}
                           {sale.employeeCode ? (
-                            <span className="font-mono text-[10px] text-slate-600">
+                            <span className="font-mono text-[10px] text-slate-600 dark:text-slate-300">
                               {' '}({sale.employeeCode})
                             </span>
                           ) : null}
@@ -322,18 +322,18 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     )}
                     {sale.customerName && (
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-600">Customer:</span>
+                        <span className="text-slate-600 dark:text-slate-300">Customer:</span>
                         <span className="font-medium text-right">{sale.customerName}</span>
                       </div>
                     )}
                     {sale.customerPhone && (
                       <div className="flex justify-between gap-2">
-                        <span className="text-slate-600">Phone:</span>
+                        <span className="text-slate-600 dark:text-slate-300">Phone:</span>
                         <span className="font-mono">{sale.customerPhone}</span>
                       </div>
                     )}
                     {isReprint && (
-                      <p className="text-[9.5px] font-mono font-bold text-slate-600 text-center pt-1 uppercase tracking-wider">
+                      <p className="text-[9.5px] font-mono font-bold text-slate-600 dark:text-slate-300 text-center pt-1 uppercase tracking-wider">
                         — Reprint · Original Invoice Copy —
                       </p>
                     )}
@@ -341,8 +341,8 @@ export function ReceiptModal(props: ReceiptModalProps) {
                       <p
                         className={`text-[9.5px] font-mono font-bold text-center mt-1 px-2 py-0.5 rounded uppercase tracking-wide border ${
                           sale.syncStatus === 'conflict' || sale.syncStatus === 'error'
-                            ? 'bg-rose-50 text-rose-800 border-rose-300'
-                            : 'bg-amber-50 text-amber-900 border-amber-300'
+                            ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-500/40'
+                            : 'bg-amber-50 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-500/40'
                         }`}
                       >
                         {sale.syncStatus === 'conflict'
@@ -355,7 +355,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   {/* 5. Product Table: Description, Quantity, Rate, Amount */}
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-y border-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-slate-800">
+                      <tr className="border-y border-slate-800 text-[9.5px] font-bold uppercase tracking-wide text-slate-800 dark:text-slate-100">
                         <th className="py-1 pr-1">Description</th>
                         <th className="py-1 px-1 text-center">Qty</th>
                         <th className="py-1 px-1 text-right">Rate</th>
@@ -385,13 +385,13 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   {/* 6. Total Items · 7. Subtotal · 8. Tax Breakdown · 9. POS Service Charges · 10-12. Discounts */}
                   <div className="border-t border-dashed border-slate-500 pt-2 space-y-0.5">
                     <div className="flex justify-between font-medium">
-                      <span className="text-slate-700">Total Items:</span>
+                      <span className="text-slate-700 dark:text-slate-200">Total Items:</span>
                       <span className="font-mono tabular-nums">
                         {b.totalLineItems} ({b.totalQuantity} qty)
                       </span>
                     </div>
                     <div className="flex justify-between pt-0.5">
-                      <span className="text-slate-600">Subtotal:</span>
+                      <span className="text-slate-600 dark:text-slate-300">Subtotal:</span>
                       <span className="font-mono tabular-nums">
                         {formatPkrExact(b.subtotalPkr)}
                       </span>
@@ -400,7 +400,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     {/* 8. Tax Breakdown (GST & Sales Tax only when configured / > 0) */}
                     {(b.gstPkr > 0 || b.gstRatePercent > 0) && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600">GST ({b.gstRatePercent}%):</span>
+                        <span className="text-slate-600 dark:text-slate-300">GST ({b.gstRatePercent}%):</span>
                         <span className="font-mono tabular-nums">
                           {formatPkrExact(b.gstPkr)}
                         </span>
@@ -408,7 +408,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     )}
                     {(b.salesTaxPkr > 0 || b.salesTaxRatePercent > 0) && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600">
+                        <span className="text-slate-600 dark:text-slate-300">
                           Sales Tax ({b.salesTaxRatePercent}%):
                         </span>
                         <span className="font-mono tabular-nums">
@@ -420,7 +420,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     {/* 9. Configurable POS Service Charge */}
                     {b.posServiceChargePkr > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600">{b.posServiceChargeLabel}:</span>
+                        <span className="text-slate-600 dark:text-slate-300">{b.posServiceChargeLabel}:</span>
                         <span className="font-mono tabular-nums">
                           {formatPkrExact(b.posServiceChargePkr)}
                         </span>
@@ -429,7 +429,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
 
                     {/* 10. Rebate / Discount */}
                     <div className="flex justify-between">
-                      <span className="text-slate-600">Rebate / Discount:</span>
+                      <span className="text-slate-600 dark:text-slate-300">Rebate / Discount:</span>
                       <span className="font-mono tabular-nums">
                         {b.rebateDiscountPkr > 0
                           ? `-${formatPkrExact(b.rebateDiscountPkr)}`
@@ -440,7 +440,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     {/* 11. Credit Card Discount */}
                     {b.cardDiscountPkr > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600">Credit Card Discount:</span>
+                        <span className="text-slate-600 dark:text-slate-300">Credit Card Discount:</span>
                         <span className="font-mono tabular-nums">
                           -{formatPkrExact(b.cardDiscountPkr)}
                         </span>
@@ -450,7 +450,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     {/* 12. Voucher Discount */}
                     {b.voucherDiscountPkr > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600">
+                        <span className="text-slate-600 dark:text-slate-300">
                           Voucher Discount{sale.voucherCode ? ` (${sale.voucherCode})` : ''}:
                         </span>
                         <span className="font-mono tabular-nums">
@@ -462,7 +462,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     {/* Loyalty Discount line when redeemed */}
                     {b.loyaltyDiscountPkr > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-slate-600">Loyalty Discount:</span>
+                        <span className="text-slate-600 dark:text-slate-300">Loyalty Discount:</span>
                         <span className="font-mono tabular-nums">
                           -{formatPkrExact(b.loyaltyDiscountPkr)}
                         </span>
@@ -476,7 +476,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                         {formatPkrExact(b.grandTotalPkr)}
                       </span>
                     </div>
-                    <div className="flex justify-between font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded-sm">
+                    <div className="flex justify-between font-bold text-slate-900 dark:text-slate-100 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-sm">
                       <span>TO BE PAID:</span>
                       <span className="font-mono tabular-nums">
                         {formatPkrExact(b.toBePaidPkr)}
@@ -485,20 +485,20 @@ export function ReceiptModal(props: ReceiptModalProps) {
 
                     {/* 15. Payment Received · 16. Change / Balance · 17. Payment Method */}
                     <div className="flex justify-between pt-1">
-                      <span className="text-slate-600">Payment Received:</span>
+                      <span className="text-slate-600 dark:text-slate-300">Payment Received:</span>
                       <span className="font-mono font-semibold tabular-nums">
                         {formatPkrExact(b.amountReceivedPkr)}
                       </span>
                     </div>
                     {b.balanceDuePkr > 0 ? (
-                      <div className="flex justify-between font-bold text-amber-800">
+                      <div className="flex justify-between font-bold text-amber-800 dark:text-amber-300">
                         <span>Remaining Balance:</span>
                         <span className="font-mono tabular-nums">
                           {formatPkrExact(b.balanceDuePkr)}
                         </span>
                       </div>
                     ) : (
-                      <div className="flex justify-between font-bold text-emerald-700">
+                      <div className="flex justify-between font-bold text-emerald-700 dark:text-emerald-300">
                         <span>Change:</span>
                         <span className="font-mono tabular-nums">
                           {formatPkrExact(b.changeDuePkr)}
@@ -506,15 +506,15 @@ export function ReceiptModal(props: ReceiptModalProps) {
                       </div>
                     )}
                     <div className="flex justify-between pt-0.5">
-                      <span className="text-slate-600">Payment Method:</span>
+                      <span className="text-slate-600 dark:text-slate-300">Payment Method:</span>
                       <span className="font-semibold text-right">
                         {hasMixed ? 'Mixed Payment' : PAYMENT_METHOD_LABELS[sale.paymentMethod]}
                       </span>
                     </div>
                     {hasMixed && sale.paymentSplits && (
-                      <div className="pl-2 border-l-2 border-slate-300 space-y-0.5 py-0.5 text-[10px]">
+                      <div className="pl-2 border-l-2 border-slate-300 dark:border-slate-600 space-y-0.5 py-0.5 text-[10px]">
                         {sale.paymentSplits.map((sp, idx) => (
-                          <div key={`${sp.method}_${idx}`} className="flex justify-between text-slate-600">
+                          <div key={`${sp.method}_${idx}`} className="flex justify-between text-slate-600 dark:text-slate-300">
                             <span>{PAYMENT_METHOD_LABELS[sp.method]}</span>
                             <span className="font-mono tabular-nums">
                               {formatPkrExact(sp.amountPkr)}
@@ -525,7 +525,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     )}
 
                     {(sale.refundedTotalPkr ?? 0) > 0 && (
-                      <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-rose-300 text-rose-700 font-semibold">
+                      <div className="flex justify-between pt-1.5 mt-1 border-t border-dashed border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 font-semibold">
                         <span>
                           Refunded ({sale.refundStatus === 'full' ? 'Full' : 'Partial'}):
                         </span>
@@ -539,12 +539,12 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   {/* Separate Rebate Details Section (when applicable) */}
                   {b.hasRebateDetails && (
                     <div className="border-t border-dashed border-slate-500 pt-2 space-y-0.5">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-800 text-center">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 text-center">
                         Rebate Details
                       </p>
                       {b.rebateLines.map((rl, idx) => (
                         <div key={`${rl.label}_${idx}`} className="flex justify-between text-[10px]">
-                          <span className="text-slate-600">{rl.label}</span>
+                          <span className="text-slate-600 dark:text-slate-300">{rl.label}</span>
                           <span className="font-mono font-semibold tabular-nums">
                             -{formatPkrExact(rl.amountPkr)}
                           </span>
@@ -559,13 +559,13 @@ export function ReceiptModal(props: ReceiptModalProps) {
                         </div>
                       )}
                       {sale.rebateDetails && (
-                        <p className="text-[9.5px] text-slate-600 pt-0.5">{sale.rebateDetails}</p>
+                        <p className="text-[9.5px] text-slate-600 dark:text-slate-300 pt-0.5">{sale.rebateDetails}</p>
                       )}
                     </div>
                   )}
 
                   {sale.loyaltyPointsRedeemed || sale.loyaltyPointsEarned ? (
-                    <p className="text-[9.5px] font-mono text-slate-600 text-center pt-0.5">
+                    <p className="text-[9.5px] font-mono text-slate-600 dark:text-slate-300 text-center pt-0.5">
                       {sale.loyaltyPointsRedeemed
                         ? `Redeemed: -${sale.loyaltyPointsRedeemed} pts `
                         : ''}
@@ -574,15 +574,15 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   ) : null}
 
                   {sale.notes && (
-                    <p className="text-[10px] text-slate-500 pt-0.5">Note: {sale.notes}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-0.5">Note: {sale.notes}</p>
                   )}
 
                   {/* 18. Thank-You Message */}
                   <div className="text-center border-t border-dashed border-slate-500 pt-2.5 space-y-0.5">
-                    <p className="font-bold text-slate-900">Thank you for shopping!</p>
-                    <p className="text-[10px] text-slate-600">Please keep your receipt.</p>
+                    <p className="font-bold text-slate-900 dark:text-slate-100">Thank you for shopping!</p>
+                    <p className="text-[10px] text-slate-600 dark:text-slate-300">Please keep your receipt.</p>
                     {profile?.receiptFooter && (
-                      <p className="text-[9.5px] text-slate-500 pt-0.5">{profile.receiptFooter}</p>
+                      <p className="text-[9.5px] text-slate-500 dark:text-slate-400 pt-0.5">{profile.receiptFooter}</p>
                     )}
                   </div>
                 </>
@@ -592,19 +592,19 @@ export function ReceiptModal(props: ReceiptModalProps) {
                 {/* Refund Metadata */}
                 <div className="space-y-0.5 border-b border-dashed border-slate-500 pb-2.5">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">Refund Ref:</span>
-                    <span className="font-mono font-bold text-slate-900">
+                    <span className="text-slate-600 dark:text-slate-300">Refund Ref:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
                       {props.refund.refundNumber}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">Original Invoice:</span>
-                    <span className="font-mono font-semibold text-slate-900">
+                    <span className="text-slate-600 dark:text-slate-300">Original Invoice:</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
                       {props.refund.originalInvoiceCode}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">Refund Date:</span>
+                    <span className="text-slate-600 dark:text-slate-300">Refund Date:</span>
                     <span className="font-mono">
                       {props.refund.date}
                       {props.refund.timeText ? ` ${props.refund.timeText}` : ''}
@@ -612,11 +612,11 @@ export function ReceiptModal(props: ReceiptModalProps) {
                   </div>
                   {props.refund.staffName && (
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-600">Processed By:</span>
+                      <span className="text-slate-600 dark:text-slate-300">Processed By:</span>
                       <span className="font-medium text-right">
                         {props.refund.staffName}
                         {props.refund.employeeCode ? (
-                          <span className="font-mono text-[10px] text-slate-600">
+                          <span className="font-mono text-[10px] text-slate-600 dark:text-slate-300">
                             {' '}({props.refund.employeeCode})
                           </span>
                         ) : null}
@@ -624,11 +624,11 @@ export function ReceiptModal(props: ReceiptModalProps) {
                     </div>
                   )}
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">Customer:</span>
+                    <span className="text-slate-600 dark:text-slate-300">Customer:</span>
                     <span className="font-medium text-right">{props.refund.customerName}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">Refund Reason:</span>
+                    <span className="text-slate-600 dark:text-slate-300">Refund Reason:</span>
                     <span className="font-medium text-right">
                       {REFUND_REASON_LABELS[props.refund.reason]}
                     </span>
@@ -638,7 +638,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                 {/* Returned Items Table */}
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-y border-slate-800 text-[9.5px] font-bold uppercase text-slate-800">
+                    <tr className="border-y border-slate-800 text-[9.5px] font-bold uppercase text-slate-800 dark:text-slate-100">
                       <th className="py-1 pr-1">Description</th>
                       <th className="py-1 px-1 text-center">Qty</th>
                       <th className="py-1 px-1 text-right">Rate</th>
@@ -650,7 +650,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
                       <tr key={`${it.productId}_${i}`}>
                         <td className="py-1 pr-1 align-top">
                           <span className="font-medium block">{it.name}</span>
-                          <span className="text-[9px] text-slate-500">
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400">
                             {it.restocked ? 'Restocked to inventory' : 'Not restocked'}
                           </span>
                         </td>
@@ -670,27 +670,27 @@ export function ReceiptModal(props: ReceiptModalProps) {
 
                 {/* Refund Totals */}
                 <div className="border-t border-dashed border-slate-500 pt-2.5 space-y-1">
-                  <div className="flex justify-between text-sm font-bold text-rose-800">
+                  <div className="flex justify-between text-sm font-bold text-rose-800 dark:text-rose-300">
                     <span>Total Refunded:</span>
                     <span className="font-mono tabular-nums">
                       {formatPkrExact(props.refund.totalRefundPkr)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Refund Method:</span>
+                    <span className="text-slate-600 dark:text-slate-300">Refund Method:</span>
                     <span className="font-medium">
                       {PAYMENT_METHOD_LABELS[props.refund.refundPaymentMethod]}
                     </span>
                   </div>
                   {props.refund.notes && (
-                    <p className="text-[10px] text-slate-500 pt-1">Notes: {props.refund.notes}</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Notes: {props.refund.notes}</p>
                   )}
                 </div>
 
                 {/* Refund Footer */}
                 <div className="text-center border-t border-dashed border-slate-500 pt-2.5 space-y-0.5">
-                  <p className="font-semibold text-slate-900">Refund Processed</p>
-                  <p className="text-[10px] text-slate-600">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">Refund Processed</p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-300">
                     Please keep this refund receipt for your records.
                   </p>
                 </div>
@@ -700,7 +700,7 @@ export function ReceiptModal(props: ReceiptModalProps) {
         </div>
 
         {/* Action Buttons (Hidden when printing) */}
-        <div className="no-print px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-end gap-2">
+        <div className="no-print px-5 py-3.5 border-t border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A] flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={handleCopy}

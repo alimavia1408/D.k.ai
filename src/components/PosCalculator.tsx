@@ -93,14 +93,14 @@ export function PosCalculator({ id = 'pos-calculator-panel' }: PosCalculatorProp
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center text-[#2563EB]">
+          <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#DBEAFE] dark:border-blue-500/30 flex items-center justify-center text-[#2563EB] dark:text-blue-400">
             <Calculator className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-display text-sm font-semibold text-[#0F172A] leading-tight">
+            <h3 className="font-display text-sm font-semibold text-[#0F172A] dark:text-slate-100 leading-tight">
               Counter Calculator
             </h3>
-            <p className="text-[11px] text-[#64748B]">Independent from cart totals</p>
+            <p className="text-[11px] text-[#64748B] dark:text-slate-400">Independent from cart totals</p>
           </div>
         </div>
         <button
@@ -116,14 +116,14 @@ export function PosCalculator({ id = 'pos-calculator-panel' }: PosCalculatorProp
       </div>
 
       {/* Display */}
-      <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3.5 py-2.5 text-right select-all">
-        <p className="text-[11px] font-mono text-[#64748B] h-4 truncate">
+      <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 px-3.5 py-2.5 text-right select-all">
+        <p className="text-[11px] font-mono text-[#64748B] dark:text-slate-400 h-4 truncate">
           {state.expression || '\u00A0'}
         </p>
         <p
           data-testid="calc-display"
           className={`font-mono font-bold tabular-nums truncate ${
-            state.error ? 'text-sm text-rose-700' : 'text-2xl text-[#0F172A]'
+            state.error ? 'text-sm text-rose-700 dark:text-rose-300' : 'text-2xl text-[#0F172A] dark:text-slate-100'
           }`}
         >
           {state.display}
@@ -154,10 +154,10 @@ export function PosCalculator({ id = 'pos-calculator-panel' }: PosCalculatorProp
                 isEquals
                   ? 'col-span-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm'
                   : isClear
-                    ? 'bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700'
+                    ? 'bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300'
                     : isOp
-                      ? 'bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8]'
-                      : 'bg-[#FFFFFF] hover:bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]'
+                      ? 'bg-[#EFF6FF] dark:bg-blue-500/15 hover:bg-[#DBEAFE] border border-[#BFDBFE] dark:border-blue-500/35 text-[#1D4ED8] dark:text-blue-400'
+                      : 'bg-[#FFFFFF] dark:bg-[#111827] hover:bg-[#F8FAFC] dark:hover:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700/80 text-[#0F172A] dark:text-slate-100'
               }`}
             >
               {btn.key === 'BACK' ? <Delete className="w-4 h-4 mx-auto" /> : btn.label}

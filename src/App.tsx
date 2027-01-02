@@ -59,6 +59,7 @@ import { EmployeeProfileSetupModal } from './components/EmployeeProfileSetupModa
 import { SyncStatusPill } from './components/SyncStatusPill';
 import { SyncCenterModal } from './components/SyncCenterModal';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { ThemeToggle } from './components/ThemeToggle';
 import {
   appendSecurityAuditLog,
   deleteLocalAuthOwnerAccount,
@@ -4879,12 +4880,12 @@ function DukaanApp() {
   );
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center">
+      <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#0B1120] flex items-center justify-center">
         <div className="text-center">
-          <p className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
-            Dukaan<span className="text-[#2563EB]">AI</span>
+          <p className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+            Dukaan<span className="text-[#2563EB] dark:text-blue-400">AI</span>
           </p>
-          <p className="text-xs text-[#64748B] mt-1.5">Initializing workspace...</p>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1.5">Initializing workspace...</p>
         </div>
       </div>
     );
@@ -4919,12 +4920,12 @@ function DukaanApp() {
 
   if (!demoMode && !profileChecked) {
     return (
-      <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center">
+      <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#0B1120] flex items-center justify-center">
         <div className="text-center">
-          <p className="font-display text-2xl font-bold tracking-tight text-[#0F172A]">
-            Dukaan<span className="text-[#2563EB]">AI</span>
+          <p className="font-display text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+            Dukaan<span className="text-[#2563EB] dark:text-blue-400">AI</span>
           </p>
-          <p className="text-xs text-[#64748B] mt-1.5">Loading your shop profile...</p>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1.5">Loading your shop profile...</p>
         </div>
       </div>
     );
@@ -4934,7 +4935,7 @@ function DukaanApp() {
     return (
       <Suspense
         fallback={
-          <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-xs text-[#64748B]">
+          <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] flex items-center justify-center text-xs text-[#64748B] dark:text-slate-400">
             Loading setup wizard...
           </div>
         }
@@ -4951,7 +4952,7 @@ function DukaanApp() {
   }
 
   const activeAiRecords = demoMode && demoState ? demoState.aiRecords : aiRecords;
-  const activeEmail = demoMode ? 'Sample Mode (Not saved to cloud)' : user?.email || '';
+  const activeEmail = demoMode ? 'Sample Mode (Not saved)' : user?.email || '';
   const activeDataLoading = demoMode ? false : dataLoading;
 
   const crmStats = computeCrmDashboardStats({
@@ -5197,6 +5198,7 @@ function DukaanApp() {
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <ThemeToggle variant="dark" className="w-8 h-8 rounded-lg" />
           <LanguageSwitcher variant="dark" />
           <SyncStatusPill summary={syncSummary} onClick={() => setSyncCenterOpen(true)} compact />
           <button
@@ -5297,51 +5299,51 @@ function DukaanApp() {
       >
         {/* Desktop Contextual Top Bar with Employee Name & Shift Status */}
         <header
-          className={`no-print hidden lg:flex sticky top-0 z-10 shrink-0 bg-white/95 border-b border-slate-200/80 shadow-[0_2px_14px_-6px_rgba(17,24,39,0.08)] px-4 2xl:px-6 items-center justify-between gap-3 ${
+          className={`no-print hidden lg:flex sticky top-0 z-10 shrink-0 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-[0_2px_14px_-6px_rgba(17,24,39,0.08)] dark:shadow-[0_2px_16px_-6px_rgba(0,0,0,0.5)] px-4 2xl:px-6 items-center justify-between gap-3 ${
             isPosNoScroll ? 'h-12' : 'h-16'
           }`}
         >
           <div className="flex items-center gap-2 text-xs xl:text-sm min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F3F6FC] border border-slate-200/80 text-slate-600 font-medium truncate max-w-[155px] xl:max-w-[200px]">
-              <Store className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F3F6FC] dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium truncate max-w-[155px] xl:max-w-[200px]">
+              <Store className="w-3.5 h-3.5 text-[#3B82F6] dark:text-blue-400 shrink-0" />
               <span className="truncate">{activeProfile?.shopName || 'My Shop'}</span>
             </span>
-            <span className="text-slate-300" aria-hidden="true">/</span>
-            <span className="font-display text-[15px] font-bold text-[#111827] whitespace-nowrap">
+            <span className="text-slate-300 dark:text-slate-600" aria-hidden="true">/</span>
+            <span className="font-display text-[15px] font-bold text-[#111827] dark:text-white whitespace-nowrap">
               {activeNavMeta.label}
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Employee identity */}
-            <div className="flex items-center gap-2 px-2 py-1 rounded-xl bg-[#F3F6FC] border border-slate-200/80 text-xs whitespace-nowrap shrink-0">
+            <div className="flex items-center gap-2 px-2 py-1 rounded-xl bg-[#F3F6FC] dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs whitespace-nowrap shrink-0">
               <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white font-display text-[10px] font-bold flex items-center justify-center shrink-0">
                 {activeActor.name.slice(0, 2).toUpperCase()}
               </span>
-              <span className="font-semibold text-[#111827] max-w-[115px] truncate">
+              <span className="font-semibold text-[#111827] dark:text-slate-100 max-w-[115px] truncate">
                 {activeActor.name}
               </span>
               {activeActor.employeeCode &&
                 activeActor.employeeCode.toUpperCase() !==
                   STAFF_ROLE_LABELS[activeActor.role].toUpperCase() && (
-                  <span className="font-mono text-[10px] font-bold text-[#2563EB] bg-blue-50 border border-blue-200 rounded px-1 py-0.5">
+                  <span className="font-mono text-[10px] font-bold text-[#2563EB] dark:text-blue-300 bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 rounded px-1 py-0.5">
                     {activeActor.employeeCode}
                   </span>
                 )}
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5B21B6] bg-violet-50 border border-violet-200/80 rounded-md px-1.5 py-0.5">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5B21B6] dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15 border border-violet-200/80 dark:border-violet-500/30 rounded-md px-1.5 py-0.5">
                 {STAFF_ROLE_LABELS[activeActor.role]}
               </span>
             </div>
 
             {/* Live Shift status + Quick Start/End */}
             {activeShift ? (
-              <div className="flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              <div className="flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-900 dark:text-emerald-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                 <span className="font-semibold whitespace-nowrap">
                   {t('header.shiftOn')} · {formatShiftDuration(activeShift.loginTime, undefined, nowTick)}
                 </span>
                 {activeShiftMetrics && (
-                  <span className="font-mono text-[11px] text-emerald-700 hidden xl:inline tabular-nums">
+                  <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-300 hidden xl:inline tabular-nums">
                     {formatPkr(activeShiftMetrics.salesTotalPkr)}
                   </span>
                 )}
@@ -5358,7 +5360,7 @@ function DukaanApp() {
                       setShiftBusy(false);
                     }
                   }}
-                  className="ms-1 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-emerald-300 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors disabled:opacity-50"
+                  className="ms-1 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-500/40 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors disabled:opacity-50"
                 >
                   <Square className="w-3 h-3" />
                   {t('header.end')}
@@ -5371,11 +5373,11 @@ function DukaanApp() {
                   setShiftOpeningInput('0');
                   setShiftModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-[#CBD5E1] text-xs font-semibold text-[#334155] hover:bg-white hover:border-[#2563EB] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-[#CBD5E1] dark:border-slate-700 text-xs font-semibold text-[#334155] dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:border-[#2563EB] dark:hover:border-blue-400 transition-colors whitespace-nowrap"
               >
                 <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
                 {t('header.shiftOff')}
-                <span className="inline-flex items-center gap-0.5 text-[#2563EB] ms-0.5">
+                <span className="inline-flex items-center gap-0.5 text-[#2563EB] dark:text-blue-400 ms-0.5">
                   <Play className="w-3 h-3" />
                   {t('header.start')}
                 </span>
@@ -5390,21 +5392,24 @@ function DukaanApp() {
                   setStaffLoginNotice(null);
                   setShowStaffLogin(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs font-medium text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-[#CBD5E1] dark:border-slate-700 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-[#F8FAFC] dark:hover:bg-slate-700 hover:text-[#0F172A] dark:hover:text-white transition-colors whitespace-nowrap"
               >
-                <UserCheck className="w-3.5 h-3.5 text-[#64748B]" />
+                <UserCheck className="w-3.5 h-3.5 text-[#64748B] dark:text-slate-400" />
                 {t('header.staffLogin')}
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleStaffLogout}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#CBD5E1] text-xs font-medium text-[#334155] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-[#CBD5E1] dark:border-slate-700 text-xs font-medium text-[#334155] dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-200 dark:hover:border-rose-500/35 transition-colors whitespace-nowrap"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 {t('header.switchStaff')}
               </button>
             )}
+
+            {/* Theme Toggle (Light / Dark) */}
+            <ThemeToggle variant="compact" />
 
             {/* Language Switcher (EN / اردو) */}
             <LanguageSwitcher variant="compact" />
@@ -5441,7 +5446,7 @@ function DukaanApp() {
           >
           {!effectiveOnline && (
             <div
-              className={`no-print shrink-0 bg-amber-50 border border-amber-300 text-amber-950 text-xs rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 ${
+              className={`no-print shrink-0 bg-amber-50 dark:bg-amber-500/12 border border-amber-300 dark:border-amber-500/35 text-amber-950 dark:text-amber-100 text-xs rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 ${
                 isPosNoScroll ? 'mb-2' : 'mb-4 py-2.5 sm:text-sm'
               }`}
             >
@@ -5454,7 +5459,7 @@ function DukaanApp() {
               <button
                 type="button"
                 onClick={() => setSyncCenterOpen(true)}
-                className="text-xs font-semibold underline text-amber-900 shrink-0 cursor-pointer"
+                className="text-xs font-semibold underline text-amber-900 dark:text-amber-300 shrink-0 cursor-pointer"
               >
                 {t('offline.manageSync')}
               </button>
@@ -5463,7 +5468,7 @@ function DukaanApp() {
 
           {effectiveOnline && syncNotice && (
             <div
-              className={`no-print shrink-0 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-3 flex items-center justify-between gap-3 ${
+              className={`no-print shrink-0 bg-emerald-50 dark:bg-emerald-500/12 border border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-100 rounded-xl px-3 flex items-center justify-between gap-3 ${
                 isPosNoScroll ? 'mb-2 py-1.5 text-xs' : 'mb-4 py-2.5 text-xs sm:text-sm'
               }`}
             >
@@ -5480,7 +5485,7 @@ function DukaanApp() {
 
           {demoMode && (
             <div
-              className={`no-print shrink-0 bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] rounded-xl flex items-center justify-between gap-2 ${
+              className={`no-print shrink-0 bg-[#EFF6FF] dark:bg-blue-500/12 border border-[#BFDBFE] dark:border-blue-500/35 text-[#1E3A8A] dark:text-blue-100 rounded-xl flex items-center justify-between gap-2 ${
                 isPosNoScroll
                   ? 'mb-2 px-3 py-1 text-[11px]'
                   : 'mb-4 px-4 py-2.5 text-xs sm:text-sm flex-col sm:flex-row'
@@ -5489,7 +5494,7 @@ function DukaanApp() {
               <div className="min-w-0 w-full sm:w-auto sm:truncate text-center sm:text-start break-words">
                 <span className="font-semibold">{t('demo.title')}</span>{' '}
                 {!isPosNoScroll && (
-                  <span className="text-[#1D4ED8]/90">
+                  <span className="text-[#1D4ED8]/90 dark:text-blue-200/90">
                     {t('demo.desc')}
                   </span>
                 )}
@@ -5498,7 +5503,7 @@ function DukaanApp() {
                 <button
                   type="button"
                   onClick={resetDemoMode}
-                  className={`font-medium rounded-md bg-[#FFFFFF] border border-[#BFDBFE] text-[#1D4ED8] hover:bg-blue-50 transition-colors whitespace-nowrap ${
+                  className={`font-medium rounded-md bg-[#FFFFFF] dark:bg-slate-800 border border-[#BFDBFE] dark:border-blue-500/35 text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap ${
                     isPosNoScroll ? 'px-2 py-0.5 text-[11px]' : 'px-3 py-1.5 text-xs'
                   }`}
                 >
@@ -5519,7 +5524,7 @@ function DukaanApp() {
 
           {bannerError && (
             <div
-              className={`no-print shrink-0 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-3 flex items-center justify-between gap-4 ${
+              className={`no-print shrink-0 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-200 rounded-xl px-3 flex items-center justify-between gap-4 ${
                 isPosNoScroll ? 'mb-2 py-1.5 text-xs' : 'mb-5 py-3 text-sm'
               }`}
             >
@@ -5536,7 +5541,7 @@ function DukaanApp() {
 
           <Suspense
             fallback={
-              <div className="py-20 text-center text-xs text-[#64748B]">
+              <div className="py-20 text-center text-xs text-[#64748B] dark:text-slate-400">
                 Loading {activeNavMeta.label.toLowerCase()}...
               </div>
             }
@@ -5660,11 +5665,11 @@ function DukaanApp() {
 
                 {activeSection === 'sales' && (
                   <div className="space-y-4">
-                    <div className="no-print flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white border border-[#E2E8F0] w-fit">
+                    <div className="no-print flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-700/80 w-fit">
                       <button
                         type="button"
                         onClick={() => navigate('pos')}
-                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5"
                       >
                         <ScanLine className="w-3.5 h-3.5" />
                         POS Counter
@@ -5672,7 +5677,7 @@ function DukaanApp() {
                       <button
                         type="button"
                         onClick={() => navigate('sales')}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]/80 inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-300 border border-[#BFDBFE]/80 dark:border-blue-500/35 inline-flex items-center gap-1.5"
                       >
                         <ArrowUpCircle className="w-3.5 h-3.5" />
                         Manual Sales
@@ -5680,7 +5685,7 @@ function DukaanApp() {
                       <button
                         type="button"
                         onClick={() => navigate('invoices')}
-                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5"
                       >
                         <ReceiptText className="w-3.5 h-3.5" />
                         Invoices
@@ -5706,11 +5711,11 @@ function DukaanApp() {
 
                 {activeSection === 'invoices' && (
                   <div className="space-y-4">
-                    <div className="no-print flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white border border-[#E2E8F0] w-fit">
+                    <div className="no-print flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-700/80 w-fit">
                       <button
                         type="button"
                         onClick={() => navigate('pos')}
-                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5"
                       >
                         <ScanLine className="w-3.5 h-3.5" />
                         POS Counter
@@ -5718,7 +5723,7 @@ function DukaanApp() {
                       <button
                         type="button"
                         onClick={() => navigate('sales')}
-                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] transition-colors inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#475569] dark:text-slate-300 hover:text-[#0F172A] dark:hover:text-white hover:bg-[#F8FAFC] dark:hover:bg-slate-800 transition-colors inline-flex items-center gap-1.5"
                       >
                         <ArrowUpCircle className="w-3.5 h-3.5" />
                         Manual Sales
@@ -5726,7 +5731,7 @@ function DukaanApp() {
                       <button
                         type="button"
                         onClick={() => navigate('invoices')}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]/80 inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#EFF6FF] dark:bg-blue-500/20 text-[#1D4ED8] dark:text-blue-300 border border-[#BFDBFE]/80 dark:border-blue-500/35 inline-flex items-center gap-1.5"
                       >
                         <ReceiptText className="w-3.5 h-3.5" />
                         Invoices
@@ -5866,7 +5871,7 @@ function DukaanApp() {
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Mobile quick navigation"
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] shadow-[0_-4px_16px_-6px_rgba(15,23,42,0.08)] grid grid-cols-5"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-md border-t border-[#E2E8F0] dark:border-slate-800 shadow-[0_-4px_16px_-6px_rgba(15,23,42,0.08)] dark:shadow-[0_-4px_18px_-6px_rgba(0,0,0,0.6)] grid grid-cols-5"
       >
         {visibleMobileNav.map((item) => {
           const Icon = item.icon;
@@ -5877,7 +5882,9 @@ function DukaanApp() {
               type="button"
               onClick={() => navigate(item.id)}
               className={`relative flex flex-col items-center justify-center gap-0.5 px-1 min-w-0 text-[11px] font-medium transition-colors ${
-                active ? `${item.activeColor} font-semibold` : 'text-[#64748B] hover:text-[#0F172A]'
+                active
+                  ? `${item.activeColor} font-semibold`
+                  : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
               }`}
             >
               {active && (
@@ -5893,7 +5900,7 @@ function DukaanApp() {
       {/* Quick Start Shift Modal */}
       {shiftModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center p-4"
           onClick={() => setShiftModalOpen(false)}
         >
           <form
@@ -5910,18 +5917,18 @@ function DukaanApp() {
                 setShiftBusy(false);
               }
             }}
-            className="w-full max-w-sm arctic-card rounded-2xl bg-white p-5 shadow-2xl space-y-4"
+            className="w-full max-w-sm arctic-card rounded-2xl bg-white dark:bg-[#111827] p-5 shadow-2xl space-y-4"
           >
             <div>
-              <h2 className="font-display text-base font-bold text-[#0F172A]">Start Shift</h2>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-white">Start Shift</h2>
+              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                 {activeActor.name} ({STAFF_ROLE_LABELS[activeActor.role]})
               </p>
             </div>
             <div>
               <label
                 htmlFor="quick-shift-opening-cash"
-                className="block text-xs font-semibold text-[#334155] mb-1"
+                className="block text-xs font-semibold text-[#334155] dark:text-slate-300 mb-1"
               >
                 Opening Drawer Cash (PKR)
               </label>
@@ -5940,7 +5947,7 @@ function DukaanApp() {
               <button
                 type="button"
                 onClick={() => setShiftModalOpen(false)}
-                className="px-3.5 py-2 text-xs font-medium rounded-xl border border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC]"
+                className="px-3.5 py-2 text-xs font-medium rounded-xl border border-[#E2E8F0] dark:border-slate-700 text-[#475569] dark:text-slate-300 hover:bg-[#F8FAFC] dark:hover:bg-slate-800"
               >
                 Cancel
               </button>

@@ -176,23 +176,23 @@ export function OnboardingWizard({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#1E293B] flex flex-col">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0F172A] text-[#1E293B] dark:text-slate-100 flex flex-col">
       {/* Minimal Top Header */}
-      <header className="bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <header className="bg-[#FFFFFF] dark:bg-[#111827] border-b border-[#E2E8F0] dark:border-slate-700/80 px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] shrink-0">
-            Dukaan<span className="text-[#2563EB]">AI</span>
+          <span className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100 shrink-0">
+            Dukaan<span className="text-[#2563EB] dark:text-blue-400">AI</span>
           </span>
           <span className="text-[#CBD5E1] hidden sm:inline" aria-hidden="true">
             /
           </span>
-          <span className="text-xs font-medium text-[#64748B] truncate hidden sm:inline">
+          <span className="text-xs font-medium text-[#64748B] dark:text-slate-400 truncate hidden sm:inline">
             Shop setup
           </span>
         </div>
 
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="text-xs text-[#64748B] truncate hidden md:inline">
+          <span className="text-xs text-[#64748B] dark:text-slate-400 truncate hidden md:inline">
             {userEmail}
           </span>
           {onTryDemo && (
@@ -219,14 +219,14 @@ export function OnboardingWizard({
         <div className="w-full max-w-3xl space-y-6">
           {/* Welcome Intro */}
           <div className="text-center max-w-xl mx-auto">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] tracking-wide">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] dark:text-blue-400 tracking-wide">
               <Sparkles className="w-3.5 h-3.5" />
               First-time setup · Takes under 1 minute
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0F172A] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-slate-100 mt-2">
               Let&apos;s set up your shop
             </h1>
-            <p className="text-sm text-[#64748B] mt-1.5">
+            <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1.5">
               Personalize your dashboard, POS receipts, and invoices. Everything saves securely to your account and can be updated anytime in Settings.
             </p>
           </div>
@@ -253,10 +253,10 @@ export function OnboardingWizard({
                   }}
                   className={`text-left p-3 sm:p-3.5 rounded-xl border transition-all ${
                     isActive
-                      ? 'bg-[#FFFFFF] border-[#2563EB] shadow-sm'
+                      ? 'bg-[#FFFFFF] dark:bg-[#111827] border-[#2563EB] shadow-sm'
                       : isDone
-                        ? 'bg-[#EFF6FF]/60 border-[#BFDBFE]'
-                        : 'bg-[#FFFFFF]/70 border-[#E2E8F0]'
+                        ? 'bg-[#EFF6FF]/60 dark:bg-blue-500/15 border-[#BFDBFE] dark:border-blue-500/35'
+                        : 'bg-[#FFFFFF]/70 dark:bg-[#111827]/70 border-[#E2E8F0] dark:border-slate-700/80'
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -265,21 +265,21 @@ export function OnboardingWizard({
                         isDone
                           ? 'bg-[#2563EB] text-white'
                           : isActive
-                            ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]'
-                            : 'bg-[#F1F5F9] text-[#64748B]'
+                            ? 'bg-[#EFF6FF] dark:bg-blue-500/15 text-[#2563EB] dark:text-blue-400 border border-[#BFDBFE] dark:border-blue-500/35'
+                            : 'bg-[#F1F5F9] dark:bg-slate-800/80 text-[#64748B] dark:text-slate-400'
                       }`}
                     >
                       {isDone ? <Check className="w-3.5 h-3.5" /> : s.id}
                     </span>
                     <span
                       className={`text-xs sm:text-sm font-semibold truncate ${
-                        isActive || isDone ? 'text-[#0F172A]' : 'text-[#64748B]'
+                        isActive || isDone ? 'text-[#0F172A] dark:text-slate-100' : 'text-[#64748B] dark:text-slate-400'
                       }`}
                     >
                       {s.title}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#64748B] mt-1 pl-8 hidden sm:block truncate">
+                  <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 pl-8 hidden sm:block truncate">
                     {s.subtitle}
                   </p>
                 </button>
@@ -303,10 +303,10 @@ export function OnboardingWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="font-display text-base font-semibold text-[#0F172A]">
+                    <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                       Tell us about your business
                     </h2>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                       These details personalize your dashboard and appear on customer bills.
                     </p>
                   </div>
@@ -315,7 +315,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-shop-name"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         Shop name <span className="text-rose-600">*</span>
                       </label>
@@ -334,7 +334,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-owner-name"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         Owner name <span className="text-rose-600">*</span>
                       </label>
@@ -352,7 +352,7 @@ export function OnboardingWizard({
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-medium text-[#475569]">
+                    <p className="text-xs font-medium text-[#475569] dark:text-slate-300">
                       Business type <span className="text-rose-600">*</span>
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -366,24 +366,24 @@ export function OnboardingWizard({
                             onClick={() => setBusinessType(type.id)}
                             className={`text-left p-3.5 rounded-xl border transition-all flex items-start gap-3 ${
                               selected
-                                ? 'bg-[#EFF6FF] border-[#2563EB] text-[#0F172A]'
-                                : 'bg-[#FFFFFF] border-[#E2E8F0] hover:border-[#CBD5E1] hover:bg-[#F8FAFC]'
+                                ? 'bg-[#EFF6FF] dark:bg-blue-500/15 border-[#2563EB] text-[#0F172A] dark:text-slate-100'
+                                : 'bg-[#FFFFFF] dark:bg-[#111827] border-[#E2E8F0] dark:border-slate-700/80 hover:border-[#CBD5E1] dark:hover:border-slate-600 hover:bg-[#F8FAFC] dark:hover:bg-slate-800'
                             }`}
                           >
                             <span
                               className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                                 selected
                                   ? 'bg-[#2563EB] text-white'
-                                  : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]'
+                                  : 'bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 text-[#475569] dark:text-slate-300'
                               }`}
                             >
                               <Icon className="w-4 h-4" />
                             </span>
                             <span className="min-w-0">
-                              <span className="block text-sm font-semibold text-[#0F172A]">
+                              <span className="block text-sm font-semibold text-[#0F172A] dark:text-slate-100">
                                 {type.label}
                               </span>
-                              <span className="block text-[11px] text-[#64748B] mt-0.5 leading-snug">
+                              <span className="block text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5 leading-snug">
                                 {type.hint}
                               </span>
                             </span>
@@ -397,7 +397,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-phone"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         Phone / WhatsApp
                       </label>
@@ -414,7 +414,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-city"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         City
                       </label>
@@ -433,7 +433,7 @@ export function OnboardingWizard({
                   <div>
                     <label
                       htmlFor="onboard-address"
-                      className="block text-xs font-medium text-[#475569] mb-1.5"
+                      className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                     >
                       Shop address <span className="text-[#94A3B8]">(optional)</span>
                     </label>
@@ -460,10 +460,10 @@ export function OnboardingWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="font-display text-base font-semibold text-[#0F172A]">
+                    <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                       Add your shop logo
                     </h2>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                       Optional — your logo appears on your sidebar, dashboard header, POS receipts, and printed invoices.
                     </p>
                   </div>
@@ -475,12 +475,12 @@ export function OnboardingWizard({
                   />
 
                   {/* Live Brand Header Preview */}
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4 space-y-2">
-                    <p className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">
+                  <div className="rounded-xl border border-[#E2E8F0] dark:border-slate-700/80 bg-[#FFFFFF] dark:bg-[#111827] p-4 space-y-2">
+                    <p className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">
                       Live receipt &amp; invoice header preview
                     </p>
                     <div className="flex items-center gap-3.5 pt-1">
-                      <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] flex items-center justify-center overflow-hidden shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] dark:bg-blue-500/15 border border-[#DBEAFE] dark:border-blue-500/30 flex items-center justify-center overflow-hidden shrink-0">
                         {isValidLogoDataUrl(logoDataUrl) ? (
                           <img
                             src={logoDataUrl}
@@ -488,16 +488,16 @@ export function OnboardingWizard({
                             className="w-full h-full object-contain p-0.5"
                           />
                         ) : (
-                          <span className="font-display text-sm font-bold text-[#2563EB]">
+                          <span className="font-display text-sm font-bold text-[#2563EB] dark:text-blue-400">
                             {(shopName || 'DS').slice(0, 2).toUpperCase()}
                           </span>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-display text-base font-bold text-[#0F172A] truncate">
+                        <p className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100 truncate">
                           {shopName || 'Your Shop Name'}
                         </p>
-                        <p className="text-xs text-[#64748B] truncate">
+                        <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
                           {[BUSINESS_TYPE_LABELS[businessType], city, phone]
                             .filter(Boolean)
                             .join(' · ')}
@@ -518,10 +518,10 @@ export function OnboardingWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="font-display text-base font-semibold text-[#0F172A]">
+                    <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-slate-100">
                       Business &amp; invoice preferences
                     </h2>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
                       Set your default currency, preferred language, and bill footer text.
                     </p>
                   </div>
@@ -530,7 +530,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-currency"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         Currency
                       </label>
@@ -538,7 +538,7 @@ export function OnboardingWizard({
                         id="onboard-currency"
                         value={currency}
                         disabled
-                        className="arctic-input w-full px-3 py-2.5 text-sm rounded-xl bg-[#F8FAFC] text-[#475569] cursor-not-allowed"
+                        className="arctic-input w-full px-3 py-2.5 text-sm rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] text-[#475569] dark:text-slate-300 cursor-not-allowed"
                       >
                         <option value="PKR">{CURRENCY_LABELS.PKR}</option>
                       </select>
@@ -547,7 +547,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-language"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         Default language
                       </label>
@@ -572,7 +572,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-tax"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         Default tax rate (%) <span className="text-[#94A3B8]">(optional)</span>
                       </label>
@@ -590,7 +590,7 @@ export function OnboardingWizard({
                     <div>
                       <label
                         htmlFor="onboard-ntn"
-                        className="block text-xs font-medium text-[#475569] mb-1.5"
+                        className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                       >
                         NTN / Tax ID <span className="text-[#94A3B8]">(optional)</span>
                       </label>
@@ -609,7 +609,7 @@ export function OnboardingWizard({
                   <div>
                     <label
                       htmlFor="onboard-delivery"
-                      className="block text-xs font-medium text-[#475569] mb-1.5"
+                      className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                     >
                       Default delivery / return policy
                     </label>
@@ -626,7 +626,7 @@ export function OnboardingWizard({
                   <div>
                     <label
                       htmlFor="onboard-footer"
-                      className="block text-xs font-medium text-[#475569] mb-1.5"
+                      className="block text-xs font-medium text-[#475569] dark:text-slate-300 mb-1.5"
                     >
                       Receipt &amp; invoice footer note
                     </label>
@@ -642,12 +642,12 @@ export function OnboardingWizard({
                   </div>
 
                   {/* Summary Preview */}
-                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex items-start gap-3">
-                    <span className="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center shrink-0">
-                      <ReceiptText className="w-4 h-4 text-[#2563EB]" />
+                  <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 p-4 flex items-start gap-3">
+                    <span className="w-9 h-9 rounded-lg bg-[#FFFFFF] dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-700/80 flex items-center justify-center shrink-0">
+                      <ReceiptText className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
                     </span>
-                    <div className="min-w-0 text-xs text-[#475569] space-y-1">
-                      <p className="font-semibold text-[#0F172A]">
+                    <div className="min-w-0 text-xs text-[#475569] dark:text-slate-300 space-y-1">
+                      <p className="font-semibold text-[#0F172A] dark:text-slate-100">
                         Ready to launch {shopName || 'your shop'}
                       </p>
                       <p className="truncate">
@@ -656,7 +656,7 @@ export function OnboardingWizard({
                         {LANGUAGE_LABELS[defaultLanguage]}
                       </p>
                       {(address || city || phone || ntnNumber) && (
-                        <p className="text-[#64748B] truncate">
+                        <p className="text-[#64748B] dark:text-slate-400 truncate">
                           {[address, city, phone, ntnNumber ? `NTN: ${ntnNumber}` : '']
                             .filter(Boolean)
                             .join(' · ')}
@@ -669,13 +669,13 @@ export function OnboardingWizard({
             </AnimatePresence>
 
             {error && (
-              <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5">
+              <p className="text-sm text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/35 rounded-xl px-4 py-2.5">
                 {error}
               </p>
             )}
 
             {/* Navigation Buttons */}
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0]">
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
               <div>
                 {step > 1 && (
                   <button
@@ -696,7 +696,7 @@ export function OnboardingWizard({
                     type="button"
                     disabled={submitting}
                     onClick={() => setStep(3)}
-                    className="text-xs font-medium text-[#64748B] hover:text-[#0F172A] px-3 py-2 rounded-lg transition-colors"
+                    className="text-xs font-medium text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white px-3 py-2 rounded-lg transition-colors"
                   >
                     Skip for now
                   </button>

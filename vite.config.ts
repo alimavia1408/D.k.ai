@@ -42,9 +42,6 @@ export default defineConfig(() => {
         'jsbarcode',
         'jspdf',
         'qrcode',
-        'firebase/app',
-        'firebase/auth',
-        'firebase/firestore',
       ],
     },
     resolve: {

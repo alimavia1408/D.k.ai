@@ -368,6 +368,182 @@ html[dir='rtl'] .sidebar-navy {
   box-shadow: 0 6px 16px -8px rgba(17, 24, 39, 0.5);
 }
 
+/* =====================================================================
+   Dark Mode — Deep Navy Premium Desktop Interface (100% offline CSS)
+   Preserves Light Mode untouched while giving every semantic surface
+   crisp contrast, subtle borders, and low-glare dark navy elevation.
+   ===================================================================== */
+html.dark {
+  color-scheme: dark;
+  background-color: #0B1120;
+  color: #F1F5F9;
+}
+
+.dark button:focus-visible,
+.dark a:focus-visible,
+.dark select:focus-visible,
+.dark input:focus-visible,
+.dark textarea:focus-visible {
+  box-shadow: 0 0 0 2px #0B1120, 0 0 0 4px rgba(96, 165, 250, 0.55);
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0B1120;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.dark .ambient-bg {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.14), transparent 38%),
+    radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.14), transparent 36%),
+    radial-gradient(circle at 85% 100%, rgba(20, 184, 166, 0.1), transparent 40%),
+    #0B1120;
+}
+
+.dark .arctic-card {
+  background-color: #111827;
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+.dark .arctic-card-interactive {
+  background-color: #111827;
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+.dark .arctic-card-interactive:hover {
+  border-color: rgba(96, 165, 250, 0.5);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.18), 0 18px 34px -14px rgba(0, 0, 0, 0.65);
+}
+
+.dark .sidebar-navy {
+  background: linear-gradient(180deg, #070B14 0%, #0B1120 55%, #0F172A 100%);
+  border-right: 1px solid rgba(148, 163, 184, 0.12);
+  box-shadow: 6px 0 32px -10px rgba(0, 0, 0, 0.65);
+}
+
+.dark .hero-navy-banner {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.38), transparent 44%),
+    radial-gradient(circle at 68% 95%, rgba(20, 184, 166, 0.28), transparent 42%),
+    radial-gradient(circle at 12% 0%, rgba(59, 130, 246, 0.32), transparent 48%),
+    linear-gradient(135deg, #0F172A 0%, #162038 55%, #1E293B 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 16px 38px -16px rgba(0, 0, 0, 0.7);
+}
+
+.dark .arctic-surface {
+  background-color: #0F172A;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.dark .arctic-input {
+  background-color: #0F172A;
+  border-color: #2B3B55;
+  color: #F1F5F9;
+}
+
+.dark .arctic-input::placeholder {
+  color: #64748B;
+}
+
+.dark .arctic-input:hover:not(:disabled) {
+  border-color: #60A5FA;
+}
+
+.dark .arctic-input:focus {
+  border-color: #3B82F6;
+  background-color: #0D1526;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.dark .arctic-btn-secondary {
+  background-color: #162033;
+  color: #E2E8F0;
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark .arctic-btn-secondary:hover:not(:disabled) {
+  background-color: #1E2B45;
+  border-color: #60A5FA;
+  color: #93C5FD;
+  box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.28);
+}
+
+/* Deep navy tinted KPI cards in Dark Mode */
+.dark .kpi-sales {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.22) 0%, #111D2E 52%, #111827 100%);
+  border-color: rgba(45, 212, 191, 0.28);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(45, 212, 191, 0.12);
+}
+.dark .kpi-sales:hover {
+  border-color: rgba(45, 212, 191, 0.55);
+  box-shadow: 0 10px 24px -10px rgba(20, 184, 166, 0.35);
+}
+
+.dark .kpi-expenses {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.2) 0%, #1A1626 52%, #111827 100%);
+  border-color: rgba(251, 113, 133, 0.28);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(251, 113, 133, 0.12);
+}
+.dark .kpi-expenses:hover {
+  border-color: rgba(251, 113, 133, 0.55);
+  box-shadow: 0 10px 24px -10px rgba(244, 63, 94, 0.32);
+}
+
+.dark .kpi-inventory {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.24) 0%, #171730 52%, #111827 100%);
+  border-color: rgba(167, 139, 250, 0.3);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(167, 139, 250, 0.12);
+}
+.dark .kpi-inventory:hover {
+  border-color: rgba(167, 139, 250, 0.58);
+  box-shadow: 0 10px 24px -10px rgba(139, 92, 246, 0.38);
+}
+
+.dark .kpi-customers {
+  background: linear-gradient(135deg, rgba(234, 88, 12, 0.2) 0%, #1D1824 52%, #111827 100%);
+  border-color: rgba(251, 146, 60, 0.28);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(251, 146, 60, 0.12);
+}
+.dark .kpi-customers:hover {
+  border-color: rgba(251, 146, 60, 0.55);
+  box-shadow: 0 10px 24px -10px rgba(249, 115, 22, 0.3);
+}
+
+.dark .kpi-profit {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.24) 0%, #111C34 52%, #111827 100%);
+  border-color: rgba(96, 165, 250, 0.3);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(96, 165, 250, 0.12);
+}
+.dark .kpi-profit:hover {
+  border-color: rgba(96, 165, 250, 0.58);
+  box-shadow: 0 10px 24px -10px rgba(59, 130, 246, 0.38);
+}
+
+.dark .kpi-amber {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.22) 0%, #1E1A22 52%, #111827 100%);
+  border-color: rgba(251, 191, 36, 0.28);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(251, 191, 36, 0.12);
+}
+.dark .kpi-amber:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 10px 24px -10px rgba(245, 158, 11, 0.32);
+}
+
+.dark .pos-total-navy {
+  background: linear-gradient(135deg, #070B14 0%, #111827 100%);
+  border: 1px solid rgba(96, 165, 250, 0.24);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+}
+
 /* Override html5-qrcode default styling to harmonize with Arctic Minimal POS panel */
 #dukaan-qr-reader {
   border: none !important;
