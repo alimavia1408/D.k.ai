@@ -76,11 +76,12 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`DukaanAI offline server running on http://localhost:${PORT}`);
+    void aiEngine.initializeOnLaunch().catch(() => {});
   });
 }
 
 async function shutdown() {
-  await aiEngine.unload('Server shutting down.');
+  await aiEngine.unload('Server shutting down.', true);
   serverStore.close();
   process.exit(0);
 }

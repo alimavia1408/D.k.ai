@@ -27,8 +27,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run unit tests (SQLite, Offline Sync, i18n)
-        run: npx tsx --test electron/sqliteStore.test.ts src/utils/offlineSync.test.ts src/i18n/i18n.test.ts
+      - name: Run unit tests (Local AI, Security, SQLite, Auth, Offline Sync, i18n, Theme)
+        run: npx tsx --test electron/localAi.test.ts electron/securityCore.test.ts electron/sqliteStore.test.ts src/utils/localAuth.test.ts src/utils/offlineSync.test.ts src/i18n/i18n.test.ts src/theme/theme.test.ts
 
       - name: Type-check web and Electron code
         run: npm run lint

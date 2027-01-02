@@ -1646,10 +1646,18 @@ export async function handleLocalApiRequest(
           enabled: typeof body.enabled === 'boolean' ? body.enabled : undefined,
           engineMode:
             body.engineMode === 'auto' ||
+            body.engineMode === 'local' ||
             body.engineMode === 'external_api' ||
+            body.engineMode === 'online' ||
             body.engineMode === 'llama_cpp'
               ? body.engineMode
               : undefined,
+          autoStartOnLaunch:
+            typeof body.autoStartOnLaunch === 'boolean' ? body.autoStartOnLaunch : undefined,
+          allowOnlineAi:
+            typeof body.allowOnlineAi === 'boolean' ? body.allowOnlineAi : undefined,
+          setupDismissed:
+            typeof body.setupDismissed === 'boolean' ? body.setupDismissed : undefined,
           localApiUrl: typeof body.localApiUrl === 'string' ? body.localApiUrl : undefined,
           localApiModel: typeof body.localApiModel === 'string' ? body.localApiModel : undefined,
           llamaServerPath:
@@ -1677,7 +1685,7 @@ export async function handleLocalApiRequest(
           action: 'ai_config_updated',
           targetType: 'ai',
           severity: 'info',
-          summary: `Updated local AI settings (mode ${updated.engineMode}, ctx ${updated.contextSize}, threads ${updated.threads}).`,
+          summary: `Updated AI settings (mode ${updated.engineMode}, ctx ${updated.contextSize}, threads ${updated.threads}, autoStart ${updated.autoStartOnLaunch}, onlineConsent ${updated.allowOnlineAi}).`,
         });
         sendJson(res, 200, { settings: updated, status: await aiEngine.getStatusAsync(true, true) });
       } catch (err) {
@@ -1685,6 +1693,133 @@ export async function handleLocalApiRequest(
           error: err instanceof Error ? err.message : 'Invalid local AI settings.',
         });
       }
+      return true;
+    }
+
+    if (urlPath === '/api/ai/dismiss-setup' && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can dismiss model setup.' });
+        return true;
+      }
+      const updated = aiEngine.updateSettings({ setupDismissed: true });
+      sendJson(res, 200, { ok: true, settings: updated, status: aiEngine.getStatus(true) });
+      return true;
+    }
+
+    if (urlPath === '/api/ai/download/status' && method === 'GET') {
+      sendJson(res, 200, {
+        download: aiEngine.getDownloadProgress(),
+        status: aiEngine.getStatus(isOwnerUser(auth.user)),
+      });
+      return true;
+    }
+
+    if (urlPath === '/api/ai/download/start' && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can download AI models.' });
+        return true;
+      }
+      try {
+        const body = await readJsonBody(req);
+        if (body.userConsent !== true) {
+          sendJson(res, 400, {
+            code: 'CONSENT_REQUIRED',
+            error: 'Explicit owner consent is required before downloading a model file.',
+          });
+          return true;
+        }
+        const presetId = cleanText(body.presetId, 80);
+        if (!presetId) {
+          sendJson(res, 400, { error: 'Select a verified Qwen model preset first.' });
+          return true;
+        }
+        const progress = await aiEngine.startModelDownload(presetId);
+        safeAudit(store, {
+          ownerId: auth.user.ownerId,
+          actorId: auth.user.id,
+          actorName: auth.user.name,
+          actorUsername: auth.user.username,
+          actorRole: auth.user.role,
+          action: 'ai_model_download_started',
+          targetType: 'ai',
+          severity: 'info',
+          summary: `Owner consented and started verified download for model preset "${presetId}".`,
+        });
+        sendJson(res, 202, { ok: true, download: progress, status: aiEngine.getStatus(true) });
+      } catch (err) {
+        if (err instanceof LocalAiEngineError) {
+          sendJson(res, err.httpStatus, { code: err.code, error: err.message });
+        } else {
+          sendJson(res, 400, {
+            error: err instanceof Error ? err.message : 'Could not start model download.',
+            download: aiEngine.getDownloadProgress(),
+          });
+        }
+      }
+      return true;
+    }
+
+    if (urlPath === '/api/ai/download/cancel' && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can pause or cancel model downloads.' });
+        return true;
+      }
+      const body = await readJsonBody(req).catch((): Record<string, unknown> => ({}));
+      const deletePartial = body.deletePartial === true;
+      const progress = aiEngine.cancelModelDownload(deletePartial);
+      sendJson(res, 200, { ok: true, download: progress, status: aiEngine.getStatus(true) });
+      return true;
+    }
+
+    if (urlPath === '/api/ai/model/delete' && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can remove installed model files.' });
+        return true;
+      }
+      try {
+        const body = await readJsonBody(req);
+        const targetPath = typeof body.filePath === 'string' ? body.filePath : undefined;
+        const result = await aiEngine.deleteInstalledModel(targetPath);
+        safeAudit(store, {
+          ownerId: auth.user.ownerId,
+          actorId: auth.user.id,
+          actorName: auth.user.name,
+          actorUsername: auth.user.username,
+          actorRole: auth.user.role,
+          action: 'ai_model_deleted',
+          targetType: 'ai',
+          severity: 'warning',
+          summary: `Owner removed local model file from app storage.`,
+        });
+        sendJson(res, 200, { ...result, status: aiEngine.getStatus(true) });
+      } catch (err) {
+        if (err instanceof LocalAiEngineError) {
+          sendJson(res, err.httpStatus, { code: err.code, error: err.message });
+        } else {
+          sendJson(res, 400, {
+            error: err instanceof Error ? err.message : 'Could not delete model file.',
+          });
+        }
+      }
+      return true;
+    }
+
+    if (urlPath === '/api/ai/logs' && method === 'GET') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can view AI engine logs.' });
+        return true;
+      }
+      sendJson(res, 200, { logs: aiEngine.getLogs() });
+      return true;
+    }
+
+    if (urlPath === '/api/ai/logs/clear' && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can clear AI engine logs.' });
+        return true;
+      }
+      aiEngine.clearLogs();
+      sendJson(res, 200, { ok: true, logs: aiEngine.getLogs() });
       return true;
     }
 
@@ -1719,13 +1854,18 @@ export async function handleLocalApiRequest(
       return true;
     }
 
-    if (urlPath === '/api/ai/load' && method === 'POST') {
+    if ((urlPath === '/api/ai/load' || urlPath === '/api/ai/start') && method === 'POST') {
       if (!isOwnerUser(auth.user)) {
-        sendJson(res, 403, { error: 'Only the shop owner can load the local AI model.' });
+        sendJson(res, 403, { error: 'Only the shop owner can start the local AI engine.' });
         return true;
       }
       try {
-        await aiEngine.ensureLoaded();
+        const body = await readJsonBody(req).catch((): Record<string, unknown> => ({}));
+        if (body.forceLocal === true || urlPath === '/api/ai/start') {
+          await aiEngine.startLocalEngine();
+        } else {
+          await aiEngine.ensureLoaded();
+        }
         safeAudit(store, {
           ownerId: auth.user.ownerId,
           actorId: auth.user.id,
@@ -1735,28 +1875,107 @@ export async function handleLocalApiRequest(
           action: 'ai_model_loaded',
           targetType: 'ai',
           severity: 'info',
-          summary: 'Loaded local llama.cpp GGUF model into memory.',
+          summary: 'Started local llama.cpp AI engine.',
         });
         sendJson(res, 200, { ok: true, status: aiEngine.getStatus(true) });
       } catch (err) {
         if (err instanceof LocalAiEngineError) {
-          sendJson(res, err.httpStatus, { code: err.code, error: err.message });
+          sendJson(res, err.httpStatus, {
+            code: err.code,
+            error: err.message,
+            status: aiEngine.getStatus(true),
+          });
         } else {
           sendJson(res, 503, {
             code: 'ENGINE_FAILED',
-            error: err instanceof Error ? err.message : 'Failed to load local AI model.',
+            error: err instanceof Error ? err.message : 'Failed to start local AI engine.',
+            status: aiEngine.getStatus(true),
           });
         }
       }
       return true;
     }
 
-    if (urlPath === '/api/ai/unload' && method === 'POST') {
+    if (urlPath === '/api/ai/restart' && method === 'POST') {
       if (!isOwnerUser(auth.user)) {
-        sendJson(res, 403, { error: 'Only the shop owner can unload the local AI model.' });
+        sendJson(res, 403, { error: 'Only the shop owner can restart the local AI engine.' });
         return true;
       }
-      await aiEngine.unload('Manually unloaded by shop owner to free RAM.');
+      try {
+        await aiEngine.restartEngine();
+        safeAudit(store, {
+          ownerId: auth.user.ownerId,
+          actorId: auth.user.id,
+          actorName: auth.user.name,
+          actorUsername: auth.user.username,
+          actorRole: auth.user.role,
+          action: 'ai_engine_restarted',
+          targetType: 'ai',
+          severity: 'info',
+          summary: 'Owner restarted local llama.cpp AI engine.',
+        });
+        sendJson(res, 200, { ok: true, status: aiEngine.getStatus(true) });
+      } catch (err) {
+        if (err instanceof LocalAiEngineError) {
+          sendJson(res, err.httpStatus, {
+            code: err.code,
+            error: err.message,
+            status: aiEngine.getStatus(true),
+          });
+        } else {
+          sendJson(res, 503, {
+            code: 'ENGINE_FAILED',
+            error: err instanceof Error ? err.message : 'Failed to restart local AI engine.',
+            status: aiEngine.getStatus(true),
+          });
+        }
+      }
+      return true;
+    }
+
+    if (urlPath === '/api/ai/test-engine' && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can run an AI engine self-test.' });
+        return true;
+      }
+      try {
+        const testResult = await aiEngine.testActiveEngine();
+        safeAudit(store, {
+          ownerId: auth.user.ownerId,
+          actorId: auth.user.id,
+          actorName: auth.user.name,
+          actorUsername: auth.user.username,
+          actorRole: auth.user.role,
+          action: 'ai_engine_tested',
+          targetType: 'ai',
+          severity: 'info',
+          summary: `Engine self-test succeeded on ${testResult.engine} (${testResult.durationMs}ms).`,
+        });
+        sendJson(res, 200, { ...testResult, status: aiEngine.getStatus(true) });
+      } catch (err) {
+        if (err instanceof LocalAiEngineError) {
+          sendJson(res, err.httpStatus, {
+            code: err.code,
+            error: err.message,
+            status: aiEngine.getStatus(true),
+          });
+        } else {
+          sendJson(res, 503, {
+            code: 'ENGINE_FAILED',
+            error: err instanceof Error ? err.message : 'Engine test failed.',
+            status: aiEngine.getStatus(true),
+          });
+        }
+      }
+      return true;
+    }
+
+    if ((urlPath === '/api/ai/unload' || urlPath === '/api/ai/stop') && method === 'POST') {
+      if (!isOwnerUser(auth.user)) {
+        sendJson(res, 403, { error: 'Only the shop owner can stop the local AI engine.' });
+        return true;
+      }
+      await aiEngine.unload('Manually stopped by shop owner to free RAM.');
       safeAudit(store, {
         ownerId: auth.user.ownerId,
         actorId: auth.user.id,
@@ -1766,7 +1985,7 @@ export async function handleLocalApiRequest(
         action: 'ai_model_unloaded',
         targetType: 'ai',
         severity: 'info',
-        summary: 'Unloaded local AI model and released RAM.',
+        summary: 'Stopped local AI engine and released RAM.',
       });
       sendJson(res, 200, { ok: true, status: aiEngine.getStatus(true) });
       return true;
@@ -1858,7 +2077,7 @@ export async function handleLocalApiRequest(
           action: 'ai_query_executed',
           targetType: 'ai',
           severity: 'info',
-          summary: `Local ${completion.engine} task "${task}" (${language}) completed in ${completion.durationMs}ms.`,
+          summary: `${completion.engine === 'online_api' ? 'Online AI (consented)' : `Local ${completion.engine}`} task "${task}" (${language}) completed in ${completion.durationMs}ms.`,
         });
 
         sendJson(res, 200, {

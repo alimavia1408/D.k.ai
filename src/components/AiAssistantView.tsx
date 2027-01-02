@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   Copy,
   Cpu,
-  FolderOpen,
+  Download,
   HardDrive,
   Languages,
   Loader2,
@@ -21,12 +21,10 @@ import {
   Search,
   Send,
   Settings2,
-  ShieldCheck,
   Sparkles,
   Square,
   Trash2,
   TrendingUp,
-  X,
 } from 'lucide-react';
 import {
   AI_TOOL_LABELS,
@@ -44,23 +42,19 @@ import {
 import {
   applyConfirmedAiAction,
   cancelLocalAiGeneration,
-  fetchLocalAiConfig,
   fetchLocalAiStatus,
   fetchReadOnlyAiAnalytics,
   loadLocalAiModel,
   runLocalAiGenerate,
-  saveLocalAiConfig,
   testLocalAiConnection,
   unloadLocalAiModel,
-  verifyLocalAiModelChecksum,
-  type LocalAiEngineMode,
-  type LocalAiPreset,
-  type LocalAiSettings,
   type LocalAiStatus,
   type LocalAiTaskType,
   type ProposedAiAction,
   type ReadOnlyShopAnalytics,
 } from '../utils/localAiApi';
+import { AiEngineManager } from './AiEngineManager';
+import { ModelSetupModal } from './ModelSetupModal';
 
 interface AiAssistantViewProps {
   profile: ShopProfile | null;
@@ -118,21 +112,23 @@ const SUGGESTED_QUESTIONS: Record<'en' | 'ur', string[]> = {
 function statusBadgeMeta(state: LocalAiStatus['state']) {
   switch (state) {
     case 'connected_api':
-      return { label: 'Local Qwen API · Connected', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
+      return { label: 'Local Qwen API · Offline', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
+    case 'connected_online':
+      return { label: 'Online AI · Active', cls: 'bg-violet-50 dark:bg-violet-500/15 border-violet-200 dark:border-violet-500/35 text-violet-800 dark:text-violet-300', dot: 'bg-violet-500' };
     case 'running':
-      return { label: 'llama.cpp · Running', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
+      return { label: 'Built-in llama.cpp · Offline', cls: 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300', dot: 'bg-emerald-500' };
     case 'busy':
       return { label: 'Generating...', cls: 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/35 text-blue-800 dark:text-blue-300', dot: 'bg-blue-500 animate-pulse' };
     case 'loading':
       return { label: 'Loading Model...', cls: 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/35 text-blue-800 dark:text-blue-300', dot: 'bg-blue-500 animate-pulse' };
     case 'ready_unloaded':
-      return { label: 'Ready (Unloaded)', cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/35 text-sky-800 dark:text-sky-300', dot: 'bg-sky-500' };
+      return { label: 'llama.cpp Ready (Standby)', cls: 'bg-sky-50 dark:bg-sky-500/15 border-sky-200 dark:border-sky-500/35 text-sky-800 dark:text-sky-300', dot: 'bg-sky-500' };
     case 'low_memory':
       return { label: 'Low RAM', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'engine_missing':
-      return { label: 'Local AI Server Offline', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
+      return { label: 'No AI Engine Ready', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'model_missing':
-      return { label: 'Model Not Selected', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
+      return { label: 'Model Setup Needed', cls: 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/35 text-amber-900 dark:text-amber-200', dot: 'bg-amber-500' };
     case 'error':
       return { label: 'Engine Error', cls: 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300', dot: 'bg-rose-500' };
     default:
@@ -166,15 +162,9 @@ export function AiAssistantView({
   // Local llama.cpp engine state
   const [aiStatus, setAiStatus] = useState<LocalAiStatus | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [configLoading, setConfigLoading] = useState(false);
-  const [configSaving, setConfigSaving] = useState(false);
-  const [configMsg, setConfigMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
-  const [aiSettings, setAiSettings] = useState<LocalAiSettings | null>(null);
-  const [presets, setPresets] = useState<LocalAiPreset[]>([]);
-  const [discoveredModels, setDiscoveredModels] = useState<
-    Array<{ path: string; fileName: string; sizeMb: number; valid: boolean }>
-  >([]);
-  const [engineBusyAction, setEngineBusyAction] = useState<'load' | 'unload' | 'verify' | 'probe' | null>(null);
+  const [setupWizardOpen, setSetupWizardOpen] = useState(false);
+  const [autoPromptChecked, setAutoPromptChecked] = useState(false);
+  const [engineBusyAction, setEngineBusyAction] = useState<'load' | 'unload' | 'probe' | null>(null);
 
   // Read-only exact SQLite analytics (always available even without LLM loaded)
   const [analytics, setAnalytics] = useState<ReadOnlyShopAnalytics | null>(null);
@@ -217,33 +207,18 @@ export function AiAssistantView({
   const handleTestConnection = useCallback(async () => {
     if (!authToken || demoMode) return;
     setEngineBusyAction('probe');
-    setConfigMsg(null);
     setError(null);
     try {
       const res = await testLocalAiConnection(authToken);
       setAiStatus(res.status);
-      if (res.ok) {
-        const modelsNote =
-          res.probe.models.length > 0
-            ? ` Detected model(s): ${res.probe.models.slice(0, 3).join(', ')}.`
-            : '';
-        setConfigMsg({
-          kind: 'ok',
-          text: `Connected to local Qwen API at ${res.status.externalApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'}.${modelsNote}`,
-        });
-      } else {
-        setConfigMsg({
-          kind: 'err',
-          text:
-            res.probe.error ||
-            'Local Qwen API was not detected on 127.0.0.1:2414. Start the local server or configure llama-server.exe.',
-        });
+      if (!res.ok) {
+        setError(
+          res.probe.error ||
+            'Local Qwen API was not detected on 127.0.0.1:2414. Start the local server or install a built-in Qwen model.'
+        );
       }
     } catch (err) {
-      setConfigMsg({
-        kind: 'err',
-        text: err instanceof Error ? err.message : 'Could not test local AI server connection.',
-      });
+      setError(err instanceof Error ? err.message : 'Could not test local AI server connection.');
     } finally {
       setEngineBusyAction(null);
     }
@@ -263,26 +238,6 @@ export function AiAssistantView({
     }
   }, [authToken, demoMode, isOwner]);
 
-  const loadOwnerConfig = useCallback(async () => {
-    if (!authToken || !isOwner || demoMode) return;
-    setConfigLoading(true);
-    setConfigMsg(null);
-    try {
-      const cfg = await fetchLocalAiConfig(authToken);
-      setAiSettings(cfg.settings);
-      setAiStatus(cfg.status);
-      setPresets(cfg.presets);
-      setDiscoveredModels(cfg.discoveredModels);
-    } catch (err) {
-      setConfigMsg({
-        kind: 'err',
-        text: err instanceof Error ? err.message : 'Could not load local AI settings.',
-      });
-    } finally {
-      setConfigLoading(false);
-    }
-  }, [authToken, isOwner, demoMode]);
-
   useEffect(() => {
     void refreshStatus();
     void refreshAnalytics();
@@ -290,11 +245,20 @@ export function AiAssistantView({
     return () => clearInterval(timer);
   }, [refreshStatus, refreshAnalytics]);
 
+  // Show the first-launch model setup wizard once automatically for Owners when no model/API is ready
   useEffect(() => {
-    if (settingsOpen && isOwner) {
-      void loadOwnerConfig();
+    if (
+      !autoPromptChecked &&
+      aiStatus &&
+      isOwner &&
+      !demoMode &&
+      aiStatus.needsModelSetup &&
+      !aiStatus.settingsSummary.setupDismissed
+    ) {
+      setAutoPromptChecked(true);
+      setSetupWizardOpen(true);
     }
-  }, [settingsOpen, isOwner, loadOwnerConfig]);
+  }, [autoPromptChecked, aiStatus, isOwner, demoMode]);
 
   const filteredHistory = useMemo(() => {
     const q = historySearch.trim().toLowerCase();
@@ -307,42 +271,15 @@ export function AiAssistantView({
     );
   }, [records, historySearch]);
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!authToken || !aiSettings) return;
-    setConfigSaving(true);
-    setConfigMsg(null);
-    try {
-      const res = await saveLocalAiConfig(authToken, aiSettings);
-      setAiSettings(res.settings);
-      setAiStatus(res.status);
-      setConfigMsg({
-        kind: 'ok',
-        text: 'Local AI settings saved. Model remains unloaded until you run an AI request or click Load.',
-      });
-    } catch (err) {
-      setConfigMsg({
-        kind: 'err',
-        text: err instanceof Error ? err.message : 'Failed to save settings.',
-      });
-    } finally {
-      setConfigSaving(false);
-    }
-  };
-
   const handleLoadModel = async () => {
     if (!authToken) return;
     setEngineBusyAction('load');
-    setConfigMsg(null);
     setError(null);
     try {
       const s = await loadLocalAiModel(authToken);
       setAiStatus(s);
-      setConfigMsg({ kind: 'ok', text: `Loaded ${s.modelName} into RAM safely.` });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Could not load model.';
-      setError(msg);
-      setConfigMsg({ kind: 'err', text: msg });
+      setError(err instanceof Error ? err.message : 'Could not start local AI engine.');
       await refreshStatus();
     } finally {
       setEngineBusyAction(null);
@@ -352,67 +289,14 @@ export function AiAssistantView({
   const handleUnloadModel = async () => {
     if (!authToken) return;
     setEngineBusyAction('unload');
-    setConfigMsg(null);
     try {
       const s = await unloadLocalAiModel(authToken);
       setAiStatus(s);
-      setConfigMsg({ kind: 'ok', text: 'Unloaded model and released memory back to Windows.' });
     } catch (err) {
-      setConfigMsg({ kind: 'err', text: err instanceof Error ? err.message : 'Unload failed.' });
+      setError(err instanceof Error ? err.message : 'Stop failed.');
     } finally {
       setEngineBusyAction(null);
     }
-  };
-
-  const handleVerifyChecksum = async () => {
-    if (!authToken) return;
-    setEngineBusyAction('verify');
-    setConfigMsg(null);
-    try {
-      const res = await verifyLocalAiModelChecksum(authToken);
-      setAiStatus(res.status);
-      setAiSettings((prev) => (prev ? { ...prev, modelSha256: res.sha256 } : prev));
-      setConfigMsg({
-        kind: 'ok',
-        text:
-          res.matchedPrevious === true
-            ? `Model integrity verified (${res.fileName}, SHA-256 matches pinned hash).`
-            : `SHA-256 checksum pinned for ${res.fileName}. Future loads will detect tampering.`,
-      });
-    } catch (err) {
-      setConfigMsg({
-        kind: 'err',
-        text: err instanceof Error ? err.message : 'Model checksum verification failed.',
-      });
-    } finally {
-      setEngineBusyAction(null);
-    }
-  };
-
-  const handlePickModelDesktop = async () => {
-    const picker = window.dukaanDesktop?.ai?.pickModelFile;
-    if (!picker) return;
-    const res = await picker();
-    if (!res.canceled && res.filePath) {
-      setAiSettings((prev) =>
-        prev ? { ...prev, modelPath: res.filePath!, modelSha256: '' } : prev
-      );
-    }
-  };
-
-  const handlePickEngineDesktop = async () => {
-    const picker = window.dukaanDesktop?.ai?.pickEngineBinary;
-    if (!picker) return;
-    const res = await picker();
-    if (!res.canceled && res.filePath) {
-      setAiSettings((prev) =>
-        prev ? { ...prev, llamaServerPath: res.filePath! } : prev
-      );
-    }
-  };
-
-  const handleOpenModelsFolder = async () => {
-    await window.dukaanDesktop?.ai?.openModelsFolder?.();
   };
 
   const handleGenerate = async (e: React.FormEvent) => {
@@ -640,11 +524,19 @@ export function AiAssistantView({
                 ) : null}
                 <button
                   type="button"
+                  onClick={() => setSetupWizardOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Setup Model
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSettingsOpen((v) => !v)}
                   className="btn-pos-complete inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer"
                 >
                   <Settings2 className="w-3.5 h-3.5" />
-                  {settingsOpen ? 'Hide Setup' : 'Model Setup'}
+                  {settingsOpen ? 'Hide Manager' : 'Engine Manager'}
                 </button>
               </>
             )}
@@ -652,7 +544,7 @@ export function AiAssistantView({
         </div>
       </section>
 
-      {/* Honest Engine Missing / Low RAM Banner */}
+      {/* Honest Engine Missing / Model Setup Banner */}
       {aiStatus && !aiStatus.ready && !demoMode && (
         <div
           data-testid="ai-setup-notice"
@@ -663,407 +555,68 @@ export function AiAssistantView({
             <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-0.5">
               <p className="font-semibold">
                 {aiStatus.state === 'engine_missing'
-                  ? `Local Qwen API not detected at ${aiStatus.externalApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'} (and llama-server.exe is not configured).`
-                  : 'No valid Qwen 2.5 GGUF model file is selected yet.'}
+                  ? `No offline AI engine is ready (Local Qwen API offline at ${aiStatus.externalApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'}).`
+                  : 'No verified Qwen 2.5 GGUF model file is installed yet.'}
               </p>
               <p className="text-amber-900/90 dark:text-amber-200/90">
-                Start your local OpenAI-compatible server for{' '}
+                Use <strong>Setup Model</strong> to download a verified Qwen GGUF model into persistent
+                storage, start your local server for{' '}
                 <strong className="font-mono">
                   {aiStatus.externalApiModel || 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M'}
-                </strong>{' '}
-                (no <code className="font-mono">llama-server.exe</code> needed), or configure managed{' '}
-                <code className="font-mono">llama.cpp</code> below. Exact Local Analytics stays available 100% offline with zero fake replies.
+                </strong>
+                , or configure an engine in <strong>Engine Manager</strong>. Exact Local Analytics stays
+                available 100% offline with zero fake replies.
               </p>
             </div>
           </div>
-          {isOwner && !settingsOpen && (
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors shrink-0 cursor-pointer"
-            >
-              Configure Local AI
-            </button>
+          {isOwner && (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSetupWizardOpen(true)}
+                className="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors cursor-pointer"
+              >
+                Setup Model
+              </button>
+              {!settingsOpen && (
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="px-3 py-2 rounded-xl border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-500/20 cursor-pointer"
+                >
+                  Engine Manager
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}
 
-      {/* Owner-Only Local AI Model & 8GB RAM Configuration Panel */}
-      {settingsOpen && isOwner && (
-        <div className="arctic-card rounded-2xl p-6 space-y-5 border-[#BFDBFE] dark:border-blue-500/35">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="font-display text-base font-bold text-[#0F172A] dark:text-slate-100">
-                Local Qwen API &amp; llama.cpp Settings (Owner Only)
-              </h2>
-              <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-                Auto mode detects your running local OpenAI-compatible Qwen server at{' '}
-                <code className="font-mono">127.0.0.1:2414</code> first (no{' '}
-                <code className="font-mono">llama-server.exe</code> required) and keeps managed{' '}
-                <code className="font-mono">llama.cpp</code> available as an alternative.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(false)}
-              className="p-1.5 rounded-lg text-[#64748B] dark:text-slate-400 hover:bg-[#F1F5F9] dark:hover:bg-slate-700/80"
-              aria-label="Close AI settings"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+      {/* Owner-Only Full AI Engine Manager */}
+      {settingsOpen && isOwner && authToken && !demoMode && (
+        <AiEngineManager
+          authToken={authToken}
+          aiStatus={aiStatus}
+          onStatusChange={setAiStatus}
+          onOpenSetupWizard={() => setSetupWizardOpen(true)}
+          onClose={() => setSettingsOpen(false)}
+        />
+      )}
 
-          {/* Recommended Model Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {presets.map((preset) => (
-              <div
-                key={preset.id}
-                className={`rounded-xl border p-4 space-y-1.5 ${
-                  preset.recommended
-                    ? 'border-[#2563EB] bg-[#EFF6FF]/60 dark:bg-blue-500/15'
-                    : 'border-[#E2E8F0] dark:border-slate-700/80 bg-[#F8FAFC] dark:bg-[#0F172A]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-[#0F172A] dark:text-slate-100">{preset.name}</p>
-                  {preset.recommended && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#2563EB] text-white">
-                      Recommended
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] font-mono text-[#475569] dark:text-slate-300">
-                  {preset.quantization} · ~{preset.approxSizeMb} MB · {preset.recommendedRamGb}GB+ RAM
-                </p>
-                <p className="text-xs text-[#475569] dark:text-slate-300">{preset.description}</p>
-                <p className="text-[11px] text-[#64748B] dark:text-slate-400 break-all">
-                  Expected file: <span className="font-mono">{preset.filename}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {configLoading || !aiSettings ? (
-            <div className="py-6 text-center text-xs text-[#64748B] dark:text-slate-400">Loading settings...</div>
-          ) : (
-            <form onSubmit={handleSaveSettings} className="space-y-4">
-              {/* Existing Local OpenAI-Compatible Qwen API */}
-              <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/10 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold text-[#0F172A] dark:text-slate-100">
-                      Existing Local Qwen API (OpenAI-Compatible · Recommended)
-                    </p>
-                    <p className="text-[11px] text-[#475569] dark:text-slate-300">
-                      Only loopback addresses (<code className="font-mono">127.0.0.1</code> /{' '}
-                      <code className="font-mono">localhost</code>) are allowed.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleTestConnection()}
-                    disabled={engineBusyAction !== null}
-                    className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${engineBusyAction === 'probe' ? 'animate-spin' : ''}`}
-                    />
-                    Test Connection
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                  <label className="space-y-1 text-xs font-semibold text-[#334155] dark:text-slate-200">
-                    <span>Engine Mode</span>
-                    <select
-                      value={aiSettings.engineMode || 'auto'}
-                      onChange={(e) =>
-                        setAiSettings((prev) =>
-                          prev
-                            ? { ...prev, engineMode: e.target.value as LocalAiEngineMode }
-                            : prev
-                        )
-                      }
-                      className="arctic-input w-full px-3 py-2 text-xs rounded-xl"
-                    >
-                      <option value="auto">Auto (Local API first, then llama.cpp)</option>
-                      <option value="external_api">Local Qwen API only (127.0.0.1:2414)</option>
-                      <option value="llama_cpp">Managed llama.cpp only</option>
-                    </select>
-                  </label>
-
-                  <label className="space-y-1 text-xs font-semibold text-[#334155] dark:text-slate-200">
-                    <span>Local API Endpoint URL</span>
-                    <input
-                      type="text"
-                      value={aiSettings.localApiUrl || 'http://127.0.0.1:2414/v1/chat/completions'}
-                      onChange={(e) =>
-                        setAiSettings((prev) =>
-                          prev ? { ...prev, localApiUrl: e.target.value } : prev
-                        )
-                      }
-                      placeholder="http://127.0.0.1:2414/v1/chat/completions"
-                      className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
-                    />
-                  </label>
-
-                  <label className="space-y-1 text-xs font-semibold text-[#334155] dark:text-slate-200">
-                    <span>Model Alias</span>
-                    <input
-                      type="text"
-                      value={
-                        aiSettings.localApiModel ||
-                        'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M'
-                      }
-                      onChange={(e) =>
-                        setAiSettings((prev) =>
-                          prev ? { ...prev, localApiModel: e.target.value } : prev
-                        )
-                      }
-                      placeholder="bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF:Q4_K_M"
-                      className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
-                    />
-                  </label>
-                </div>
-
-                {aiStatus?.externalApiModels && aiStatus.externalApiModels.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-[11px] font-medium text-[#475569] dark:text-slate-300">
-                      Models advertised by local server:
-                    </span>
-                    {aiStatus.externalApiModels.map((modelId) => (
-                      <button
-                        key={modelId}
-                        type="button"
-                        onClick={() =>
-                          setAiSettings((prev) =>
-                            prev ? { ...prev, localApiModel: modelId } : prev
-                          )
-                        }
-                        className="px-2 py-0.5 rounded-lg border border-emerald-300 dark:border-emerald-500/40 bg-white dark:bg-[#111827] text-[11px] font-mono text-emerald-900 dark:text-emerald-300 hover:border-emerald-500 cursor-pointer"
-                      >
-                        {modelId}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#334155] dark:text-slate-200">
-                    llama.cpp Server Binary (<code className="font-mono">llama-server.exe</code>)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={aiSettings.llamaServerPath}
-                      onChange={(e) =>
-                        setAiSettings((prev) =>
-                          prev ? { ...prev, llamaServerPath: e.target.value } : prev
-                        )
-                      }
-                      placeholder="Auto-detect in PATH or userData/ai/bin"
-                      className="arctic-input flex-1 px-3 py-2 text-xs font-mono rounded-xl"
-                    />
-                    {window.dukaanDesktop?.ai?.pickEngineBinary && (
-                      <button
-                        type="button"
-                        onClick={() => void handlePickEngineDesktop()}
-                        className="arctic-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl shrink-0"
-                      >
-                        Browse
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#334155] dark:text-slate-200">
-                    Local GGUF Model File (<code className="font-mono">.gguf</code>)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={aiSettings.modelPath}
-                      onChange={(e) =>
-                        setAiSettings((prev) =>
-                          prev ? { ...prev, modelPath: e.target.value, modelSha256: '' } : prev
-                        )
-                      }
-                      placeholder="C:\DukaanAI-Models\qwen2.5-1.5b-instruct-q4_k_m.gguf"
-                      className="arctic-input flex-1 px-3 py-2 text-xs font-mono rounded-xl"
-                    />
-                    {window.dukaanDesktop?.ai?.pickModelFile && (
-                      <button
-                        type="button"
-                        onClick={() => void handlePickModelDesktop()}
-                        className="arctic-btn-secondary px-3 py-2 text-xs font-semibold rounded-xl shrink-0"
-                      >
-                        Browse
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {discoveredModels.length > 0 && (
-                <div className="rounded-xl bg-[#F8FAFC] dark:bg-[#0F172A] border border-[#E2E8F0] dark:border-slate-700/80 p-3 space-y-2">
-                  <p className="text-[11px] font-semibold text-[#475569] dark:text-slate-300">
-                    Detected .gguf files in local models folder:
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {discoveredModels.map((m) => (
-                      <button
-                        key={m.path}
-                        type="button"
-                        onClick={() =>
-                          setAiSettings((prev) =>
-                            prev ? { ...prev, modelPath: m.path, modelSha256: '' } : prev
-                          )
-                        }
-                        className="px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] text-xs font-mono hover:border-[#2563EB]"
-                      >
-                        {m.fileName} ({m.sizeMb} MB){m.valid ? '' : ' [invalid]'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
-                  <span>Context Size</span>
-                  <select
-                    value={aiSettings.contextSize}
-                    onChange={(e) =>
-                      setAiSettings((prev) =>
-                        prev
-                          ? { ...prev, contextSize: Number(e.target.value) as 1024 | 2048 | 4096 }
-                          : prev
-                      )
-                    }
-                    className="arctic-input w-full px-3 py-2 text-xs rounded-xl"
-                  >
-                    <option value={1024}>1024 (Lowest RAM)</option>
-                    <option value={2048}>2048 (8GB Recommended)</option>
-                    <option value={4096}>4096 (16GB+ RAM)</option>
-                  </select>
-                </label>
-
-                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
-                  <span>CPU Threads</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={Math.max(1, aiStatus?.memory.cpuCount ?? 8)}
-                    value={aiSettings.threads}
-                    onChange={(e) =>
-                      setAiSettings((prev) =>
-                        prev ? { ...prev, threads: Number(e.target.value) } : prev
-                      )
-                    }
-                    className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
-                  />
-                </label>
-
-                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
-                  <span>Idle Auto-Unload (min)</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={60}
-                    value={aiSettings.idleUnloadMinutes}
-                    onChange={(e) =>
-                      setAiSettings((prev) =>
-                        prev ? { ...prev, idleUnloadMinutes: Number(e.target.value) } : prev
-                      )
-                    }
-                    className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
-                  />
-                </label>
-
-                <label className="space-y-1 text-xs font-medium text-[#475569] dark:text-slate-300">
-                  <span>Min Free RAM Guard (MB)</span>
-                  <input
-                    type="number"
-                    min={512}
-                    max={16384}
-                    step={128}
-                    value={aiSettings.minFreeRamMb}
-                    onChange={(e) =>
-                      setAiSettings((prev) =>
-                        prev ? { ...prev, minFreeRamMb: Number(e.target.value) } : prev
-                      )
-                    }
-                    className="arctic-input w-full px-3 py-2 text-xs font-mono rounded-xl"
-                  />
-                </label>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0] dark:border-slate-700/80">
-                <label className="inline-flex items-center gap-2 text-xs text-[#334155] dark:text-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={aiSettings.enabled}
-                    onChange={(e) =>
-                      setAiSettings((prev) => (prev ? { ...prev, enabled: e.target.checked } : prev))
-                    }
-                    className="rounded accent-[#2563EB]"
-                  />
-                  Enable local AI engine (never loads at startup — lazy loads on demand)
-                </label>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {window.dukaanDesktop?.ai?.openModelsFolder && (
-                    <button
-                      type="button"
-                      onClick={() => void handleOpenModelsFolder()}
-                      className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl"
-                    >
-                      <FolderOpen className="w-3.5 h-3.5" />
-                      Models Folder
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => void handleVerifyChecksum()}
-                    disabled={engineBusyAction !== null || !aiSettings.modelPath}
-                    className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl disabled:opacity-50"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    {engineBusyAction === 'verify' ? 'Hashing...' : 'Verify SHA-256'}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={configSaving}
-                    className="arctic-btn-primary px-4 py-2 text-xs font-semibold rounded-xl disabled:opacity-60"
-                  >
-                    {configSaving ? 'Saving...' : 'Save Settings'}
-                  </button>
-                </div>
-              </div>
-
-              {aiSettings.modelSha256 && (
-                <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-xl px-3 py-2 break-all">
-                  Pinned SHA-256: {aiSettings.modelSha256}
-                </p>
-              )}
-
-              {configMsg && (
-                <p
-                  className={`text-xs rounded-xl px-3.5 py-2.5 border ${
-                    configMsg.kind === 'ok'
-                      ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/35 text-emerald-800 dark:text-emerald-300'
-                      : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/35 text-rose-800 dark:text-rose-300'
-                  }`}
-                >
-                  {configMsg.text}
-                </p>
-              )}
-            </form>
-          )}
-        </div>
+      {/* Consent-Gated First-Launch Model Setup Modal */}
+      {setupWizardOpen && isOwner && authToken && !demoMode && (
+        <ModelSetupModal
+          authToken={authToken}
+          initialStatus={aiStatus}
+          onClose={() => {
+            setSetupWizardOpen(false);
+            void refreshStatus(true);
+          }}
+          onInstalled={(nextStatus) => {
+            setAiStatus(nextStatus);
+          }}
+          onOpenManualSettings={() => setSettingsOpen(true)}
+        />
       )}
 
       {/* Exact Local SQLite Business Analytics (Always Works Offline, Zero AI RAM) */}

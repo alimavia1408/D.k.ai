@@ -6,12 +6,13 @@ export type LocalAiEngineState =
   | 'loading'
   | 'running'
   | 'connected_api'
+  | 'connected_online'
   | 'busy'
   | 'low_memory'
   | 'error';
 
-export type LocalAiEngineMode = 'auto' | 'external_api' | 'llama_cpp';
-export type LocalAiActiveBackend = 'external_api' | 'llama.cpp' | 'none';
+export type LocalAiEngineMode = 'auto' | 'local' | 'external_api' | 'online' | 'llama_cpp';
+export type LocalAiActiveBackend = 'llama.cpp' | 'external_api' | 'online_api' | 'none';
 
 export type LocalAiTaskType =
   | 'assistant_qa'
@@ -36,6 +37,58 @@ export interface LocalAiMemoryInfo {
   is8GbClass: boolean;
 }
 
+export interface LocalAiDiskInfo {
+  path: string;
+  available: boolean;
+  totalMb: number;
+  freeMb: number;
+}
+
+export interface LocalAiHardwareInfo extends LocalAiMemoryInfo {
+  platform: string;
+  arch: string;
+  cpuModel: string;
+  recommendedPresetId: string;
+  gpuBackendDetected: 'none' | 'cuda' | 'vulkan' | 'metal';
+  gpuAccelerationSupported: boolean;
+  gpuNote: string;
+  disk: LocalAiDiskInfo;
+}
+
+export type ModelDownloadState =
+  | 'idle'
+  | 'checking'
+  | 'downloading'
+  | 'verifying'
+  | 'completed'
+  | 'cancelled'
+  | 'error';
+
+export interface ModelDownloadProgress {
+  state: ModelDownloadState;
+  presetId: string;
+  fileName: string;
+  targetPath: string;
+  downloadedBytes: number;
+  totalBytes: number;
+  percent: number;
+  speedBytesPerSec: number;
+  etaSeconds: number | null;
+  canResume: boolean;
+  error: string;
+  errorCode: string;
+  startedAtIso: string;
+  updatedAtIso: string;
+  verifiedSha256: string;
+}
+
+export interface EngineLogEntry {
+  id: number;
+  timestampIso: string;
+  level: 'info' | 'warn' | 'error' | 'lifecycle';
+  message: string;
+}
+
 export interface LocalAiStatus {
   state: LocalAiEngineState;
   activeBackend?: LocalAiActiveBackend;
@@ -48,12 +101,23 @@ export interface LocalAiStatus {
   modelName: string;
   modelSizeMb: number;
   modelIntegrity: 'verified' | 'unverified' | 'mismatch' | 'missing';
+  needsModelSetup?: boolean;
+  modelsDir?: string;
   externalApiConnected?: boolean;
   externalApiUrl?: string;
   externalApiModel?: string;
   externalApiModels?: string[];
   externalApiLastCheckedIso?: string;
   externalApiError?: string;
+  onlineProvider?: {
+    configured: boolean;
+    allowed: boolean;
+    providerLabel: string;
+    model: string;
+  };
+  download?: ModelDownloadProgress;
+  hardware?: LocalAiHardwareInfo;
+  restartCount?: number;
   lastError: string;
   lastLoadMs: number;
   lastInferenceMs: number;
@@ -63,6 +127,9 @@ export interface LocalAiStatus {
   settingsSummary: {
     enabled: boolean;
     engineMode?: LocalAiEngineMode;
+    autoStartOnLaunch?: boolean;
+    allowOnlineAi?: boolean;
+    setupDismissed?: boolean;
     localApiUrl?: string;
     localApiModel?: string;
     contextSize: number;
@@ -71,6 +138,7 @@ export interface LocalAiStatus {
     maxTokens: number;
     idleUnloadMinutes: number;
     minFreeRamMb: number;
+    gpuLayers?: number;
     hasEnginePath: boolean;
     hasModelPath: boolean;
   };
@@ -89,6 +157,9 @@ export interface LocalAiStatus {
 export interface LocalAiSettings {
   enabled: boolean;
   engineMode: LocalAiEngineMode;
+  autoStartOnLaunch: boolean;
+  allowOnlineAi: boolean;
+  setupDismissed: boolean;
   localApiUrl: string;
   localApiModel: string;
   llamaServerPath: string;
@@ -111,6 +182,9 @@ export interface LocalAiPreset {
   filename: string;
   quantization: string;
   approxSizeMb: number;
+  expectedSizeBytes: number;
+  expectedSha256: string;
+  downloadUrl: string;
   recommendedRamGb: number;
   minFreeRamMb: number;
   defaultContextSize: 1024 | 2048 | 4096;
@@ -118,6 +192,7 @@ export interface LocalAiPreset {
   languages: string;
   description: string;
   manualDownloadPage: string;
+  sourceLabel: string;
 }
 
 export interface ProposedAiAction {
@@ -194,7 +269,7 @@ export interface LocalAiGenerateResult {
   completionTokens: number;
   durationMs: number;
   tokensPerSec: number;
-  engine: 'llama.cpp' | 'local_openai_api';
+  engine: 'llama.cpp' | 'local_openai_api' | 'online_api';
   readOnly: boolean;
   suggestedActions: ProposedAiAction[];
   status: LocalAiStatus;
@@ -250,6 +325,22 @@ export async function testLocalAiConnection(token: string): Promise<{
   return parseJsonOrThrow(res);
 }
 
+export async function testActiveAiEngine(token: string): Promise<{
+  ok: boolean;
+  engine: string;
+  model: string;
+  durationMs: number;
+  sampleReply: string;
+  status: LocalAiStatus;
+}> {
+  const res = await fetch('/api/ai/test-engine', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  });
+  return parseJsonOrThrow(res);
+}
+
 export async function fetchLocalAiConfig(token: string): Promise<{
   settings: LocalAiSettings;
   status: LocalAiStatus;
@@ -272,6 +363,75 @@ export async function saveLocalAiConfig(
   return parseJsonOrThrow(res);
 }
 
+export async function dismissModelSetup(token: string): Promise<void> {
+  await fetch('/api/ai/dismiss-setup', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  }).catch(() => {});
+}
+
+export async function fetchModelDownloadStatus(token: string): Promise<{
+  download: ModelDownloadProgress;
+  status: LocalAiStatus;
+}> {
+  const res = await fetch('/api/ai/download/status', { headers: authHeaders(token) });
+  return parseJsonOrThrow(res);
+}
+
+export async function startVerifiedModelDownload(
+  token: string,
+  presetId: string,
+  userConsent: boolean
+): Promise<{ ok: boolean; download: ModelDownloadProgress; status: LocalAiStatus }> {
+  const res = await fetch('/api/ai/download/start', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ presetId, userConsent }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function cancelModelDownload(
+  token: string,
+  deletePartial = false
+): Promise<{ ok: boolean; download: ModelDownloadProgress; status: LocalAiStatus }> {
+  const res = await fetch('/api/ai/download/cancel', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ deletePartial }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function deleteInstalledAiModel(
+  token: string,
+  filePath?: string
+): Promise<{ deleted: boolean; filePath: string; status: LocalAiStatus }> {
+  const res = await fetch('/api/ai/model/delete', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ filePath }),
+  });
+  return parseJsonOrThrow(res);
+}
+
+export async function fetchAiEngineLogs(token: string): Promise<EngineLogEntry[]> {
+  const res = await fetch('/api/ai/logs', { headers: authHeaders(token) });
+  const data = await parseJsonOrThrow<{ logs: EngineLogEntry[] }>(res);
+  return data.logs;
+}
+
+export async function clearAiEngineLogs(token: string): Promise<EngineLogEntry[]> {
+  const res = await fetch('/api/ai/logs/clear', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  });
+  const data = await parseJsonOrThrow<{ logs: EngineLogEntry[] }>(res);
+  return data.logs;
+}
+
 export async function verifyLocalAiModelChecksum(token: string): Promise<{
   sha256: string;
   matchedPrevious: boolean | null;
@@ -287,8 +447,31 @@ export async function verifyLocalAiModelChecksum(token: string): Promise<{
   return parseJsonOrThrow(res);
 }
 
+export async function startLocalAiEngine(
+  token: string,
+  forceLocal = false
+): Promise<LocalAiStatus> {
+  const res = await fetch('/api/ai/start', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ forceLocal }),
+  });
+  const data = await parseJsonOrThrow<{ status: LocalAiStatus }>(res);
+  return data.status;
+}
+
 export async function loadLocalAiModel(token: string): Promise<LocalAiStatus> {
   const res = await fetch('/api/ai/load', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  });
+  const data = await parseJsonOrThrow<{ status: LocalAiStatus }>(res);
+  return data.status;
+}
+
+export async function restartLocalAiEngine(token: string): Promise<LocalAiStatus> {
+  const res = await fetch('/api/ai/restart', {
     method: 'POST',
     headers: authHeaders(token),
     body: JSON.stringify({}),
@@ -362,4 +545,19 @@ export async function applyConfirmedAiAction(
     }),
   });
   return parseJsonOrThrow(res);
+}
+
+export function formatBytesCompact(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+export function formatEtaCompact(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return 'Calculating...';
+  if (seconds < 60) return `${Math.ceil(seconds)}s left`;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}m ${secs}s left`;
 }

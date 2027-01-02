@@ -20,6 +20,14 @@ asarUnpack:
   - build/icon.ico
   - build/icon.png
 
+extraResources:
+  - from: build/llama
+    to: llama
+    filter:
+      - "**/*"
+      - "!**/*.gguf"
+      - "!**/*.part"
+
 win:
   target:
     - target: nsis

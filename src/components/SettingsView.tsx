@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, LogOut, ShieldAlert, Store, Trash2, X } from 'lucide-react';
+import { Check, Copy, Cpu, LogOut, ShieldAlert, Sparkles, Store, Trash2, X } from 'lucide-react';
 import { SAAS_PLANS, resolvePlanTier } from '../config/plans';
 import { ShopLogoUploader, isValidLogoDataUrl } from './ShopLogoUploader';
 import { OfflineBackupPanel, type OfflineBackupPanelProps } from './OfflineBackupPanel';
+import { AiEngineManager } from './AiEngineManager';
+import { ModelSetupModal } from './ModelSetupModal';
+import { fetchLocalAiStatus, type LocalAiStatus } from '../utils/localAiApi';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeSelectorCards } from './ThemeToggle';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -58,6 +61,7 @@ interface SettingsViewProps {
   workspaceId?: string;
   usageCounts?: WorkspaceUsageCounts;
   demoMode?: boolean;
+  authToken?: string | null;
   offlinePanelProps?: OfflineBackupPanelProps;
   onSave: (updates: ShopProfileUpdatePayload) => Promise<void>;
   onSignOut: () => void;
@@ -70,6 +74,7 @@ export function SettingsView({
   workspaceId,
   usageCounts,
   demoMode = false,
+  authToken = null,
   offlinePanelProps,
   onSave,
   onSignOut,
@@ -753,6 +758,9 @@ export function SettingsView({
       {/* Hybrid Offline, Sync & Backup Panel */}
       {offlinePanelProps && <OfflineBackupPanel {...offlinePanelProps} />}
 
+      {/* Owner-only Local AI Engine Manager */}
+      {!demoMode && authToken && <OwnerAiEngineSettingsCard authToken={authToken} />}
+
       {/* Signed-in Account */}
       <div className="arctic-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -982,3 +990,109 @@ function ApplicationLanguageCard({
     </div>
   );
 }
+
+function OwnerAiEngineSettingsCard({ authToken }: { authToken: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [aiStatus, setAiStatus] = useState<LocalAiStatus | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchLocalAiStatus(authToken)
+      .then((status) => {
+        if (active) setAiStatus(status);
+      })
+      .catch(() => {
+        // Non-fatal: owner can expand the manager to inspect detailed diagnostics.
+      });
+    return () => {
+      active = false;
+    };
+  }, [authToken]);
+
+  const statusBadge = (() => {
+    if (!aiStatus) return { label: 'Checking...', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' };
+    switch (aiStatus.state) {
+      case 'connected_api':
+        return { label: 'Local Qwen API · Offline', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35' };
+      case 'connected_online':
+        return { label: 'Online AI · Active', cls: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/35' };
+      case 'running':
+        return { label: 'llama.cpp Running · Offline', cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/35' };
+      case 'ready_unloaded':
+        return { label: 'llama.cpp Ready (Standby)', cls: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300 border-blue-200 dark:border-blue-500/35' };
+      case 'loading':
+        return { label: 'Starting Engine...', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border-amber-200 dark:border-amber-500/35' };
+      default:
+        return aiStatus.needsModelSetup
+          ? { label: 'Model Setup Needed', cls: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 border-amber-200 dark:border-amber-500/35' }
+          : { label: 'No Engine Ready', cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700' };
+    }
+  })();
+
+  return (
+    <div className="space-y-4" data-testid="settings-ai-engine-section">
+      <div className="arctic-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <Cpu className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
+            <h2 className="font-display text-sm font-bold text-[#0F172A] dark:text-white">
+              AI Engine Manager (Local llama.cpp &amp; Qwen)
+            </h2>
+            <span className={`inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md border ${statusBadge.cls}`}>
+              {statusBadge.label}
+            </span>
+          </div>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+            Configure Automatic / Local / Online modes, download verified Qwen GGUF models into persistent app storage, inspect RAM/disk compatibility, start or restart llama.cpp, and review engine logs.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSetupOpen(true)}
+            className="arctic-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#1D4ED8] dark:text-blue-400" />
+            Setup Model
+          </button>
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="arctic-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl whitespace-nowrap"
+          >
+            <Cpu className="w-3.5 h-3.5" />
+            {expanded ? 'Hide Manager' : 'Manage Engine'}
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <AiEngineManager
+          authToken={authToken}
+          aiStatus={aiStatus}
+          onStatusChange={setAiStatus}
+          onOpenSetupWizard={() => setSetupOpen(true)}
+          onClose={() => setExpanded(false)}
+        />
+      )}
+
+      {setupOpen && (
+        <ModelSetupModal
+          authToken={authToken}
+          initialStatus={aiStatus}
+          onClose={() => setSetupOpen(false)}
+          onInstalled={(nextStatus) => {
+            setAiStatus(nextStatus);
+            setSetupOpen(false);
+          }}
+          onOpenManualSettings={() => {
+            setSetupOpen(false);
+            setExpanded(true);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+

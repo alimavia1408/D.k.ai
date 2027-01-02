@@ -692,6 +692,11 @@ if (!gotSingleInstanceLock) {
     registerIpcHandlers();
     await createMainWindow();
 
+    // Non-blocking automatic AI detection & startup (never delays POS launch or downloads without consent)
+    if (embeddedServer) {
+      void getLlamaEngine().initializeOnLaunch().catch(() => {});
+    }
+
     // Automatic periodic encrypted local backup scheduler (checks every 30 minutes)
     performAutomaticBackup(false);
     autoBackupTimer = setInterval(() => performAutomaticBackup(false), 30 * 60 * 1000);
@@ -716,7 +721,7 @@ if (!gotSingleInstanceLock) {
         if (llamaEngine) {
           const eng = llamaEngine;
           llamaEngine = null;
-          await eng.unload('Application exiting.');
+          await eng.unload('Application exiting.', true);
         }
         if (sqliteStore) {
           sqliteStore.close();

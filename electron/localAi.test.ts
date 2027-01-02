@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -10,11 +11,16 @@ import {
   computeFileSha256,
   DEFAULT_LOCAL_API_MODEL,
   DEFAULT_LOCAL_API_URL,
+  detectHardwareCompatibility,
   getDefaultLocalAiSettings,
+  getDiskSpaceInfo,
+  getOnlineProviderConfigFromEnv,
   isValidLlamaServerExecutable,
+  normalizeEngineMode,
   normalizeLocalApiUrl,
   sanitizeLocalAiSettings,
   validateGgufFile,
+  type ModelPreset,
   type SystemMemoryInfo,
 } from './localAiConfig';
 import {
@@ -22,6 +28,7 @@ import {
   buildLocalChatMessages,
   buildReadOnlyShopAnalytics,
 } from './localAiAnalytics';
+import { isAllowedDownloadUrl, ModelDownloader } from './modelDownloader';
 import { LocalAiEngineError, LlamaEngineManager } from './llamaEngine';
 import { DukaanSqliteStore } from './sqliteStore';
 
@@ -376,3 +383,341 @@ describe('Local OpenAI-compatible Qwen API integration', () => {
     }
   });
 });
+
+function buildFakeGgufBuffer(sizeBytes = 1024 * 1024 + 128, magic = 'GGUF', version = 3): Buffer {
+  const buf = Buffer.alloc(sizeBytes);
+  buf.write(magic, 0, 'ascii');
+  buf.writeUInt32LE(version, 4);
+  // Fill deterministic non-zero tail so Range resume tests detect mismatches
+  for (let i = 16; i < sizeBytes; i += 4096) {
+    buf[i] = (i >> 12) & 0xff;
+  }
+  return buf;
+}
+
+function sha256Hex(buf: Buffer): string {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+async function waitForDownloaderTerminal(downloader: ModelDownloader, timeoutMs = 4000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const p = downloader.getProgress();
+    if (p.state === 'completed' || p.state === 'error' || p.state === 'cancelled') {
+      return p;
+    }
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  return downloader.getProgress();
+}
+
+describe('ModelDownloader allowlist, verification, resume & corruption protection', () => {
+  it('enforces HTTPS-only verified Hugging Face allowlist and blocks untrusted URLs', () => {
+    assert.equal(
+      isAllowedDownloadUrl(
+        'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf'
+      ),
+      true
+    );
+    assert.equal(isAllowedDownloadUrl('https://cdn-lfs.huggingface.co/repos/foo.gguf'), true);
+    assert.equal(isAllowedDownloadUrl('https://cas-bridge.xethub.hf.co/obj/bar'), true);
+    assert.equal(isAllowedDownloadUrl('http://huggingface.co/Qwen/model.gguf'), false);
+    assert.equal(isAllowedDownloadUrl('https://evil.example.com/model.gguf'), false);
+    assert.equal(isAllowedDownloadUrl('https://user:pass@huggingface.co/model.gguf'), false);
+    assert.equal(isAllowedDownloadUrl('http://127.0.0.1:9999/model.gguf', false), false);
+    assert.equal(isAllowedDownloadUrl('http://127.0.0.1:9999/model.gguf', true), true);
+  });
+
+  it('downloads, verifies GGUF header + SHA-256, activates file, and notifies onComplete', async () => {
+    const dir = makeTempDir();
+    const payload = buildFakeGgufBuffer();
+    const expectedHash = sha256Hex(payload);
+
+    const server = http.createServer((req, res) => {
+      if (req.url === '/model.gguf') {
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': String(payload.length) });
+        res.end(payload);
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as { port: number }).port;
+
+    let completedFile = '';
+    try {
+      const downloader = new ModelDownloader({
+        modelsDir: dir,
+        allowLoopbackForTest: true,
+        onComplete: (res) => {
+          completedFile = res.filePath;
+        },
+      });
+      const preset: ModelPreset = {
+        id: 'test-qwen',
+        name: 'Test Qwen',
+        filename: 'test-qwen.gguf',
+        quantization: 'Q4_K_M',
+        approxSizeMb: 1,
+        expectedSizeBytes: payload.length,
+        expectedSha256: expectedHash,
+        downloadUrl: `http://127.0.0.1:${port}/model.gguf`,
+        recommendedRamGb: 8,
+        minFreeRamMb: 512,
+        defaultContextSize: 2048,
+        recommended: true,
+        languages: 'English',
+        description: 'Test preset',
+        manualDownloadPage: 'https://huggingface.co/Qwen',
+        sourceLabel: 'Test loopback',
+      };
+      await downloader.startDownload(preset);
+      const finalProgress = await waitForDownloaderTerminal(downloader);
+      assert.equal(finalProgress.state, 'completed');
+      assert.equal(finalProgress.verifiedSha256, expectedHash);
+      assert.equal(completedFile, path.join(dir, 'test-qwen.gguf'));
+      assert.equal(fs.existsSync(completedFile), true);
+      assert.equal(fs.existsSync(`${completedFile}.part`), false);
+    } finally {
+      await new Promise<void>((r) => server.close(() => r()));
+    }
+  });
+
+  it('rejects and deletes corrupted GGUF or SHA-256 mismatch files', async () => {
+    const dir = makeTempDir();
+    const badMagic = buildFakeGgufBuffer(1024 * 1024 + 64, 'XXXX', 3);
+    const badShaBuf = buildFakeGgufBuffer(1024 * 1024 + 64, 'GGUF', 3);
+
+    const server = http.createServer((req, res) => {
+      if (req.url === '/bad-magic.gguf') {
+        res.writeHead(200, { 'Content-Length': String(badMagic.length) });
+        res.end(badMagic);
+        return;
+      }
+      if (req.url === '/bad-sha.gguf') {
+        res.writeHead(200, { 'Content-Length': String(badShaBuf.length) });
+        res.end(badShaBuf);
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as { port: number }).port;
+
+    try {
+      const downloader = new ModelDownloader({ modelsDir: dir, allowLoopbackForTest: true });
+      const basePreset: ModelPreset = {
+        id: 'bad-test',
+        name: 'Bad Test',
+        filename: 'bad-magic.gguf',
+        quantization: 'Q4_K_M',
+        approxSizeMb: 1,
+        expectedSizeBytes: badMagic.length,
+        expectedSha256: sha256Hex(badMagic),
+        downloadUrl: `http://127.0.0.1:${port}/bad-magic.gguf`,
+        recommendedRamGb: 8,
+        minFreeRamMb: 512,
+        defaultContextSize: 2048,
+        recommended: false,
+        languages: 'English',
+        description: 'Corrupted test',
+        manualDownloadPage: 'https://huggingface.co/Qwen',
+        sourceLabel: 'Test loopback',
+      };
+      await downloader.startDownload(basePreset);
+      const res1 = await waitForDownloaderTerminal(downloader);
+      assert.equal(res1.state, 'error');
+      assert.equal(fs.existsSync(path.join(dir, 'bad-magic.gguf')), false);
+      assert.equal(fs.existsSync(path.join(dir, 'bad-magic.gguf.part')), false);
+
+      await downloader.startDownload({
+        ...basePreset,
+        filename: 'bad-sha.gguf',
+        expectedSizeBytes: badShaBuf.length,
+        expectedSha256: '0'.repeat(64),
+        downloadUrl: `http://127.0.0.1:${port}/bad-sha.gguf`,
+      });
+      const res2 = await waitForDownloaderTerminal(downloader);
+      assert.equal(res2.state, 'error');
+      assert.equal(fs.existsSync(path.join(dir, 'bad-sha.gguf')), false);
+      assert.equal(fs.existsSync(path.join(dir, 'bad-sha.gguf.part')), false);
+    } finally {
+      await new Promise<void>((r) => server.close(() => r()));
+    }
+  });
+
+  it('resumes interrupted download via HTTP Range 206 Partial Content', async () => {
+    const dir = makeTempDir();
+    const payload = buildFakeGgufBuffer(1024 * 1024 + 512);
+    const expectedHash = sha256Hex(payload);
+    const splitAt = 512 * 1024;
+    fs.writeFileSync(path.join(dir, 'resume.gguf.part'), payload.subarray(0, splitAt));
+    let seenRangeHeader = '';
+
+    const server = http.createServer((req, res) => {
+      if (req.url === '/resume.gguf') {
+        seenRangeHeader = String(req.headers.range || '');
+        const m = /^bytes=(\d+)-$/.exec(seenRangeHeader);
+        if (m) {
+          const start = Number(m[1]);
+          const slice = payload.subarray(start);
+          res.writeHead(206, {
+            'Content-Type': 'application/octet-stream',
+            'Content-Range': `bytes ${start}-${payload.length - 1}/${payload.length}`,
+            'Content-Length': String(slice.length),
+          });
+          res.end(slice);
+          return;
+        }
+        res.writeHead(200, { 'Content-Length': String(payload.length) });
+        res.end(payload);
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as { port: number }).port;
+
+    try {
+      const downloader = new ModelDownloader({ modelsDir: dir, allowLoopbackForTest: true });
+      await downloader.startDownload({
+        id: 'resume-test',
+        name: 'Resume Test',
+        filename: 'resume.gguf',
+        quantization: 'Q4_K_M',
+        approxSizeMb: 1,
+        expectedSizeBytes: payload.length,
+        expectedSha256: expectedHash,
+        downloadUrl: `http://127.0.0.1:${port}/resume.gguf`,
+        recommendedRamGb: 8,
+        minFreeRamMb: 512,
+        defaultContextSize: 2048,
+        recommended: true,
+        languages: 'English',
+        description: 'Resume test',
+        manualDownloadPage: 'https://huggingface.co/Qwen',
+        sourceLabel: 'Test loopback',
+      });
+      const done = await waitForDownloaderTerminal(downloader);
+      assert.equal(seenRangeHeader, `bytes=${splitAt}-`);
+      assert.equal(done.state, 'completed');
+      assert.equal(done.verifiedSha256, expectedHash);
+      assert.equal(fs.existsSync(path.join(dir, 'resume.gguf')), true);
+    } finally {
+      await new Promise<void>((r) => server.close(() => r()));
+    }
+  });
+
+  it('rejects untrusted redirect targets during download', async () => {
+    const dir = makeTempDir();
+    const server = http.createServer((req, res) => {
+      if (req.url === '/redirect') {
+        res.writeHead(302, { Location: 'https://evil-untrusted.example.com/model.gguf' });
+        res.end();
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as { port: number }).port;
+
+    try {
+      const downloader = new ModelDownloader({ modelsDir: dir, allowLoopbackForTest: true });
+      await downloader.startDownload({
+        id: 'redir-test',
+        name: 'Redirect Test',
+        filename: 'redir.gguf',
+        quantization: 'Q4_K_M',
+        approxSizeMb: 1,
+        expectedSizeBytes: 1024 * 1024,
+        expectedSha256: 'a'.repeat(64),
+        downloadUrl: `http://127.0.0.1:${port}/redirect`,
+        recommendedRamGb: 8,
+        minFreeRamMb: 512,
+        defaultContextSize: 2048,
+        recommended: false,
+        languages: 'English',
+        description: 'Redirect test',
+        manualDownloadPage: 'https://huggingface.co/Qwen',
+        sourceLabel: 'Test loopback',
+      });
+      const res = await waitForDownloaderTerminal(downloader);
+      assert.equal(res.state, 'error');
+      assert.match(res.error, /untrusted|allowlist|redirect/i);
+    } finally {
+      await new Promise<void>((r) => server.close(() => r()));
+    }
+  });
+});
+
+describe('Hardware compatibility, Online AI env & engine lifecycle', () => {
+  it('detects RAM, disk space, CPU and conservative GPU metadata', () => {
+    const dir = makeTempDir();
+    const disk = getDiskSpaceInfo(dir);
+    assert.ok(disk.totalMb > 0 || disk.freeMb >= 0);
+
+    const hw = detectHardwareCompatibility({ modelsDir: dir, enginePath: '' });
+    assert.ok(hw.totalMb > 0);
+    assert.ok(hw.cpuCount >= 1);
+    assert.ok(hw.recommendedPresetId.length > 0);
+    assert.ok(['none', 'cuda', 'vulkan', 'metal'].includes(hw.gpuBackendDetected));
+    assert.equal(normalizeEngineMode('llama_cpp'), 'local');
+  });
+
+  it('requires HTTPS server env vars for Online AI and never exposes API key in status snapshot', async () => {
+    const prevUrl = process.env.DUKAANAI_ONLINE_AI_URL;
+    const prevModel = process.env.DUKAANAI_ONLINE_AI_MODEL;
+    const prevKey = process.env.DUKAANAI_ONLINE_AI_API_KEY;
+    const dir = makeTempDir();
+    const store = new DukaanSqliteStore(path.join(dir, 'online-guard.sqlite'));
+
+    try {
+      process.env.DUKAANAI_ONLINE_AI_URL = 'http://insecure.example.com/v1/chat/completions';
+      process.env.DUKAANAI_ONLINE_AI_MODEL = 'test-model';
+      process.env.DUKAANAI_ONLINE_AI_API_KEY = 'super-secret-api-key';
+      assert.equal(getOnlineProviderConfigFromEnv().configured, false);
+
+      process.env.DUKAANAI_ONLINE_AI_URL = 'https://api.example.com/v1';
+      const cfg = getOnlineProviderConfigFromEnv();
+      assert.equal(cfg.configured, true);
+      assert.equal(cfg.url, 'https://api.example.com/v1/chat/completions');
+
+      const mgr = new LlamaEngineManager({
+        store,
+        extraBinDirs: [path.join(dir, 'no-bin')],
+        extraModelDirs: [path.join(dir, 'no-models')],
+      });
+      mgr.updateSettings({ engineMode: 'online', allowOnlineAi: false });
+      const status = mgr.getStatus(false);
+      assert.equal(status.onlineProvider.configured, true);
+      assert.equal(status.onlineProvider.allowed, false);
+      assert.ok(!JSON.stringify(status).includes('super-secret-api-key'));
+
+      await assert.rejects(
+        () => mgr.generateChat([{ role: 'user', content: 'Hi' }]),
+        (err: unknown) => err instanceof LocalAiEngineError && err.code === 'ONLINE_CONSENT_REQUIRED'
+      );
+
+      // Ring buffer logs and launch initialization work cleanly without throwing
+      await mgr.initializeOnLaunch();
+      assert.ok(mgr.getLogs().length > 0);
+      mgr.clearLogs();
+      assert.equal(mgr.getLogs().length, 1);
+      assert.match(mgr.getLogs()[0].message, /cleared/i);
+      await mgr.unload('Test teardown', true);
+    } finally {
+      if (prevUrl === undefined) delete process.env.DUKAANAI_ONLINE_AI_URL;
+      else process.env.DUKAANAI_ONLINE_AI_URL = prevUrl;
+      if (prevModel === undefined) delete process.env.DUKAANAI_ONLINE_AI_MODEL;
+      else process.env.DUKAANAI_ONLINE_AI_MODEL = prevModel;
+      if (prevKey === undefined) delete process.env.DUKAANAI_ONLINE_AI_API_KEY;
+      else process.env.DUKAANAI_ONLINE_AI_API_KEY = prevKey;
+      store.close();
+    }
+  });
+});
+

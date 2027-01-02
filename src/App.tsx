@@ -5838,6 +5838,7 @@ function DukaanApp() {
                       aiRecords: activeAiRecords.length,
                     }}
                     demoMode={demoMode}
+                    authToken={localAuthSession?.token ?? null}
                     offlinePanelProps={{
                       summary: syncSummary,
                       deviceId,
